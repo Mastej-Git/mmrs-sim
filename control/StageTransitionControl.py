@@ -2,6 +2,7 @@ from control.AGV import AGV
 from control.PathCreationAlgorithm import PathCreationAlgorithm
 from control.CollisionSectorAlgorithm import CollisionSectorAlgorithm, Sector
 from control.RandomMarkedStatesGenerator import RandomMarkedStatesGenerator
+from control.OfflinePathReconfigurationAlg import OfflinePathReconfigurationAlg
 from .Resource import Resource
 import copy
 import numpy as np
@@ -36,6 +37,7 @@ class StageTransitionControl:
 
         self.path_creator = PathCreationAlgorithm()
         self.col_det_alg = CollisionSectorAlgorithm()
+        self.off_path_rec = OfflinePathReconfigurationAlg()
 
     def create_paths(self) -> None:
         for agv in self.agvs:
@@ -353,12 +355,33 @@ class StageTransitionControl:
                     extended_left.add(id(next_s))
 
 
+    def apply_offline_reconfiguration(self):
+        modified = self.off_path_rec.reconfigure_paths(self.agvs, self.ram)
+        if modified:
+            for agv in self.agvs:
+                agv.init_path_lengths()
+            self.detec_col_sectors()
+            self.merge_agv_sectors()
+            self.merge_agv_sectors1()
+            self.global_merge()
+            self.build_private_sectors()
+            self.get_all_control_points()
+
+        self.off_path_rec.assign_priorities(self.agvs, self.ram)
+        self._offline_priorities = {
+            res_id: list(res.priority_list)
+            for res_id, res in self.ram.global_resources.items()
+        }
+
     def reset_all(self) -> None:
         for agv in self.agvs:
             agv.reset()
 
         for res_id, res_obj in self.ram.global_resources.items():
-            res_obj.priority_list = []
+            if hasattr(self, '_offline_priorities') and res_id in self._offline_priorities:
+                res_obj.priority_list = list(self._offline_priorities[res_id])
+            else:
+                res_obj.priority_list = []
 
     def reset_supervisor(self) -> None:
         self.agvs = []

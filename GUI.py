@@ -568,6 +568,7 @@ class GUI(QMainWindow):
         self.visualizer.supervisor.global_merge()
         self.visualizer.supervisor.build_private_sectors()
         self.visualizer.supervisor.get_all_control_points()
+        self.visualizer.supervisor.apply_offline_reconfiguration()
 
         self.visualizer.draw_marked_states()
         for i in range(self.visualizer.supervisor.get_agvs_number()):
