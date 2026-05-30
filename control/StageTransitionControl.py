@@ -115,14 +115,14 @@ class StageTransitionControl:
 
     def _try_acquire_resources(self, agv):
         pending = [r for r in agv.state.R if r not in agv.state.PH]
-        
+
         if not pending:
             agv.state.status = "running"
             return
-        
+
         can_go_collision = self.check_collision_safety(agv.id, pending)
         can_go_deadlock = self.is_state_safe(agv.id, pending, [])
-        
+
         if can_go_collision and can_go_deadlock:
             agv.state.PH.update(pending)
             agv.state.status = "running"
@@ -388,10 +388,43 @@ class StageTransitionControl:
         self.col_sectors = []
         self.ram = RAM()
             
+    def _break_priority_deadlock(self):
+        """
+        Finds the first iddling AGV whose pending resources are all physically
+        free (no other AGV holds any of them in PH) and grants them directly.
+        Before granting, promotes the AGV to position 0 in each resource's
+        priority list so that is_first() returns False for all other robots —
+        preventing them from also acquiring the same resource via the normal
+        check_collision_safety path.
+        Only one AGV is unblocked per call.
+        """
+        for agv in self.agvs:
+            if agv.state.status != "iddling":
+                continue
+            pending = [r for r in agv.state.R if r not in agv.state.PH]
+            if not pending:
+                continue
+            if any(r in a.state.PH for r in pending for a in self.agvs if a.id != agv.id):
+                continue
+            for res_id in pending:
+                if res_id not in self.ram.global_resources:
+                    continue
+                pl = self.ram.global_resources[res_id].priority_list
+                if agv.id in pl:
+                    pl.remove(agv.id)
+                pl.insert(0, agv.id)
+            agv.state.PH.update(pending)
+            agv.state.status = "running"
+            break
+
     def step_all(self, dt):
         for agv in self.agvs:
             if agv.state.status != "finished":
                 self.process_agv_step(agv)
-        
+
+        non_finished = [a for a in self.agvs if a.state.status != "finished"]
+        if any(a.state.status == "iddling" for a in non_finished):
+            self._break_priority_deadlock()
+
         for agv in self.agvs:
             agv.step(dt)

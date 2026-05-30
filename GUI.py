@@ -9,6 +9,7 @@ from PyQt5.QtWidgets import (
     QGridLayout,
     QGroupBox,
     QScrollArea,
+    QPushButton,
 )
 from PyQt5.QtCore import QTimer, Qt
 from utils.StyleSheet import StyleSheet
@@ -137,6 +138,13 @@ class GUI(QMainWindow):
 
         scroll.setWidget(self._debug_content)
         outer.addWidget(scroll)
+
+        btn_print = QPushButton("Print All Info")
+        btn_print.setStyleSheet(StyleSheet.QPushButton.value)
+        btn_print.setFixedHeight(28)
+        btn_print.clicked.connect(self._on_print_all_info)
+        outer.addWidget(btn_print)
+
         return panel
 
     def _init_debug_labels(self) -> None:
@@ -203,6 +211,45 @@ class GUI(QMainWindow):
             lbls["t"].setText(f"{agv.state.current_t:.3f}")
             lbls["ph"].setText(str(sorted(agv.state.PH)) if agv.state.PH else "∅")
             lbls["r"].setText(str(sorted(agv.state.R)) if agv.state.R else "∅")
+
+    def _on_print_all_info(self) -> None:
+        sup = self.visualizer.supervisor
+        sep = "=" * 60
+        print(sep)
+        print("SIMULATION STATE SNAPSHOT")
+        print(sep)
+
+        for agv in sup.agvs:
+            print(f"\n--- AGV {agv.id} ---")
+            print(f"  status       : {agv.state.status}")
+            print(f"  position     : curve {agv.state.current_curve_idx}/{max(0, len(agv.path)-1)}, t={agv.state.current_t:.4f}")
+            print(f"  speed        : {agv.motion_controller.current_velocity:.4f} / {agv.state.max_v} m/s")
+            print(f"  target_v     : {agv.stage_pass.target_v:.4f} m/s")
+            print(f"  PH (owned)   : {sorted(agv.state.PH) if agv.state.PH else '∅'}")
+            print(f"  R  (requested): {sorted(agv.state.R) if agv.state.R else '∅'}")
+            print(f"  path curves  : {len(agv.path)}")
+            print(f"  path_lengths : {[f'{l:.3f}' for l in agv.path_lengths]}")
+            print(f"  path_sectors :")
+            for ci in sorted(agv.path_sectors):
+                for s in agv.path_sectors[ci]:
+                    kind = "private" if s.is_private else "collision"
+                    tc = f", t_critical={s.t_critical:.4f}" if s.t_critical is not None else ""
+                    tq = f", t_query={s.t_query:.4f}" if s.t_query is not None else ""
+                    print(f"    curve {ci}: [{s.t_l[0]:.4f}, {s.t_u[0]:.4f}] {kind} res={s.resource_ids}{tq}{tc}")
+
+        print(f"\n--- Resources ({len(sup.ram.global_resources)}) ---")
+        for res_id, res in sup.ram.global_resources.items():
+            print(f"  {res_id}")
+            print(f"    priority_list: {res.priority_list}")
+
+        print(f"\n--- Private sectors per AGV ---")
+        for agv_id, curves in sup.ram.private_resources.items():
+            print(f"  AGV {agv_id}:")
+            for ci, sectors in curves.items():
+                for s in sectors:
+                    print(f"    curve {ci}: [{s.t_l[0]:.4f}, {s.t_u[0]:.4f}]")
+
+        print(sep)
 
     def _create_tabs_content(self) -> None:
         self._create_simulation_tab()

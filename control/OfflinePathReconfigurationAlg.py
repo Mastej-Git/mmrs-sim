@@ -1,40 +1,71 @@
 import numpy as np
+from control.PathCreationAlgorithm import PathCreationAlgorithm
 
 
 class OfflinePathReconfigurationAlg:
 
     def __init__(self):
-        pass
+        self._path_creator = PathCreationAlgorithm()
+
+    # ------------------------------------------------------------------
+    # Public API
+    # ------------------------------------------------------------------
 
     def reconfigure_paths(self, agvs, ram):
         """
-        Splits the Bezier curve of each lower-priority AGV at the entry of its
-        first blocking collision sector. After the split the sector starts at
-        t≈0 on the new sub-curve, so the AGV idles at a geometrically clean
-        waiting point instead of braking mid-curve.
+        For each lower-priority AGV, tries to reroute around its first blocking
+        collision sector by inserting two lateral waypoints (detour).
+        Falls back to splitting the curve at the sector entry if no valid
+        detour exists within 150% of the original path length.
         Returns True if any agv.path was modified.
         """
         arrival_times = self._compute_arrival_times(agvs)
-        waiting_points = self._compute_waiting_points(agvs, ram, arrival_times)
-        return self._apply_waiting_points(agvs, waiting_points)
+        assignments   = self._compute_waiting_assignments(agvs, ram, arrival_times)
+
+        modified = False
+        for agv_id, (curve_idx, t_l, t_u) in assignments.items():
+            agv = next((a for a in agvs if a.id == agv_id), None)
+            if agv is None:
+                continue
+            other_agvs = [a for a in agvs if a.id != agv_id]
+
+            detour = self._find_detour(agv, curve_idx, t_l, t_u, other_agvs)
+            if detour is not None:
+                agv.path = agv.path[:curve_idx] + detour + agv.path[curve_idx + 1:]
+            elif t_l >= 0.02:
+                # Fallback: split so the AGV idles at the sector boundary
+                left, right = self._split_bezier(agv.path[curve_idx], t_l)
+                agv.path = agv.path[:curve_idx] + [left, right] + agv.path[curve_idx + 1:]
+            else:
+                continue
+
+            agv.path_sectors = {}
+            agv.path_lengths  = []
+            modified = True
+
+        return modified
 
     def assign_priorities(self, agvs, ram):
         """
-        Pre-populates resource.priority_list based on estimated arrival times
-        on the (potentially reconfigured) paths, then resolves any deadlock cycles.
+        Pre-populates resource.priority_list from estimated arrival times on
+        the (possibly reconfigured) paths, then resolves deadlock cycles.
         """
         arrival_times = self._compute_arrival_times(agvs)
         self._assign_priorities(agvs, ram, arrival_times)
         self._resolve_deadlocks(ram, arrival_times)
 
+    # ------------------------------------------------------------------
+    # Arrival-time estimation
+    # ------------------------------------------------------------------
+
     def _compute_arrival_times(self, agvs):
-        """Returns {(agv_id, res_id): (enter_time, exit_time)} at constant max_v."""
         times = {}
         for agv in agvs:
             v = max(agv.state.max_v, 1e-9)
             cumulative = 0.0
             for curve_idx in range(len(agv.path)):
-                curve_len = agv.path_lengths[curve_idx] if curve_idx < len(agv.path_lengths) else 1.0
+                curve_len = (agv.path_lengths[curve_idx]
+                             if curve_idx < len(agv.path_lengths) else 1.0)
                 for sector in agv.path_sectors.get(curve_idx, []):
                     if sector.is_private:
                         continue
@@ -42,72 +73,155 @@ class OfflinePathReconfigurationAlg:
                     exit_ = (cumulative + sector.t_u[0] * curve_len) / v
                     for res_id in sector.resource_ids:
                         key = (agv.id, res_id)
-                        if key not in times or enter < times[key][0]:
+                        if key not in times:
                             times[key] = (enter, exit_)
+                        else:
+                            old_enter, old_exit = times[key]
+                            times[key] = (min(old_enter, enter), max(old_exit, exit_))
                 cumulative += curve_len
         return times
 
-    def _compute_waiting_points(self, agvs, ram, arrival_times):
-        """
-        For each resource, the AGV that arrives later is the waiter.
-        Returns {agv_id: (curve_idx, t_entry)} — only the earliest blocking
-        sector per waiter AGV.
-        """
-        per_agv_waits = {}
-
+    def _compute_waiting_assignments(self, agvs, ram, arrival_times):
+        """Returns {agv_id: (curve_idx, t_l, t_u)} — earliest blocking sector per waiter."""
+        per_agv = {}
         for res_id in ram.global_resources:
             competitors = []
             for agv in agvs:
                 for curve_idx in sorted(agv.path_sectors.keys()):
-                    found = False
                     for sector in agv.path_sectors[curve_idx]:
                         if not sector.is_private and res_id in sector.resource_ids:
                             t = arrival_times.get((agv.id, res_id), (float('inf'),))[0]
-                            competitors.append((t, agv.id, curve_idx, sector.t_l[0]))
-                            found = True
+                            competitors.append((t, agv.id, curve_idx,
+                                                sector.t_l[0], sector.t_u[0]))
                             break
-                    if found:
-                        break
+                    else:
+                        continue
+                    break
 
             if len(competitors) < 2:
                 continue
 
-            competitors.sort(key=lambda x: x[0])
-            for _, agv_id, curve_idx, t_l in competitors[1:]:
-                per_agv_waits.setdefault(agv_id, []).append((curve_idx, t_l))
+            competitors.sort()
+            for _, agv_id, curve_idx, t_l, t_u in competitors[1:]:
+                per_agv.setdefault(agv_id, []).append((curve_idx, t_l, t_u))
 
         result = {}
-        for agv_id, waits in per_agv_waits.items():
-            waits.sort()  # earliest (curve_idx, t_l) first
+        for agv_id, waits in per_agv.items():
+            waits.sort()
             result[agv_id] = waits[0]
         return result
 
-    def _apply_waiting_points(self, agvs, waiting_points):
-        modified = False
-        for agv in agvs:
-            if agv.id not in waiting_points:
-                continue
-            curve_idx, t_entry = waiting_points[agv.id]
-            if t_entry < 0.02:
-                continue
-            left, right = self._split_bezier(agv.path[curve_idx], t_entry)
-            agv.path = agv.path[:curve_idx] + [left, right] + agv.path[curve_idx + 1:]
-            agv.path_sectors = {}
-            agv.path_lengths = []
-            modified = True
-        return modified
+    # ------------------------------------------------------------------
+    # Detour generation
+    # ------------------------------------------------------------------
+
+    def _find_detour(self, agv, curve_idx, t_l, t_u, other_agvs):
+        """
+        Attempts to replace agv.path[curve_idx] with a detour that avoids the
+        collision sector [t_l, t_u].  Two lateral waypoints W1 (near sector
+        entry) and W2 (near sector exit) are offset perpendicular to the path.
+        Both left and right directions are tried at four increasing distances.
+        Returns replacement curves or None if no valid detour is found.
+        """
+        verts = agv.path[curve_idx]
+
+        P_entry = self._bezier_point(verts, t_l)
+        P_exit  = self._bezier_point(verts, t_u)
+        T_mid   = self._bezier_tangent(verts, (t_l + t_u) / 2.0)
+
+        norm_T = np.linalg.norm(T_mid)
+        if norm_T < 1e-9:
+            return None
+        T_unit = T_mid / norm_T
+
+        normals = [
+            np.array([-T_unit[1],  T_unit[0]]),   # left
+            np.array([ T_unit[1], -T_unit[0]]),    # right
+        ]
+
+        safe_dist = (agv.radius
+                     + max((a.radius for a in other_agvs), default=agv.radius)) * 1.1
+
+        # Initial orientation for the sub-path (tangent at end of previous curve)
+        if curve_idx == 0:
+            init_orient = tuple(float(x) for x in agv.orientation)
+        else:
+            init_orient = self._path_creator.bezier_tangent(1, agv.path[curve_idx - 1])
+
+        curve_start = np.array(verts[0])
+        curve_end   = np.array(verts[2])
+
+        original_total = sum(
+            agv.path_lengths[i] if i < len(agv.path_lengths)
+            else self._bezier_length(agv.path[i])
+            for i in range(len(agv.path))
+        )
+        original_curve_len = (
+            agv.path_lengths[curve_idx] if curve_idx < len(agv.path_lengths)
+            else self._bezier_length(agv.path[curve_idx])
+        )
+
+        for normal in normals:
+            for d_mult in [2, 3, 4, 5]:
+                d_offset = d_mult * safe_dist
+
+                W1 = P_entry + d_offset * normal
+                W2 = P_exit  + d_offset * normal
+
+                sub_wpts = [
+                    tuple(curve_start.tolist()),
+                    (float(W1[0]), float(W1[1])),
+                    (float(W2[0]), float(W2[1])),
+                    tuple(curve_end.tolist()),
+                ]
+
+                sub_path = self._path_creator.create_path(
+                    list(sub_wpts), init_orient, agv.radius
+                )
+
+                if not self._is_clear_of_paths(sub_path, safe_dist, other_agvs):
+                    continue
+
+                detour_len = sum(self._bezier_length(c) for c in sub_path)
+                new_total  = original_total - original_curve_len + detour_len
+                if new_total > 1.5 * original_total:
+                    continue
+
+                return sub_path
+
+        return None
+
+    def _is_clear_of_paths(self, sub_path, min_dist, other_agvs, n_samples=20):
+        """Returns True iff every point on sub_path stays at least min_dist away
+        from every curve of every other AGV."""
+        ts = np.linspace(0.0, 1.0, n_samples)
+        for curve in sub_path:
+            pts = np.array([self._bezier_point(curve, t) for t in ts])
+            for other in other_agvs:
+                for other_curve in other.path:
+                    other_pts = np.array([self._bezier_point(other_curve, s) for s in ts])
+                    dists = np.linalg.norm(
+                        pts[:, None, :] - other_pts[None, :, :], axis=-1
+                    )
+                    if dists.min() < min_dist:
+                        return False
+        return True
+
+    # ------------------------------------------------------------------
+    # Fallback: de Casteljau split at sector entry
+    # ------------------------------------------------------------------
 
     def _split_bezier(self, verts, t):
         p0, p1, p2 = [np.array(v) for v in verts]
         m01 = p0 + t * (p1 - p0)
         m12 = p1 + t * (p2 - p1)
-        mid = m01 + t * (m12 - m01)
+        mid  = m01 + t * (m12 - m01)
         left  = [tuple(p0.tolist()),  tuple(m01.tolist()), tuple(mid.tolist())]
         right = [tuple(mid.tolist()), tuple(m12.tolist()), tuple(p2.tolist())]
         return left, right
 
     # ------------------------------------------------------------------
-    # Priority assignment (runs after paths are finalised)
+    # Priority assignment
     # ------------------------------------------------------------------
 
     def _find_agvs_for_resource(self, res_id, agvs):
@@ -122,17 +236,18 @@ class OfflinePathReconfigurationAlg:
     def _assign_priorities(self, agvs, ram, arrival_times):
         for res_id, resource in ram.global_resources.items():
             competitors = self._find_agvs_for_resource(res_id, agvs)
-            competitors.sort(key=lambda aid: arrival_times.get((aid, res_id), (float('inf'),))[0])
+            competitors.sort(
+                key=lambda aid: arrival_times.get((aid, res_id), (float('inf'),))[0]
+            )
             resource.priority_list = competitors
 
     def _build_waits_for_graph(self, ram, arrival_times):
-        """Returns {(waiter_id, blocker_id): res_id} for pairs that actually overlap in time."""
         edges = {}
         for res_id, resource in ram.global_resources.items():
             pl = resource.priority_list
             if len(pl) < 2:
                 continue
-            leader = pl[0]
+            leader   = pl[0]
             t_leader = arrival_times.get((leader, res_id))
             if t_leader is None:
                 continue
@@ -149,7 +264,7 @@ class OfflinePathReconfigurationAlg:
         for waiter, blocker in edges:
             adj.setdefault(waiter, []).append(blocker)
 
-        visited = set()
+        visited   = set()
         rec_stack = set()
 
         def dfs(node, path):
@@ -162,7 +277,7 @@ class OfflinePathReconfigurationAlg:
                     if result is not None:
                         return result
                 elif neighbor in rec_stack:
-                    idx = path.index(neighbor)
+                    idx         = path.index(neighbor)
                     cycle_nodes = path[idx:]
                     cycle_edges = []
                     for i in range(len(cycle_nodes)):
@@ -196,5 +311,29 @@ class OfflinePathReconfigurationAlg:
                 return abs(t_w - t_b)
 
             _, best_res_id = min(cycle, key=arrival_gap)
-            resource = ram.global_resources[best_res_id]
-            resource.priority_list = list(reversed(resource.priority_list))
+            ram.global_resources[best_res_id].priority_list = list(
+                reversed(ram.global_resources[best_res_id].priority_list)
+            )
+
+    # ------------------------------------------------------------------
+    # Bezier utilities
+    # ------------------------------------------------------------------
+
+    def _bezier_point(self, verts, t):
+        p0, p1, p2 = [np.array(v) for v in verts]
+        return (1 - t)**2 * p0 + 2 * (1 - t) * t * p1 + t**2 * p2
+
+    def _bezier_tangent(self, verts, t):
+        p0, p1, p2 = [np.array(v) for v in verts]
+        return 2 * (1 - t) * (p1 - p0) + 2 * t * (p2 - p1)
+
+    def _bezier_length(self, verts, steps=50):
+        p0, p1, p2 = [np.array(v) for v in verts]
+        length = 0.0
+        prev   = p0.copy()
+        for i in range(1, steps + 1):
+            t    = i / steps
+            curr = (1 - t)**2 * p0 + 2 * (1 - t) * t * p1 + t**2 * p2
+            length += np.linalg.norm(curr - prev)
+            prev = curr
+        return length
