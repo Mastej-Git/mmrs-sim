@@ -104,15 +104,25 @@ class AGV:
         
         if self.state.current_t >= 1.0:
             next_curve_idx = self.state.current_curve_idx + 1
-            
+
             if next_curve_idx >= len(self.path):
                 self.state.current_t = 1.0
                 self.t = 1.0
                 self.state.status = "finished"
             else:
-                self.state.current_t = 0.0
-                self.t = 0.0
-                self.state.current_curve_idx = next_curve_idx
+                # Block transition if next curve opens with unowned collision sectors
+                blocked = any(
+                    not s.is_private and s.t_l[0] <= 1e-9
+                    and not all(r in self.state.PH for r in s.resource_ids)
+                    for s in self.path_sectors.get(next_curve_idx, [])
+                )
+                if blocked:
+                    self.state.current_t = 1.0
+                    self.t = 1.0
+                else:
+                    self.state.current_t = 0.0
+                    self.t = 0.0
+                    self.state.current_curve_idx = next_curve_idx
 
 
     def reset(self):

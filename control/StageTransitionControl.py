@@ -71,6 +71,23 @@ class StageTransitionControl:
                         # print(s2)
 
     def process_agv_step(self, agv):
+        # Boundary look-ahead: when the AGV is held at the curve-end boundary
+        # (AGV.step blocked the transition), request resources for the next curve's
+        # t=0 collision sectors before the physical crossing happens.
+        if agv.state.current_t >= 1.0 - 1e-9 and agv.state.status != "finished":
+            next_curve_idx = agv.state.current_curve_idx + 1
+            if next_curve_idx < len(agv.path):
+                boundary_resources = [
+                    r
+                    for sector in agv.path_sectors.get(next_curve_idx, [])
+                    if not sector.is_private and sector.t_l[0] <= 1e-9
+                    for r in sector.resource_ids
+                    if r not in agv.state.PH
+                ]
+                if boundary_resources:
+                    self._request_resources(agv, boundary_resources)
+                    return
+
         current_sectors = agv.get_current_curve_sectors()
 
         # print(f"AGV{agv.id}: t={agv.state.current_t:.2f}, curve={agv.state.current_curve_idx}, "
@@ -390,12 +407,12 @@ class StageTransitionControl:
             
     def _break_priority_deadlock(self):
         """
-        Finds the first iddling AGV whose pending resources are all physically
-        free (no other AGV holds any of them in PH) and grants them directly.
-        Before granting, promotes the AGV to position 0 in each resource's
-        priority list so that is_first() returns False for all other robots —
-        preventing them from also acquiring the same resource via the normal
-        check_collision_safety path.
+        Finds the first iddling AGV that is in a TRUE priority deadlock:
+          - all pending resources are physically free (no other AGV holds them)
+          - no higher-priority AGV for any pending resource is currently running
+            (if a running AGV has priority, it will naturally release — not a deadlock)
+        Promotes the AGV to position 0 in each resource's priority list before
+        granting so that is_first() blocks all other robots via check_collision_safety.
         Only one AGV is unblocked per call.
         """
         for agv in self.agvs:
@@ -405,6 +422,25 @@ class StageTransitionControl:
             if not pending:
                 continue
             if any(r in a.state.PH for r in pending for a in self.agvs if a.id != agv.id):
+                continue
+            # Check whether any higher-priority AGV for any pending resource is running.
+            # If so, this is a legitimate wait, not a deadlock.
+            blocked_by_running = False
+            for res_id in pending:
+                if res_id not in self.ram.global_resources:
+                    continue
+                pl = self.ram.global_resources[res_id].priority_list
+                if agv.id not in pl:
+                    continue
+                agv_pos = pl.index(agv.id)
+                for higher_id in pl[:agv_pos]:
+                    higher_agv = self._get_agv_by_id(higher_id)
+                    if higher_agv and higher_agv.state.status == "running":
+                        blocked_by_running = True
+                        break
+                if blocked_by_running:
+                    break
+            if blocked_by_running:
                 continue
             for res_id in pending:
                 if res_id not in self.ram.global_resources:

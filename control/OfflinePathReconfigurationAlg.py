@@ -13,35 +13,39 @@ class OfflinePathReconfigurationAlg:
 
     def reconfigure_paths(self, agvs, ram):
         """
-        For each lower-priority AGV, tries to reroute around its first blocking
-        collision sector by inserting two lateral waypoints (detour).
+        For each lower-priority AGV, tries to reroute around ALL of its blocking
+        collision sectors by inserting two lateral waypoints (detour).
         Falls back to splitting the curve at the sector entry if no valid
         detour exists within 150% of the original path length.
+        Sectors are processed in descending curve-index order so that inserting
+        extra curves for a later sector does not shift the indices of earlier ones.
         Returns True if any agv.path was modified.
         """
         arrival_times = self._compute_arrival_times(agvs)
         assignments   = self._compute_waiting_assignments(agvs, ram, arrival_times)
 
         modified = False
-        for agv_id, (curve_idx, t_l, t_u) in assignments.items():
+        for agv_id, blocking_sectors in assignments.items():
             agv = next((a for a in agvs if a.id == agv_id), None)
             if agv is None:
                 continue
             other_agvs = [a for a in agvs if a.id != agv_id]
 
-            detour = self._find_detour(agv, curve_idx, t_l, t_u, other_agvs)
-            if detour is not None:
-                agv.path = agv.path[:curve_idx] + detour + agv.path[curve_idx + 1:]
-            elif t_l >= 0.02:
-                # Fallback: split so the AGV idles at the sector boundary
-                left, right = self._split_bezier(agv.path[curve_idx], t_l)
-                agv.path = agv.path[:curve_idx] + [left, right] + agv.path[curve_idx + 1:]
-            else:
-                continue
+            agv_modified = False
+            for curve_idx, t_l, t_u in blocking_sectors:  # descending by curve_idx
+                detour = self._find_detour(agv, curve_idx, t_l, t_u, other_agvs)
+                if detour is not None:
+                    agv.path = agv.path[:curve_idx] + detour + agv.path[curve_idx + 1:]
+                    agv_modified = True
+                elif t_l >= 0.02:
+                    left, right = self._split_bezier(agv.path[curve_idx], t_l)
+                    agv.path = agv.path[:curve_idx] + [left, right] + agv.path[curve_idx + 1:]
+                    agv_modified = True
 
-            agv.path_sectors = {}
-            agv.path_lengths  = []
-            modified = True
+            if agv_modified:
+                agv.path_sectors = {}
+                agv.path_lengths  = []
+                modified = True
 
         return modified
 
@@ -82,7 +86,9 @@ class OfflinePathReconfigurationAlg:
         return times
 
     def _compute_waiting_assignments(self, agvs, ram, arrival_times):
-        """Returns {agv_id: (curve_idx, t_l, t_u)} — earliest blocking sector per waiter."""
+        """Returns {agv_id: [(curve_idx, t_l, t_u), ...]} — all blocking sectors
+        per waiter sorted descending by (curve_idx, t_l) so callers can process
+        from the last curve first, avoiding index-shift issues."""
         per_agv = {}
         for res_id in ram.global_resources:
             competitors = []
@@ -103,13 +109,12 @@ class OfflinePathReconfigurationAlg:
 
             competitors.sort()
             for _, agv_id, curve_idx, t_l, t_u in competitors[1:]:
-                per_agv.setdefault(agv_id, []).append((curve_idx, t_l, t_u))
+                per_agv.setdefault(agv_id, set()).add((curve_idx, t_l, t_u))
 
-        result = {}
-        for agv_id, waits in per_agv.items():
-            waits.sort()
-            result[agv_id] = waits[0]
-        return result
+        return {
+            agv_id: sorted(waits, reverse=True)
+            for agv_id, waits in per_agv.items()
+        }
 
     # ------------------------------------------------------------------
     # Detour generation
