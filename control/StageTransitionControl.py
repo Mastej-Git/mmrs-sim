@@ -297,6 +297,7 @@ class StageTransitionControl:
 
         agv.bypass_active = False
         agv.bypass_reconnect = False
+        agv.bypass_virtual_stopped = False
         agv.bypass_t = 0.0
         agv.bypass_curve = None
 
@@ -304,6 +305,7 @@ class StageTransitionControl:
         """Abort an early bypass (sector freed before the arc committed)."""
         agv.bypass_active = False
         agv.bypass_reconnect = False
+        agv.bypass_virtual_stopped = False
         agv.bypass_t = 0.0
         agv.bypass_curve = None
 
@@ -567,6 +569,8 @@ class StageTransitionControl:
         for agv in self.agvs:
             if agv.state.status != "iddling":
                 continue
+            if agv.bypass_active:
+                continue  # bypass robots are on a finite arc; not a true deadlock
             pending = [r for r in agv.state.R if r not in agv.state.PH]
             if not pending:
                 continue
@@ -602,11 +606,61 @@ class StageTransitionControl:
             agv.state.status = "running"
             break
 
+    def _check_virtual_collisions(self) -> None:
+        """
+        Runtime collision guard for bypass arcs.
+
+        Uses a virtual radius of 1.5× the physical radius.  When any robot on
+        a bypass arc comes within the combined virtual radii of another robot,
+        it is flagged as bypass_virtual_stopped, which causes AGV.step() to
+        decelerate it smoothly until the gap reopens.
+
+        Only bypass robots are ever stopped here — normal robots are protected
+        by the pre-computed collision sectors and are not interfered with.
+
+        Priority when both are bypassing: the one that has made less progress
+        along its arc (lower bypass_t) yields, giving way to the robot that is
+        closer to reconnecting.
+        """
+        VIRTUAL_FACTOR = 1.7
+
+        active = [a for a in self.agvs if a.state.status != "finished"]
+
+        # Reset all bypass stop-flags each frame; re-set only for active collisions
+        for agv in active:
+            if agv.bypass_active:
+                agv.bypass_virtual_stopped = False
+
+        for agv_a, agv_b in combinations(active, 2):
+            if not agv_a.bypass_active and not agv_b.bypass_active:
+                continue  # normal-vs-normal: handled by sector system
+
+            pos_a = agv_a.get_render_pos()
+            pos_b = agv_b.get_render_pos()
+            dist = np.linalg.norm(pos_a - pos_b)
+            safe = (agv_a.radius + agv_b.radius) * VIRTUAL_FACTOR
+
+            if dist < safe:
+                if agv_a.bypass_active and agv_b.bypass_active:
+                    # Both bypassing: the one with less arc progress yields
+                    if agv_a.bypass_t <= agv_b.bypass_t:
+                        agv_a.bypass_virtual_stopped = True
+                    else:
+                        agv_b.bypass_virtual_stopped = True
+                elif agv_a.bypass_active:
+                    agv_a.bypass_virtual_stopped = True
+                else:
+                    agv_b.bypass_virtual_stopped = True
+
     def step_all(self, dt):
         self._current_dt = dt
         for agv in self.agvs:
             if agv.state.status != "finished":
                 self.process_agv_step(agv)
+
+        # Virtual-radius guard: must run after process_agv_step (positions are
+        # final for this frame) but before step() (which advances positions)
+        self._check_virtual_collisions()
 
         non_finished = [a for a in self.agvs if a.state.status != "finished"]
         if any(a.state.status == "iddling" for a in non_finished):

@@ -38,11 +38,12 @@ class AGV:
 
         # Bezier-arc bypass state (set/cleared by StageTransitionControl)
         self.bypass_active: bool = False
-        self.bypass_reconnect: bool = False   # set True by step() when arc is done
-        self.bypass_t: float = 0.0            # parameter along bypass arc [0, 1]
-        self.bypass_curve: list | None = None  # [P0, P1, P2] temporary Bezier arc
+        self.bypass_reconnect: bool = False     # set True by step() when arc is done
+        self.bypass_virtual_stopped: bool = False  # set by virtual-radius collision check
+        self.bypass_t: float = 0.0              # parameter along bypass arc [0, 1]
+        self.bypass_curve: list | None = None   # [P0, P1, P2] temporary Bezier arc
         self.bypass_curve_length: float = 0.0
-        self.bypass_reconnect_t: float = 0.0   # t on original curve after bypass
+        self.bypass_reconnect_t: float = 0.0    # t on original curve after bypass
         self.bypass_reconnect_ci: int = 0
 
     def __str__(self):
@@ -103,6 +104,11 @@ class AGV:
         # Bypass mode: follow the temporary Bezier arc around the obstacle    #
         # ------------------------------------------------------------------ #
         if self.bypass_active and self.bypass_curve is not None:
+            if self.bypass_virtual_stopped:
+                # Smoothly decelerate until the virtual-radius collision clears
+                self.motion_controller.compute_velocity(0.0, dt)
+                return
+
             L = self.bypass_curve_length
             remaining = max(0.0, (1.0 - self.bypass_t) * L)
 
@@ -182,6 +188,7 @@ class AGV:
         self.stage_pass.reset()
         self.bypass_active = False
         self.bypass_reconnect = False
+        self.bypass_virtual_stopped = False
         self.bypass_t = 0.0
         self.bypass_curve = None
         self.bypass_curve_length = 0.0
