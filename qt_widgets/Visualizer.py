@@ -277,8 +277,7 @@ class Visualizer(FigureCanvas):
         for i, agv in enumerate(self.supervisor.agvs):
             self.t[i] = agv.state.current_t
             self.path_idx[i] = agv.state.current_curve_idx
-            new_center = self.bezier_point(self.t[i], agv.path[self.path_idx[i]])
-            self.visual_agvs_list[i].center = new_center
+            self.visual_agvs_list[i].center = tuple(agv.get_render_pos())
 
         # for res_id, res_obj in self.supervisor.ram.global_resources.items():
         #     if len(res_obj.priority_list) > 0:

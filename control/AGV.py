@@ -36,6 +36,15 @@ class AGV:
 
         self.render = patches.Circle(self.marked_states[0], self.radius, color=self.color)
 
+        # Bezier-arc bypass state (set/cleared by StageTransitionControl)
+        self.bypass_active: bool = False
+        self.bypass_reconnect: bool = False   # set True by step() when arc is done
+        self.bypass_t: float = 0.0            # parameter along bypass arc [0, 1]
+        self.bypass_curve: list | None = None  # [P0, P1, P2] temporary Bezier arc
+        self.bypass_curve_length: float = 0.0
+        self.bypass_reconnect_t: float = 0.0   # t on original curve after bypass
+        self.bypass_reconnect_ci: int = 0
+
     def __str__(self):
         return f"AGV: marked_states: {self.marked_states}, radius: {self.radius}, color: {self.color}, path_color: {self.path_color}"
     
@@ -77,7 +86,44 @@ class AGV:
     def get_current_curve_length(self, idx):
         return self.path_lengths[idx] if idx < len(self.path_lengths) else 1.0
 
+    def get_render_pos(self) -> np.ndarray:
+        """Current XY position: bypass arc when bypassing, else Bezier curve position."""
+        if self.bypass_active and self.bypass_curve is not None:
+            p0, p1, p2 = map(np.array, self.bypass_curve)
+            t = self.bypass_t
+            return (1 - t)**2 * p0 + 2 * (1 - t) * t * p1 + t**2 * p2
+        if not self.path:
+            return np.array(self.marked_states[0], dtype=float)
+        p0, p1, p2 = map(np.array, self.path[self.state.current_curve_idx])
+        t = self.state.current_t
+        return (1 - t)**2 * p0 + 2 * (1 - t) * t * p1 + t**2 * p2
+
     def step(self, dt):
+        # ------------------------------------------------------------------ #
+        # Bypass mode: follow the temporary Bezier arc around the obstacle    #
+        # ------------------------------------------------------------------ #
+        if self.bypass_active and self.bypass_curve is not None:
+            L = self.bypass_curve_length
+            remaining = max(0.0, (1.0 - self.bypass_t) * L)
+
+            # Trapezoidal braking to the end of the bypass arc
+            brake_v = np.sqrt(max(0.0, 2.0 * self.state.max_a * remaining))
+            v_target = min(self.state.max_v, brake_v)
+
+            # Temporarily force "running" so the motion controller accelerates
+            saved_status = self.state.status
+            self.state.status = "running"
+            v_actual = self.motion_controller.compute_velocity(v_target, dt)
+            self.state.status = saved_status
+
+            if L > 0:
+                self.bypass_t += (v_actual * dt) / L
+            self.bypass_t = min(self.bypass_t, 1.0)
+
+            if self.bypass_t >= 1.0 - 1e-9:
+                self.bypass_reconnect = True
+            return
+
         if not self.path:
             return
         
@@ -134,3 +180,10 @@ class AGV:
         self.state.PH = set()
         self.motion_controller.reset()
         self.stage_pass.reset()
+        self.bypass_active = False
+        self.bypass_reconnect = False
+        self.bypass_t = 0.0
+        self.bypass_curve = None
+        self.bypass_curve_length = 0.0
+        self.bypass_reconnect_t = 0.0
+        self.bypass_reconnect_ci = 0

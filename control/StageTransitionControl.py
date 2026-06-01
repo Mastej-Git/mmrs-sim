@@ -3,6 +3,7 @@ from control.PathCreationAlgorithm import PathCreationAlgorithm
 from control.CollisionSectorAlgorithm import CollisionSectorAlgorithm, Sector
 from control.RandomMarkedStatesGenerator import RandomMarkedStatesGenerator
 from control.OfflinePathReconfigurationAlg import OfflinePathReconfigurationAlg
+from control.BypassPathPlanner import BypassPathPlanner
 from .Resource import Resource
 import copy
 import numpy as np
@@ -39,6 +40,9 @@ class StageTransitionControl:
         self.col_det_alg = CollisionSectorAlgorithm()
         self.off_path_rec = OfflinePathReconfigurationAlg()
 
+        self._bypass_planner = BypassPathPlanner()
+        self._current_dt: float = 0.05
+
     def create_paths(self) -> None:
         for agv in self.agvs:
             if agv.path == []:
@@ -71,6 +75,20 @@ class StageTransitionControl:
                         # print(s2)
 
     def process_agv_step(self, agv):
+        # ── Bypass reconnection ──────────────────────────────────────────────
+        # step() sets this flag when the bypass position reaches the target;
+        # clean up resource state and snap back to the Bezier curve.
+        if agv.bypass_reconnect:
+            self._handle_bypass_reconnect(agv)
+
+        # ── Active bypass ────────────────────────────────────────────────────
+        # Update the bypass velocity each step; if the resource became free
+        # in the meantime, cancel the bypass and proceed normally.
+        if agv.bypass_active:
+            self._update_bypass(agv)
+            return
+
+        # ── Normal supervisor logic (unchanged) ──────────────────────────────
         # Boundary look-ahead: when the AGV is held at the curve-end boundary
         # (AGV.step blocked the transition), request resources for the next curve's
         # t=0 collision sectors before the physical crossing happens.
@@ -92,11 +110,11 @@ class StageTransitionControl:
 
         # print(f"AGV{agv.id}: t={agv.state.current_t:.2f}, curve={agv.state.current_curve_idx}, "
         #     f"status={agv.state.status}, R={agv.state.R}, PH={agv.state.PH}")
-        
+
         if agv.state.is_inside_owned_sector(current_sectors):
             agv.state.status = "running"
             self._check_release(agv, current_sectors)
-        
+
         is_inside, sector = agv.state.is_inside_any_sector(current_sectors)
         if is_inside and not all(r in agv.state.PH for r in sector.resource_ids):
             agv.state.status = "iddling"
@@ -111,16 +129,22 @@ class StageTransitionControl:
 
         elif event == "EVENT_GET_ACCESS":
             self._request_resources(agv, data)
-            
+
         elif event == "EVENT_BRAKE":
             agv.state.status = "iddling"
 
         elif event is None:
             if not agv.state.R or all(r in agv.state.PH for r in agv.state.R):
                 agv.state.status = "running"
-        
+
         if agv.state.status == "iddling" and agv.state.R:
             self._try_acquire_resources(agv)
+
+        # ── MPC bypass activation ────────────────────────────────────────────
+        # If still iddling after resource acquisition attempt, try to plan a
+        # 2D spatial detour around the blocking collision sector.
+        if agv.state.status == "iddling" and agv.state.R:
+            self._try_activate_bypass(agv)
 
     def _request_resources(self, agv, resource_ids):
         for res_id in resource_ids:
@@ -157,6 +181,131 @@ class StageTransitionControl:
         event, data = agv.state.check_for_events(current_sectors, agv.path_sectors, len(agv.path))
         if event == "EVENT_RELEASE":
             self._release_resources(agv, data)
+
+    # ── MPC 2D bypass helpers ────────────────────────────────────────────────
+
+    def _bezier_tangent(self, verts, t: float) -> np.ndarray:
+        """Unit tangent of the quadratic Bezier at parameter t."""
+        p0, p1, p2 = map(np.array, verts)
+        d = 2 * ((t - 1) * p0 + (1 - 2 * t) * p1 + t * p2)
+        norm = np.linalg.norm(d)
+        return d / norm if norm > 1e-9 else np.array([1.0, 0.0])
+
+    def _find_blocking_sector(self, agv):
+        """Return the first collision sector whose resources are in R but not in PH."""
+        curve_idx = agv.state.current_curve_idx
+        for sector in sorted(agv.path_sectors.get(curve_idx, []), key=lambda s: s.t_l[0]):
+            if sector.is_private:
+                continue
+            if any(r in agv.state.R and r not in agv.state.PH
+                   for r in sector.resource_ids):
+                return sector
+        return None
+
+    def _try_activate_bypass(self, agv) -> None:
+        """
+        Plan a temporary Bezier bypass arc around the blocking collision sector
+        and activate bypass mode.
+
+        The bypass arc connects:
+          P0 – current position on the original curve (before the sector)
+          P1 – lateral control point computed by BypassPathPlanner
+          P2 – reconnect point just past the sector exit on the original curve
+
+        Skip if the sector covers the end of the curve (no room for a reconnect
+        point on the same curve segment).
+        """
+        if agv.bypass_active:
+            return
+
+        sector = self._find_blocking_sector(agv)
+        if sector is None:
+            return
+
+        # Don't try to bypass a sector that ends within 10 % of the curve end
+        if sector.t_u[0] > 0.9:
+            return
+
+        curve_idx = agv.state.current_curve_idx
+        verts = agv.path[curve_idx]
+
+        P0 = np.array(self._bezier_point(verts, agv.state.current_t))
+
+        # Reconnect point: 15 % of curve past the sector exit
+        t_reconnect = min(sector.t_u[0] + 0.15, 0.99)
+        P2 = np.array(self._bezier_point(verts, t_reconnect))
+
+        # Obstacle centroid and safe clearance
+        t_mid = (sector.t_l[0] + sector.t_u[0]) / 2.0
+        obs_center = np.array(self._bezier_point(verts, t_mid))
+        safe_dist = agv.radius * 2.0 * 1.1 + agv.radius   # sector radius + own radius
+        tangent = self._bezier_tangent(verts, t_mid)
+
+        # Plan bypass control point with CVXPY (analytic fallback built-in)
+        P1 = self._bypass_planner.plan_cvxpy(P0, P2, obs_center, safe_dist, tangent)
+
+        bypass_curve = [P0.tolist(), P1.tolist(), P2.tolist()]
+        bypass_length = self.calculate_bezier_length(bypass_curve)
+
+        agv.bypass_active = True
+        agv.bypass_reconnect = False
+        agv.bypass_t = 0.0
+        agv.bypass_curve = bypass_curve
+        agv.bypass_curve_length = bypass_length
+        agv.bypass_reconnect_t = t_reconnect
+        agv.bypass_reconnect_ci = curve_idx
+
+    def _update_bypass(self, agv) -> None:
+        """
+        Called each step while a bypass is active.
+
+        If the blocking sector became free early in the arc (bypass_t < 0.2),
+        cancel and proceed normally through the sector.  Otherwise let the
+        arc run to completion — the robot will release its resource claim on
+        reconnect.  Velocity on the arc is handled entirely by AGV.step().
+        """
+        if agv.bypass_t >= 0.2:
+            return  # committed; let the arc finish
+
+        pending = [r for r in agv.state.R if r not in agv.state.PH]
+        if (not pending
+                or (self.check_collision_safety(agv.id, pending)
+                    and self.is_state_safe(agv.id, pending, []))):
+            self._cancel_bypass(agv)
+            if pending:
+                agv.state.PH.update(pending)
+                agv.state.status = "running"
+
+    def _handle_bypass_reconnect(self, agv) -> None:
+        """
+        Called by process_agv_step when AGV.step() sets bypass_reconnect.
+
+        Cancels all pending resource requests (the robot bypassed the sector
+        without ever entering it), then snaps current_t to the reconnect point
+        so normal Bezier tracking resumes seamlessly.
+        """
+        for res_id in list(agv.state.R):
+            if res_id in self.ram.global_resources:
+                self.ram.global_resources[res_id].release(agv.id)
+        agv.state.R.clear()
+        agv.state.PH.clear()
+
+        agv.state.current_curve_idx = agv.bypass_reconnect_ci
+        agv.state.current_t = agv.bypass_reconnect_t
+        agv.state.status = "running"
+        agv.t = agv.bypass_reconnect_t
+
+        agv.bypass_active = False
+        agv.bypass_reconnect = False
+        agv.bypass_t = 0.0
+        agv.bypass_curve = None
+
+    def _cancel_bypass(self, agv) -> None:
+        """Abort an early bypass (sector freed before the arc committed)."""
+        agv.bypass_active = False
+        agv.bypass_reconnect = False
+        agv.bypass_t = 0.0
+        agv.bypass_curve = None
 
     def get_agvs_number(self) -> int:
         return len(self.agvs)
@@ -454,6 +603,7 @@ class StageTransitionControl:
             break
 
     def step_all(self, dt):
+        self._current_dt = dt
         for agv in self.agvs:
             if agv.state.status != "finished":
                 self.process_agv_step(agv)
