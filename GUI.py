@@ -650,10 +650,10 @@ class GUI(QMainWindow):
     def _create_illustration_tab(self) -> None:
         layout = QVBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)
-        # self.illustration_tab = IllustrationTab(self.tab6)
-        # layout.addWidget(self.illustration_tab)
-        self.de_casteljau_tab = DeCasteljauTab(self.tab6)
-        layout.addWidget(self.de_casteljau_tab)
+        self.illustration_tab = IllustrationTab(self.tab6)
+        layout.addWidget(self.illustration_tab)
+        # self.de_casteljau_tab = DeCasteljauTab(self.tab6)
+        # layout.addWidget(self.de_casteljau_tab)
         self.tab6.setLayout(layout)
 
     def _on_load_pure_agvs_clicked(self) -> None:

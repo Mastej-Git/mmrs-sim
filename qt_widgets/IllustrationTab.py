@@ -5,7 +5,10 @@ from typing import List, Optional, Sequence
 from PyQt5.QtWidgets import QWidget, QVBoxLayout
 import matplotlib as mpl
 mpl.use("Qt5Agg")
-from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
+from matplotlib.backends.backend_qt5agg import (
+    FigureCanvasQTAgg as FigureCanvas,
+    NavigationToolbar2QT as NavigationToolbar,
+)
 from matplotlib.figure import Figure
 from matplotlib.patches import Circle
 
@@ -22,6 +25,7 @@ _TEXT     = "#222222"
 _GRID     = "#EEEEEE"
 
 _ROBOT_R = 0.55
+_GR      = 0.45   # sector-graph node radius
 
 
 # ── spec dataclasses ───────────────────────────────────────────────────────────
@@ -228,6 +232,148 @@ def _draw_deadlock(
     ax.set_title("Deadlock", color=_TEXT, fontsize=11, pad=6)
 
 
+# ── sector-graph helpers ───────────────────────────────────────────────────────
+
+def _draw_node(ax, x: float, y: float, num, zorder: int = 3) -> None:
+    ax.add_patch(Circle((x, y), _GR, color="white", ec=_TEXT, lw=1.5, zorder=zorder))
+    ax.text(x, y, str(num), ha="center", va="center",
+            fontsize=11, color=_TEXT, zorder=zorder + 1)
+
+
+def _gar(ax, x0, y0, x1, y1, color, r0=0.0, r1=0.0, lw=1.5) -> None:
+    """Arrow from (x0,y0) to (x1,y1) with endpoint shrink r0/r1."""
+    dx, dy = x1 - x0, y1 - y0
+    d = np.hypot(dx, dy)
+    if d < 1e-9:
+        return
+    ux, uy = dx / d, dy / d
+    ax.annotate(
+        "",
+        xy=(x1 - ux * r1, y1 - uy * r1),
+        xytext=(x0 + ux * r0, y0 + uy * r0),
+        arrowprops=dict(arrowstyle="-|>", color=color, lw=lw, mutation_scale=11),
+        zorder=2,
+    )
+
+
+def _lbl(ax, x, y, text, color, size=9) -> None:
+    ax.text(x, y, text, color=color, fontsize=size,
+            ha="center", va="center", zorder=5)
+
+
+# ── sector-graph panels ────────────────────────────────────────────────────────
+
+def _draw_three_sector_graph(ax) -> None:
+    """3-sector example: three robots, each crossing two sectors."""
+    _style_ax(ax, (-4, 4), (-4, 4))
+
+    n1, n2, n3 = (-1.5, 0.5), (1.5, 0.5), (0.0, -1.5)
+    _draw_node(ax, *n1, "1")
+    _draw_node(ax, *n2, "2")
+    _draw_node(ax, *n3, "3")
+
+    RED, GRN, BLU = "#CC3333", "#2E9E5B", "#3366CC"
+    R = _GR
+
+    # r1 → [1]  (red)
+    _gar(ax, -3.5, 0.5, *n1, RED, r1=R)
+    _lbl(ax, -1.5, 1.15, r"$r_1$", RED)
+
+    # [1] → [2]  (red); s1 near [1], s2 near [2]
+    _gar(ax, *n1, *n2, RED, r0=R, r1=R)
+    # _lbl(ax, n1[0] + 0.62, n1[1] - 0.28, r"$s_1$", RED)
+    # _lbl(ax, n2[0] - 0.62, n2[1] - 0.28, r"$s_2$", GRN)
+
+    # [2] → r2  (green)
+    _gar(ax, 3.0, 2.5, 1.76, 0.86, GRN, r0=R)
+    _lbl(ax, 2.10, 0.5, r"$r_2$", GRN)
+
+    # [3] → [1]  (blue)
+    _gar(ax, *n3, *n1, BLU, r0=R, r1=R)
+    # _lbl(ax, n3[0] - 0.35, n3[1] + 0.58, r"$s_3$", BLU)
+
+    # [3] → [2]  (green)
+    _gar(ax, *n2, *n3, GRN, r0=R, r1=R)
+
+    # r3: exit [3]  (blue)
+    # _gar(ax, *n3, 1.4, -3.2, BLU, r0=R)
+    _gar(ax, 1.4, -3.2, 0.28, -1.83, BLU, r0=R)
+    _lbl(ax, -0.65, -1.5, r"$r_3$", BLU)
+
+    ax.set_title("Direct deadlock", color=_TEXT, fontsize=11, pad=6)
+
+
+def _draw_five_sector_graph(ax) -> None:
+
+    _style_ax(ax, (-6, 6), (-6, 6))
+
+    n1 = (-4.5, 0.0)
+    n2 = (-3.0, 1.5)
+    n3 = (-1.5, 0.0)
+    n4 = (0.0, -1.5)
+    n5 = (1.5, 0.0)
+    n6 = (3.0, 1.5)
+    n7 = (4.5, 0.0)
+
+    for pos, lbl in [(n1, "1"), (n2, "2"), (n3, ""), (n4, "3"), (n5, ""), (n6, "4"), (n7, "5")]:
+        _draw_node(ax, *pos, lbl)
+
+    RED  = "#CC3333"
+    ORG  = "#E07820"
+    PUR  = "#9933CC"
+    TEAL = "#15BEBE"
+    GRN = "#25A130"
+    R = _GR
+
+    # ── main red path ──────────────────────────────────────────────
+    _gar(ax, -5.8, 0.0, *n1, RED, r1=R)
+    _gar(ax, *n1, *n3, RED, r0=R, r1=R)
+    _gar(ax, *n3, *n5, RED, r0=R, r1=R)
+    _gar(ax, *n5, *n7, RED, r0=R, r1=R)
+    _gar(ax, *n7, 5.8, 0.0, RED, r0=R)
+    _lbl(ax, -5.05, 0.32, r"$r_1$", RED)
+    # _lbl(ax, n1[0] + 0.65, n1[1] - 0.30, r"$s_1$", RED)
+
+    _gar(ax, *n2, *n1, ORG, r0=R, r1=R)
+    _gar(ax, -1.6, 3.0, *n2, ORG, r0=R, r1=R)
+    _lbl(ax, -2.9, 2.15, r"$r_2$", ORG)
+    # _lbl(ax, 0.0, -0.30, r"$s_2$", RED)
+    # _lbl(ax, n2[0] - 0.65, n2[1] - 0.30, r"$s_3$", RED)
+
+    # _lbl(ax, 5.1, -0.85, r"$r_2$", RED)
+    # _lbl(ax, n2[0] + 0.68, n2[1] - 0.32, r"$s_4$", RED)
+
+    _gar(ax, *n3, *n2, PUR, r0=R, r1=R)
+    _gar(ax, *n4, *n3, PUR, r0=R, r1=R)
+    _gar(ax, 1.6, -3.0, *n4, PUR, r0=R, r1=R)
+    _lbl(ax, 0.0, -2.1, r"$r_3$", PUR)
+    # mx, my = (n5[0] + n1[0]) / 2, (n5[1] + n1[1]) / 2
+    # _lbl(ax, mx - 0.55, my + 0.32, r"$s_7$", PUR)
+
+    # _gar(ax, 0.0, 0.0, *n4, PUR, r0=0.05, r1=R)
+    # _lbl(ax, n4[0] - 0.55, n4[1] + 0.42, r"$s_6$", PUR)
+
+    # _gar(ax, *n4, n4[0] + 0.4, n4[1] - 1.8, PUR, r0=R)
+
+    _gar(ax, *n5, *n4, TEAL, r0=R, r1=R)
+    _gar(ax, *n6, *n5, TEAL, r0=R, r1=R)
+    _gar(ax, 4.1, 2.7, *n6, TEAL, r1=R)
+    _lbl(ax, 3.0, 2.15, r"$r_4$", TEAL)
+
+    _gar(ax, *n7, *n6, GRN, r0=R, r1=R)
+    _gar(ax, 5.65, -1.15, *n7, GRN, r1=R)
+    _lbl(ax, 4.5, -0.6, r"$r_5$", GRN)
+
+    dx = n2[0] - n3[0]; dy = n2[1] - n3[1]
+    d = np.hypot(dx, dy); ux = dx / d; uy = dy / d
+    px, py = -uy * 0.14, ux * 0.14
+    # _gar(ax, n3[0] + px, n3[1] + py, n2[0] + px, n2[1] + py, TEAL, r0=R, r1=R)
+    # _gar(ax, n2[0] - px, n2[1] - py, n3[0] - px, n3[1] - py, TEAL, r0=R, r1=R)
+    # _lbl(ax, n3[0] - 0.6, n3[1] - 0.30, r"$s_5$", TEAL)
+
+    ax.set_title("Indirect deadlock", color=_TEXT, fontsize=11, pad=6)
+
+
 # ── widget ─────────────────────────────────────────────────────────────────────
 
 
@@ -237,36 +383,49 @@ class IllustrationTab(QWidget):
 
         self._fig = Figure(figsize=(9, 4.5), facecolor=_BG)
         self._fig.subplots_adjust(left=0.04, right=0.96, wspace=0.12)
-        self._ax_col, self._ax_dead = self._fig.subplots(1, 2)
+        axes = self._fig.subplots(1, 2)
+        # self._ax_col  = axes[0, 0]
+        # self._ax_dead = axes[0, 1]
+        self._ax_sg3  = axes[0]
+        self._ax_sg5  = axes[1]
 
         self._canvas = FigureCanvas(self._fig)
         self._canvas.setStyleSheet("background: #FFFFFF;")
+        self._toolbar = NavigationToolbar(self._canvas, self)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(self._toolbar)
         layout.addWidget(self._canvas)
 
-        self.draw_collision(_DEFAULT_COLLISION_TRAJECTORIES, _DEFAULT_COLLISION_ROBOTS)
-        self.draw_deadlock(
-            _DEFAULT_DEADLOCK_ROBOTS,
-            _DEFAULT_DEADLOCK_ARROWS,
-            _DEFAULT_DEADLOCK_TRAJECTORIES,
-        )
+        # self.draw_collision(_DEFAULT_COLLISION_TRAJECTORIES, _DEFAULT_COLLISION_ROBOTS)
+        # self.draw_deadlock(
+        #     _DEFAULT_DEADLOCK_ROBOTS,
+        #     _DEFAULT_DEADLOCK_ARROWS,
+        #     _DEFAULT_DEADLOCK_TRAJECTORIES,
+        # )
+        self.draw_sector_graphs()
 
-    def draw_collision(
-        self, trajectories: List[TrajectorySpec], robots: List[RobotSpec]
-    ) -> None:
-        """Redraw the collision panel with the given trajectories and robot disks."""
-        self._ax_col.clear()
-        _draw_collision(self._ax_col, trajectories, robots)
-        self._canvas.draw()
+    # def draw_collision(
+    #     self, trajectories: List[TrajectorySpec], robots: List[RobotSpec]
+    # ) -> None:
+    #     self._ax_col.clear()
+    #     _draw_collision(self._ax_col, trajectories, robots)
+    #     self._canvas.draw()
 
-    def draw_deadlock(
-        self,
-        robots: List[RobotSpec],
-        arrows: Optional[List[DeadlockArrowSpec]] = None,
-        trajectories: Optional[List[TrajectorySpec]] = None,
-    ) -> None:
-        """Redraw the deadlock panel. arrows=None → automatic cycle; trajectories=None → roads only."""
-        self._ax_dead.clear()
-        _draw_deadlock(self._ax_dead, robots, arrows, trajectories)
+    # def draw_deadlock(
+    #     self,
+    #     robots: List[RobotSpec],
+    #     arrows: Optional[List[DeadlockArrowSpec]] = None,
+    #     trajectories: Optional[List[TrajectorySpec]] = None,
+    # ) -> None:
+    #     self._ax_dead.clear()
+    #     _draw_deadlock(self._ax_dead, robots, arrows, trajectories)
+    #     self._canvas.draw()
+
+    def draw_sector_graphs(self) -> None:
+        """Redraw the two sector-graph illustration panels."""
+        self._ax_sg3.clear()
+        self._ax_sg5.clear()
+        _draw_three_sector_graph(self._ax_sg3)
+        _draw_five_sector_graph(self._ax_sg5)
         self._canvas.draw()

@@ -259,22 +259,12 @@ class StageTransitionControl:
         """
         Called each step while a bypass is active.
 
-        If the blocking sector became free early in the arc (bypass_t < 0.2),
-        cancel and proceed normally through the sector.  Otherwise let the
-        arc run to completion — the robot will release its resource claim on
-        reconnect.  Velocity on the arc is handled entirely by AGV.step().
+        The bypass always runs to completion once started.  The robot has
+        already moved along the arc and cannot reverse or teleport back to
+        the original curve, so early cancellation is never performed here.
+        Velocity on the arc is handled entirely by AGV.step().
         """
-        if agv.bypass_t >= 0.2:
-            return  # committed; let the arc finish
-
-        pending = [r for r in agv.state.R if r not in agv.state.PH]
-        if (not pending
-                or (self.check_collision_safety(agv.id, pending)
-                    and self.is_state_safe(agv.id, pending, []))):
-            self._cancel_bypass(agv)
-            if pending:
-                agv.state.PH.update(pending)
-                agv.state.status = "running"
+        return
 
     def _handle_bypass_reconnect(self, agv) -> None:
         """
