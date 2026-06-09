@@ -38,12 +38,13 @@ class AGV:
 
         # Bezier-arc bypass state (set/cleared by StageTransitionControl)
         self.bypass_active: bool = False
-        self.bypass_reconnect: bool = False     # set True by step() when arc is done
+        self.bypass_reconnect: bool = False      # set True by step() when arc is done
         self.bypass_virtual_stopped: bool = False  # set by virtual-radius collision check
-        self.bypass_t: float = 0.0              # parameter along bypass arc [0, 1]
-        self.bypass_curve: list | None = None   # [P0, P1, P2] temporary Bezier arc
-        self.bypass_curve_length: float = 0.0
-        self.bypass_reconnect_t: float = 0.0    # t on original curve after bypass
+        self.bypass_t: float = 0.0               # arc-length fraction along bypass [0, 1]
+        self.bypass_curve: list | None = None    # [[seg1 4pts], [seg2 4pts]]
+        self.bypass_curve_length: float = 0.0    # total arc length of both segments
+        self.bypass_split: float = 0.5           # bypass_t value at which seg1 → seg2
+        self.bypass_reconnect_t: float = 0.0     # t on original curve after bypass
         self.bypass_reconnect_ci: int = 0
 
     def __str__(self):
@@ -75,24 +76,36 @@ class AGV:
         return lengths
 
     def calculate_bezier_length(self, verts, n=20):
-        p0, p1, p2 = map(np.array, verts)
-        pts = []
-        for t in np.linspace(0, 1, n):
-            pt = (1 - t)**2 * p0 + 2 * (1 - t) * t * p1 + t**2 * p2
-            pts.append(pt)
-        pts = np.array(pts)
+        cpts = [np.array(v) for v in verts]
+        ts = np.linspace(0, 1, n)
+        pts = np.array([self._eval_bezier(cpts, t) for t in ts])
         dist = np.sqrt(np.sum(np.diff(pts, axis=0)**2, axis=1))
         return np.sum(dist)
-    
+
+    @staticmethod
+    def _eval_bezier(pts, t):
+        """Evaluate quadratic (3 pts) or cubic (4 pts) Bezier at t."""
+        if len(pts) == 4:
+            p0, p1, p2, p3 = pts
+            return (1-t)**3*p0 + 3*(1-t)**2*t*p1 + 3*(1-t)*t**2*p2 + t**3*p3
+        p0, p1, p2 = pts
+        return (1-t)**2*p0 + 2*(1-t)*t*p1 + t**2*p2
+
     def get_current_curve_length(self, idx):
         return self.path_lengths[idx] if idx < len(self.path_lengths) else 1.0
 
     def get_render_pos(self) -> np.ndarray:
         """Current XY position: bypass arc when bypassing, else Bezier curve position."""
         if self.bypass_active and self.bypass_curve is not None:
-            p0, p1, p2 = map(np.array, self.bypass_curve)
-            t = self.bypass_t
-            return (1 - t)**2 * p0 + 2 * (1 - t) * t * p1 + t**2 * p2
+            seg1, seg2 = self.bypass_curve
+            split = self.bypass_split
+            if self.bypass_t <= split:
+                t_local = self.bypass_t / split if split > 1e-9 else 0.0
+                cpts = [np.array(v) for v in seg1]
+            else:
+                t_local = (self.bypass_t - split) / (1.0 - split) if split < 1.0 - 1e-9 else 1.0
+                cpts = [np.array(v) for v in seg2]
+            return self._eval_bezier(cpts, min(t_local, 1.0))
         if not self.path:
             return np.array(self.marked_states[0], dtype=float)
         p0, p1, p2 = map(np.array, self.path[self.state.current_curve_idx])
@@ -192,5 +205,6 @@ class AGV:
         self.bypass_t = 0.0
         self.bypass_curve = None
         self.bypass_curve_length = 0.0
+        self.bypass_split = 0.5
         self.bypass_reconnect_t = 0.0
         self.bypass_reconnect_ci = 0

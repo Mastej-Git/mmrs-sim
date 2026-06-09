@@ -229,29 +229,36 @@ class StageTransitionControl:
         curve_idx = agv.state.current_curve_idx
         verts = agv.path[curve_idx]
 
-        P0 = np.array(self._bezier_point(verts, agv.state.current_t))
+        t_entry = agv.state.current_t
+        P0 = np.array(self._bezier_point(verts, t_entry))
+        T0 = self._bezier_tangent(verts, t_entry)          # heading at bypass entry
 
         # Reconnect point: 15 % of curve past the sector exit
         t_reconnect = min(sector.t_u[0] + 0.15, 0.99)
-        P2 = np.array(self._bezier_point(verts, t_reconnect))
+        P3 = np.array(self._bezier_point(verts, t_reconnect))
+        T3 = self._bezier_tangent(verts, t_reconnect)      # heading at bypass exit
 
-        # Obstacle centroid and safe clearance
+        # Obstacle centroid, junction tangent, and safe clearance
         t_mid = (sector.t_l[0] + sector.t_u[0]) / 2.0
         obs_center = np.array(self._bezier_point(verts, t_mid))
+        T_mid = self._bezier_tangent(verts, t_mid)         # tangent at lateral peak
         safe_dist = agv.radius * 2.0 * 1.1 + agv.radius   # sector radius + own radius
-        tangent = self._bezier_tangent(verts, t_mid)
 
-        # Plan bypass control point with CVXPY (analytic fallback built-in)
-        P1 = self._bypass_planner.plan_cvxpy(P0, P2, obs_center, safe_dist, tangent)
-
-        bypass_curve = [P0.tolist(), P1.tolist(), P2.tolist()]
-        bypass_length = self.calculate_bezier_length(bypass_curve)
+        # Plan two-cubic bypass: C1 at entry, junction (Pm), and exit
+        bypass_segs = self._bypass_planner.plan_two_cubics(
+            P0, P3, obs_center, safe_dist, T0, T3, T_mid
+        )
+        len1 = self.calculate_bezier_length(bypass_segs[0])
+        len2 = self.calculate_bezier_length(bypass_segs[1])
+        bypass_length = len1 + len2
+        bypass_split = len1 / bypass_length if bypass_length > 1e-6 else 0.5
 
         agv.bypass_active = True
         agv.bypass_reconnect = False
         agv.bypass_t = 0.0
-        agv.bypass_curve = bypass_curve
+        agv.bypass_curve = bypass_segs
         agv.bypass_curve_length = bypass_length
+        agv.bypass_split = bypass_split
         agv.bypass_reconnect_t = t_reconnect
         agv.bypass_reconnect_ci = curve_idx
 
@@ -290,6 +297,7 @@ class StageTransitionControl:
         agv.bypass_virtual_stopped = False
         agv.bypass_t = 0.0
         agv.bypass_curve = None
+        agv.bypass_split = 0.5
 
     def _cancel_bypass(self, agv) -> None:
         """Abort an early bypass (sector freed before the arc committed)."""
@@ -298,6 +306,7 @@ class StageTransitionControl:
         agv.bypass_virtual_stopped = False
         agv.bypass_t = 0.0
         agv.bypass_curve = None
+        agv.bypass_split = 0.5
 
     def get_agvs_number(self) -> int:
         return len(self.agvs)
@@ -384,17 +393,24 @@ class StageTransitionControl:
         return (1 - t)**2 * p0 + 2 * (1 - t) * t * p1 + t**2 * p2
 
     def calculate_bezier_length(self, verts, steps=100):
-        p0, p1, p2 = map(np.array, verts)
+        pts_arr = [np.array(v) for v in verts]
         length = 0.0
-        prev_pt = p0
-        
+        prev_pt = pts_arr[0]
         for i in range(1, steps + 1):
             t = i / steps
-            curr_pt = (1-t)**2 * p0 + 2*(1-t)*t * p1 + t**2 * p2
+            curr_pt = self._eval_bezier(pts_arr, t)
             length += np.linalg.norm(curr_pt - prev_pt)
             prev_pt = curr_pt
-            
         return length
+
+    @staticmethod
+    def _eval_bezier(pts, t):
+        """Evaluate quadratic (3 pts) or cubic (4 pts) Bezier at t."""
+        if len(pts) == 4:
+            p0, p1, p2, p3 = pts
+            return (1-t)**3*p0 + 3*(1-t)**2*t*p1 + 3*(1-t)*t**2*p2 + t**3*p3
+        p0, p1, p2 = pts
+        return (1-t)**2*p0 + 2*(1-t)*t*p1 + t**2*p2
     
     def get_all_control_points(self):
         for agv in self.agvs:

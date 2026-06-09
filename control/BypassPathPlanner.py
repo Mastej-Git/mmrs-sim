@@ -1,118 +1,100 @@
 import numpy as np
-import cvxpy as cp
 
 
 class BypassPathPlanner:
     """
-    Computes a temporary quadratic Bezier bypass path that avoids a circular
-    obstacle (the collision sector region) while respecting the Bezier-curve
-    motion model of the simulation.
+    Plans a C1-continuous detour around a collision sector using two cubic
+    Bezier segments that share a lateral junction point Pm.
 
-    The bypass arc connects:
-      P0 – current position on the original curve (just before the sector)
-      P1 – control point, offset laterally to clear the obstacle
-      P2 – reconnect point on the original curve (just past the sector exit)
+    Geometry
+    --------
+    Segment 1:  P0 → P1 → P2 → Pm
+        P1 = P0 + lam1 * T0          entry handle  — preserves heading T0
+        P2 = Pm - lam_m * T_mid      approach Pm along the path tangent at
+                                     the obstacle midpoint
 
-    The midpoint of the bypass Bezier is
-        B(0.5) = 0.25·P0 + 0.5·P1 + 0.25·P2
+    Segment 2:  Pm → Q1 → Q2 → P3
+        Q1 = Pm + lam_m * T_mid      = 2·Pm − P2   → exact C1 at junction
+        Q2 = P3 - lam2 * T3          exit handle   — preserves heading T3
 
-    We need  n · (B(0.5) − obs_center) ≥ safe_dist, where n is the unit
-    bypass-side normal.  Solving for the required lateral offset d of P1
-    gives a single linear inequality, which is solved analytically (closed
-    form) rather than with an iterative solver.
+    Pm is placed at  obs_center + clearance * n,  where n is the unit normal
+    perpendicular to T0 pointing toward the bypass side.  T_mid is the
+    tangent of the original curve at the obstacle centre; it is the natural
+    travel direction at the lateral peak of the detour.
 
-    A CVXPY problem is still built so the planner can be extended to handle
-    multiple simultaneous obstacles or add cost terms (e.g. arc length
-    minimisation) without refactoring the interface.
+    This gives full C1 continuity at P0, Pm, and P3 with bounded handle
+    lengths (≈ chord / 3 per segment), so the arc stays close to the
+    original path and never blows up.
     """
 
-    def __init__(self, length_margin: float = 1.2) -> None:
-        self.length_margin = length_margin   # extra clearance factor on top of safe_dist
+    def __init__(self, length_margin: float = 1.0) -> None:
+        self.length_margin = length_margin
 
     # ------------------------------------------------------------------
-    # Public API
+    # Main public API
     # ------------------------------------------------------------------
 
-    def plan(
+    def plan_two_cubics(
         self,
         P0: np.ndarray,
-        P2: np.ndarray,
+        P3: np.ndarray,
         obs_center: np.ndarray,
         safe_dist: float,
-        curve_tangent: np.ndarray,
-    ) -> np.ndarray:
+        T0: np.ndarray,
+        T3: np.ndarray,
+        T_mid: np.ndarray,
+    ) -> list:
         """
-        Return the Bezier control point P1 for a bypass arc.
+        Plan the two-segment cubic bypass.
 
         Parameters
         ----------
-        P0           : start of bypass (2-D)
-        P2           : end of bypass / reconnect point (2-D)
-        obs_center   : centroid of the collision sector in XY (2-D)
-        safe_dist    : minimum required clearance (obstacle radius + robot radius)
-        curve_tangent: unit tangent of the original curve at obs_center
+        P0, P3      : start and reconnect positions on the original curve
+        obs_center  : centroid of the collision sector (2-D)
+        safe_dist   : required clearance radius (sector radius + robot radius)
+        T0, T3      : unit tangents of the original curve at P0 and P3
+        T_mid       : unit tangent at the obstacle centre (used as the
+                      junction tangent direction at Pm)
 
         Returns
         -------
-        P1 (2-D): the Bezier control point that places the arc safely past the obstacle
+        [seg1, seg2] where each segment is a list of four [x, y] lists.
         """
-        perp = np.array([-curve_tangent[1], curve_tangent[0]])
+        n = self._bypass_normal(P0, obs_center, T0)
+        clearance = safe_dist * self.length_margin
 
-        # Choose bypass side: whichever side P0 is on relative to the obstacle
-        side = np.sign(np.dot(P0 - obs_center, perp))
-        if side == 0:
-            side = 1.0
-        n = perp * side   # unit normal toward bypass side
+        # Lateral junction point — on the clearance circle, bypass side
+        Pm = obs_center + clearance * n
 
-        M = (P0 + P2) / 2.0   # midpoint of chord
+        # Handle lengths: ~1/3 of the chord for each segment, bounded
+        chord1 = max(float(np.linalg.norm(Pm - P0)), 1e-6)
+        chord2 = max(float(np.linalg.norm(P3 - Pm)), 1e-6)
+        lam1  = min(max(chord1 / 3.0, 0.3), 2.0)
+        lam2  = min(max(chord2 / 3.0, 0.3), 2.0)
+        lam_m = min(max((chord1 + chord2) / 6.0, 0.3), 2.0)
 
-        # B(0.5) = M + 0.5*(P1 - M) = M + 0.5*d*n
-        # Need:  n·(B(0.5) − obs_center) ≥ safe_dist·margin
-        clearance_target = safe_dist * self.length_margin
-        current_clearance = np.dot(n, M - obs_center)
-        d_required = 2.0 * (clearance_target - current_clearance)
-        d = max(d_required, clearance_target)   # always some positive offset
+        # Segment 1 inner handles
+        P1 = P0 + lam1 * T0          # entry: tangent T0
+        P2 = Pm - lam_m * T_mid      # approach Pm along T_mid
 
-        return M + n * d
+        # Segment 2 inner handles (Q1 = 2·Pm − P2 → exact C1 at Pm)
+        Q1 = Pm + lam_m * T_mid
+        Q2 = P3 - lam2 * T3          # exit: tangent T3
 
-    def plan_cvxpy(
-        self,
-        P0: np.ndarray,
-        P2: np.ndarray,
-        obs_center: np.ndarray,
-        safe_dist: float,
-        curve_tangent: np.ndarray,
+        seg1 = [P0.tolist(), P1.tolist(), P2.tolist(), Pm.tolist()]
+        seg2 = [Pm.tolist(), Q1.tolist(), Q2.tolist(), P3.tolist()]
+        return [seg1, seg2]
+
+    # ------------------------------------------------------------------
+    # Internal helpers
+    # ------------------------------------------------------------------
+
+    def _bypass_normal(
+        self, P0: np.ndarray, obs_center: np.ndarray, T0: np.ndarray
     ) -> np.ndarray:
-        """
-        CVXPY formulation of the same problem.  Minimises arc length proxy
-        (offset d) subject to the half-plane clearance constraint.
-        Fallback to analytic plan() if the solver fails.
-
-        This serves as the extensible entry-point: add more obstacles or cost
-        terms here without changing the AGV / supervisor interface.
-        """
-        perp = np.array([-curve_tangent[1], curve_tangent[0]])
+        """Unit normal ⊥ T0 pointing toward the bypass side (away from obstacle)."""
+        perp = np.array([-T0[1], T0[0]])
         side = np.sign(np.dot(P0 - obs_center, perp))
         if side == 0:
             side = 1.0
-        n = perp * side
-        M = (P0 + P2) / 2.0
-        clearance_target = safe_dist * self.length_margin
-
-        d = cp.Variable(nonneg=True, name="d")
-        P1_expr = M + n * d
-
-        # B(0.5) = 0.25*P0 + 0.5*P1_expr + 0.25*P2
-        B_mid = 0.25 * P0 + 0.5 * P1_expr + 0.25 * P2
-        clearance_constraint = n @ (B_mid - obs_center) >= clearance_target
-
-        prob = cp.Problem(cp.Minimize(d), [clearance_constraint, d >= clearance_target])
-        try:
-            prob.solve(solver=cp.CLARABEL)
-        except Exception:
-            return self.plan(P0, P2, obs_center, safe_dist, curve_tangent)
-
-        if d.value is None:
-            return self.plan(P0, P2, obs_center, safe_dist, curve_tangent)
-
-        return M + n * float(d.value)
+        return perp * side

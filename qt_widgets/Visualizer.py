@@ -37,6 +37,7 @@ class Visualizer(FigureCanvas):
             'points': [],
             'lines': [],
             'csectors': [],
+            'bypass_arcs': [],
             'map': None,
             'voronoi': None
         }
@@ -270,6 +271,58 @@ class Visualizer(FigureCanvas):
             )
             self.visual_agv_labels_list.append(text)
 
+    def _draw_bypass_arcs(self) -> None:
+        """Redraw bypass arcs for all robots currently in bypass mode."""
+        for artist in self._drawn_elements['bypass_arcs']:
+            artist.remove()
+        self._drawn_elements['bypass_arcs'].clear()
+
+        for agv in self.supervisor.agvs:
+            if not agv.bypass_active or agv.bypass_curve is None:
+                continue
+
+            seg1, seg2 = agv.bypass_curve  # each is [P0,P1,P2,P3]
+
+            # Draw both cubic segments as dashed arcs
+            for seg in (seg1, seg2):
+                codes = [Path.MOVETO, Path.CURVE4, Path.CURVE4, Path.CURVE4]
+                arc_patch = patches.PathPatch(
+                    Path(seg, codes),
+                    facecolor="none",
+                    lw=2.5,
+                    edgecolor=agv.path_color,
+                    linestyle="--",
+                    zorder=6,
+                )
+                self.ax.add_patch(arc_patch)
+                self._drawn_elements['bypass_arcs'].append(arc_patch)
+
+            # Control polygon: P0, P1, P2, Pm, Q1, Q2, P3 (7 unique points)
+            ctrl_pts = seg1 + seg2[1:]   # Pm is seg1[3] == seg2[0]; skip the duplicate
+            ctrl_line, = self.ax.plot(
+                [p[0] for p in ctrl_pts],
+                [p[1] for p in ctrl_pts],
+                color=agv.path_color, lw=0.8, linestyle=":", alpha=0.5, zorder=5,
+            )
+            self._drawn_elements['bypass_arcs'].append(ctrl_line)
+
+            # Markers: circles at path endpoints (P0, P3) and Pm; squares at inner handles
+            marker_spec = [
+                (seg1[0], 'o'),   # P0
+                (seg1[1], 's'),   # P1
+                (seg1[2], 's'),   # P2
+                (seg1[3], 'D'),   # Pm — diamond for the lateral peak
+                (seg2[1], 's'),   # Q1
+                (seg2[2], 's'),   # Q2
+                (seg2[3], 'o'),   # P3
+            ]
+            for pt, marker in marker_spec:
+                dot, = self.ax.plot(
+                    pt[0], pt[1],
+                    marker=marker, color=agv.path_color, markersize=5, zorder=7,
+                )
+                self._drawn_elements['bypass_arcs'].append(dot)
+
     def update_position_forward(self) -> None:
         dt = 0.05
         self.supervisor.step_all(dt)
@@ -278,6 +331,8 @@ class Visualizer(FigureCanvas):
             self.t[i] = agv.state.current_t
             self.path_idx[i] = agv.state.current_curve_idx
             self.visual_agvs_list[i].center = tuple(agv.get_render_pos())
+
+        self._draw_bypass_arcs()
 
         # for res_id, res_obj in self.supervisor.ram.global_resources.items():
         #     if len(res_obj.priority_list) > 0:
