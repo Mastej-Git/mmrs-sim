@@ -7,20 +7,7 @@ class OfflinePathReconfigurationAlg:
     def __init__(self):
         self._path_creator = PathCreationAlgorithm()
 
-    # ------------------------------------------------------------------
-    # Public API
-    # ------------------------------------------------------------------
-
     def reconfigure_paths(self, agvs, ram):
-        """
-        For each lower-priority AGV, tries to reroute around ALL of its blocking
-        collision sectors by inserting two lateral waypoints (detour).
-        Falls back to splitting the curve at the sector entry if no valid
-        detour exists within 150% of the original path length.
-        Sectors are processed in descending curve-index order so that inserting
-        extra curves for a later sector does not shift the indices of earlier ones.
-        Returns True if any agv.path was modified.
-        """
         arrival_times = self._compute_arrival_times(agvs)
         assignments   = self._compute_waiting_assignments(agvs, ram, arrival_times)
 
@@ -50,17 +37,9 @@ class OfflinePathReconfigurationAlg:
         return modified
 
     def assign_priorities(self, agvs, ram):
-        """
-        Pre-populates resource.priority_list from estimated arrival times on
-        the (possibly reconfigured) paths, then resolves deadlock cycles.
-        """
         arrival_times = self._compute_arrival_times(agvs)
         self._assign_priorities(agvs, ram, arrival_times)
         self._resolve_deadlocks(ram, arrival_times)
-
-    # ------------------------------------------------------------------
-    # Arrival-time estimation
-    # ------------------------------------------------------------------
 
     def _compute_arrival_times(self, agvs):
         times = {}
@@ -86,9 +65,6 @@ class OfflinePathReconfigurationAlg:
         return times
 
     def _compute_waiting_assignments(self, agvs, ram, arrival_times):
-        """Returns {agv_id: [(curve_idx, t_l, t_u), ...]} — all blocking sectors
-        per waiter sorted descending by (curve_idx, t_l) so callers can process
-        from the last curve first, avoiding index-shift issues."""
         per_agv = {}
         for res_id in ram.global_resources:
             competitors = []
@@ -116,18 +92,7 @@ class OfflinePathReconfigurationAlg:
             for agv_id, waits in per_agv.items()
         }
 
-    # ------------------------------------------------------------------
-    # Detour generation
-    # ------------------------------------------------------------------
-
     def _find_detour(self, agv, curve_idx, t_l, t_u, other_agvs):
-        """
-        Attempts to replace agv.path[curve_idx] with a detour that avoids the
-        collision sector [t_l, t_u].  Two lateral waypoints W1 (near sector
-        entry) and W2 (near sector exit) are offset perpendicular to the path.
-        Both left and right directions are tried at four increasing distances.
-        Returns replacement curves or None if no valid detour is found.
-        """
         verts = agv.path[curve_idx]
 
         P_entry = self._bezier_point(verts, t_l)
@@ -140,14 +105,13 @@ class OfflinePathReconfigurationAlg:
         T_unit = T_mid / norm_T
 
         normals = [
-            np.array([-T_unit[1],  T_unit[0]]),   # left
-            np.array([ T_unit[1], -T_unit[0]]),    # right
+            np.array([-T_unit[1],  T_unit[0]]),
+            np.array([ T_unit[1], -T_unit[0]]),
         ]
 
         safe_dist = (agv.radius
                      + max((a.radius for a in other_agvs), default=agv.radius)) * 1.1
 
-        # Initial orientation for the sub-path (tangent at end of previous curve)
         if curve_idx == 0:
             init_orient = tuple(float(x) for x in agv.orientation)
         else:
@@ -197,8 +161,6 @@ class OfflinePathReconfigurationAlg:
         return None
 
     def _is_clear_of_paths(self, sub_path, min_dist, other_agvs, n_samples=20):
-        """Returns True iff every point on sub_path stays at least min_dist away
-        from every curve of every other AGV."""
         ts = np.linspace(0.0, 1.0, n_samples)
         for curve in sub_path:
             pts = np.array([self._bezier_point(curve, t) for t in ts])
@@ -212,10 +174,6 @@ class OfflinePathReconfigurationAlg:
                         return False
         return True
 
-    # ------------------------------------------------------------------
-    # Fallback: de Casteljau split at sector entry
-    # ------------------------------------------------------------------
-
     def _split_bezier(self, verts, t):
         p0, p1, p2 = [np.array(v) for v in verts]
         m01 = p0 + t * (p1 - p0)
@@ -224,10 +182,6 @@ class OfflinePathReconfigurationAlg:
         left  = [tuple(p0.tolist()),  tuple(m01.tolist()), tuple(mid.tolist())]
         right = [tuple(mid.tolist()), tuple(m12.tolist()), tuple(p2.tolist())]
         return left, right
-
-    # ------------------------------------------------------------------
-    # Priority assignment
-    # ------------------------------------------------------------------
 
     def _find_agvs_for_resource(self, res_id, agvs):
         result = []
@@ -319,10 +273,6 @@ class OfflinePathReconfigurationAlg:
             ram.global_resources[best_res_id].priority_list = list(
                 reversed(ram.global_resources[best_res_id].priority_list)
             )
-
-    # ------------------------------------------------------------------
-    # Bezier utilities
-    # ------------------------------------------------------------------
 
     def _bezier_point(self, verts, t):
         p0, p1, p2 = [np.array(v) for v in verts]
