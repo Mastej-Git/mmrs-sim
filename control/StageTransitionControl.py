@@ -493,21 +493,12 @@ class StageTransitionControl:
             self.build_private_sectors()
             self.get_all_control_points()
 
-        self.off_path_rec.assign_priorities(self.agvs, self.ram)
-        self._offline_priorities = {
-            res_id: list(res.priority_list)
-            for res_id, res in self.ram.global_resources.items()
-        }
-
     def reset_all(self) -> None:
         for agv in self.agvs:
             agv.reset()
 
-        for res_id, res_obj in self.ram.global_resources.items():
-            if hasattr(self, '_offline_priorities') and res_id in self._offline_priorities:
-                res_obj.priority_list = list(self._offline_priorities[res_id])
-            else:
-                res_obj.priority_list = []
+        for res_obj in self.ram.global_resources.values():
+            res_obj.priority_list = []
 
     def reset_supervisor(self) -> None:
         self.agvs = []
