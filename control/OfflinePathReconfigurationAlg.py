@@ -24,10 +24,6 @@ class OfflinePathReconfigurationAlg:
                 if detour is not None:
                     agv.path = agv.path[:curve_idx] + detour + agv.path[curve_idx + 1:]
                     agv_modified = True
-                elif t_l >= 0.02:
-                    left, right = self._split_bezier(agv.path[curve_idx], t_l)
-                    agv.path = agv.path[:curve_idx] + [left, right] + agv.path[curve_idx + 1:]
-                    agv_modified = True
 
             if agv_modified:
                 agv.path_sectors = {}
@@ -174,14 +170,6 @@ class OfflinePathReconfigurationAlg:
                         return False
         return True
 
-    def _split_bezier(self, verts, t):
-        p0, p1, p2 = [np.array(v) for v in verts]
-        m01 = p0 + t * (p1 - p0)
-        m12 = p1 + t * (p2 - p1)
-        mid  = m01 + t * (m12 - m01)
-        left  = [tuple(p0.tolist()),  tuple(m01.tolist()), tuple(mid.tolist())]
-        right = [tuple(mid.tolist()), tuple(m12.tolist()), tuple(p2.tolist())]
-        return left, right
 
     def _find_agvs_for_resource(self, res_id, agvs):
         result = []
