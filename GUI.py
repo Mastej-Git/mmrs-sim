@@ -610,6 +610,7 @@ class GUI(QMainWindow):
         self.visualizer.supervisor.trigger_path_creation()
         
         self.visualizer.supervisor.detec_col_sectors()
+        # self.visualizer.supervisor.split_multi_sector_curves()
         self.visualizer.supervisor.merge_agv_sectors()
         self.visualizer.supervisor.merge_agv_sectors1()
         self.visualizer.supervisor.global_merge()

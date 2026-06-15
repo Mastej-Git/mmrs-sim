@@ -127,7 +127,10 @@ class OfflinePathReconfigurationAlg:
         )
 
         for normal in normals:
-            for d_mult in [2, 3, 4, 5]:
+            # try gentle offsets first, then progressively wider ones; generated
+            # (non-hand-tuned) paths often need a larger lateral push than 5x to
+            # clear a conflict that sits close to a curve endpoint
+            for d_mult in [1.5, 2, 3, 4, 5, 6, 7, 8]:
                 d_offset = d_mult * safe_dist
 
                 W1 = P_entry + d_offset * normal

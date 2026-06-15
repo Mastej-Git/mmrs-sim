@@ -481,6 +481,70 @@ class StageTransitionControl:
                     extended_left.add(id(next_s))
 
 
+    # def _split_bezier_at(self, verts, t):
+    #     """Split a quadratic Bézier at parameter t using de Casteljau."""
+    #     p0, p1, p2 = map(np.array, verts)
+    #     m01 = p0 + t * (p1 - p0)
+    #     m12 = p1 + t * (p2 - p1)
+    #     mid = m01 + t * (m12 - m01)
+    #     left  = [tuple(p0.tolist()), tuple(m01.tolist()), tuple(mid.tolist())]
+    #     right = [tuple(mid.tolist()), tuple(m12.tolist()), tuple(p2.tolist())]
+    #     return left, right
+
+    # def _split_curve_at_points(self, verts, split_points):
+    #     """Split a quadratic Bézier at multiple sorted t values in (0, 1)."""
+    #     sub_curves = []
+    #     remaining = verts
+    #     accumulated = 0.0
+    #     for t in split_points:
+    #         span = 1.0 - accumulated
+    #         t_local = (t - accumulated) / span if span > 1e-9 else 0.5
+    #         left, right = self._split_bezier_at(remaining, t_local)
+    #         sub_curves.append(left)
+    #         remaining = right
+    #         accumulated = t
+    #     sub_curves.append(remaining)
+    #     return sub_curves
+
+    # def split_multi_sector_curves(self):
+    #     """
+    #     Split any curve that carries more than one distinct collision sector into
+    #     sub-curves so each sub-curve has at most one. Splits at the midpoint of
+    #     the private gap between consecutive sectors. Re-runs detec_col_sectors
+    #     when any split occurs. Returns True if any path was modified.
+    #     """
+    #     modified = False
+    #     for agv in self.agvs:
+    #         for curve_idx in sorted(agv.path_sectors.keys(), reverse=True):
+    #             collision_sectors = sorted(
+    #                 [s for s in agv.path_sectors[curve_idx] if not s.is_private],
+    #                 key=lambda s: s.t_l[0],
+    #             )
+    #             if len(collision_sectors) <= 1:
+    #                 continue
+
+    #             split_points = []
+    #             for i in range(len(collision_sectors) - 1):
+    #                 gap_mid = (collision_sectors[i].t_u[0] + collision_sectors[i + 1].t_l[0]) / 2.0
+    #                 if 0.01 < gap_mid < 0.99:
+    #                     split_points.append(gap_mid)
+
+    #             if not split_points:
+    #                 continue
+
+    #             sub_curves = self._split_curve_at_points(agv.path[curve_idx], split_points)
+    #             agv.path = agv.path[:curve_idx] + sub_curves + agv.path[curve_idx + 1:]
+    #             modified = True
+
+    #     if modified:
+    #         for agv in self.agvs:
+    #             agv.path_sectors = {}
+    #             agv.path_lengths = []
+    #             agv.init_path_lengths()
+    #         self.detec_col_sectors()
+
+    #     return modified
+
     def apply_offline_reconfiguration(self):
         modified = self.off_path_rec.reconfigure_paths(self.agvs, self.ram)
         if modified:
