@@ -9,17 +9,47 @@ class OfflinePathReconfigurationAlg:
 
     def reconfigure_paths(self, agvs, ram):
         arrival_times = self._compute_arrival_times(agvs)
-        assignments   = self._compute_waiting_assignments(agvs, ram, arrival_times)
+        conflicts     = self._compute_conflicts(agvs, ram, arrival_times)
 
+        agv_map = {a.id: a for a in agvs}
+
+        # Phase 1 - planning. For each conflicting resource decide which single
+        # AGV+curve to detour. Prefer the waiter (later arrival), but if its
+        # detour is infeasible - e.g. its collision sector sits right at a curve
+        # endpoint, which a detour pinned to that endpoint can never clear - fall
+        # back to detouring the leader, whose sector for the same resource is
+        # usually mid-curve and clearable. planned[(agv_id, curve_idx)] holds the
+        # merged (t_l, t_u) span to detour around.
+        planned = {}
+        for competitors in conflicts:
+            # competitors sorted by arrival: [0] is leader, [1:] are waiters.
+            # Try every waiter (last-arriving first) and only then the leader.
+            candidates = list(reversed(competitors[1:])) + [competitors[0]]
+            for _, agv_id, curve_idx, t_l, t_u in candidates:
+                agv = agv_map[agv_id]
+                other_agvs = [a for a in agvs if a.id != agv_id]
+                if self._find_detour(agv, curve_idx, t_l, t_u, other_agvs) is not None:
+                    key = (agv_id, curve_idx)
+                    if key in planned:
+                        o_l, o_u = planned[key]
+                        planned[key] = (min(o_l, t_l), max(o_u, t_u))
+                    else:
+                        planned[key] = (t_l, t_u)
+                    break
+
+        # Phase 2 - apply. Group by AGV and mutate in descending curve index
+        # order so inserting detour sub-curves never shifts an index still to be
+        # processed.
         modified = False
-        for agv_id, blocking_sectors in assignments.items():
-            agv = next((a for a in agvs if a.id == agv_id), None)
-            if agv is None:
-                continue
-            other_agvs = [a for a in agvs if a.id != agv_id]
+        by_agv = {}
+        for (agv_id, curve_idx), (t_l, t_u) in planned.items():
+            by_agv.setdefault(agv_id, []).append((curve_idx, t_l, t_u))
 
+        for agv_id, items in by_agv.items():
+            agv = agv_map[agv_id]
+            other_agvs = [a for a in agvs if a.id != agv_id]
             agv_modified = False
-            for curve_idx, t_l, t_u in blocking_sectors:  # descending by curve_idx
+            for curve_idx, t_l, t_u in sorted(items, reverse=True):
                 detour = self._find_detour(agv, curve_idx, t_l, t_u, other_agvs)
                 if detour is not None:
                     agv.path = agv.path[:curve_idx] + detour + agv.path[curve_idx + 1:]
@@ -60,33 +90,40 @@ class OfflinePathReconfigurationAlg:
                 cumulative += curve_len
         return times
 
-    def _compute_waiting_assignments(self, agvs, ram, arrival_times):
-        per_agv = {}
+    def _compute_conflicts(self, agvs, ram, arrival_times):
+        """
+        For every contended global resource return the list of competing AGVs as
+        tuples (arrival_time, agv_id, curve_idx, t_l, t_u), sorted by arrival
+        time so element [0] is the leader and [1:] are the waiters. The full span
+        of every AGV's collision with the resource (across all its curves) is
+        used, so a detour can be planned around the whole conflict at once.
+        """
+        conflicts = []
         for res_id in ram.global_resources:
             competitors = []
             for agv in agvs:
+                hit_curve = None
+                t_l = 1.0
+                t_u = 0.0
                 for curve_idx in sorted(agv.path_sectors.keys()):
                     for sector in agv.path_sectors[curve_idx]:
                         if not sector.is_private and res_id in sector.resource_ids:
-                            t = arrival_times.get((agv.id, res_id), (float('inf'),))[0]
-                            competitors.append((t, agv.id, curve_idx,
-                                                sector.t_l[0], sector.t_u[0]))
-                            break
-                    else:
-                        continue
-                    break
+                            if hit_curve is None:
+                                hit_curve = curve_idx
+                            if curve_idx == hit_curve:
+                                t_l = min(t_l, sector.t_l[0])
+                                t_u = max(t_u, sector.t_u[0])
+                if hit_curve is not None:
+                    t = arrival_times.get((agv.id, res_id), (float('inf'),))[0]
+                    competitors.append((t, agv.id, hit_curve, t_l, t_u))
 
             if len(competitors) < 2:
                 continue
 
             competitors.sort()
-            for _, agv_id, curve_idx, t_l, t_u in competitors[1:]:
-                per_agv.setdefault(agv_id, set()).add((curve_idx, t_l, t_u))
+            conflicts.append(competitors)
 
-        return {
-            agv_id: sorted(waits, reverse=True)
-            for agv_id, waits in per_agv.items()
-        }
+        return conflicts
 
     def _find_detour(self, agv, curve_idx, t_l, t_u, other_agvs):
         verts = agv.path[curve_idx]

@@ -38,6 +38,37 @@ class StyleSheet(Enum):
         }
     """
     
+    ControlMethodRadio = """
+        QRadioButton {
+            background-color: #404040;
+            color: #00ffff;
+            border: 1px solid #404040;
+            height: 50px;
+            padding-left: 8px;
+            spacing: 8px;
+        }
+
+        QRadioButton:hover {
+            background-color: #2e2e2e;
+            border: 1px solid #00ffff;
+        }
+
+        QRadioButton::indicator {
+            width: 14px;
+            height: 14px;
+            border-radius: 9px;
+            border: 2px solid #00ffff;
+        }
+
+        QRadioButton::indicator:checked {
+            background-color: #00ffff;
+        }
+
+        QRadioButton::indicator:unchecked {
+            background-color: #404040;
+        }
+    """
+
     QComboBox = """
         QComboBox {
             background-color: #404040;

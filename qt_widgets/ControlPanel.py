@@ -1,8 +1,10 @@
-from PyQt5.QtWidgets import ( 
-    QVBoxLayout, 
+from PyQt5.QtWidgets import (
+    QVBoxLayout,
     QFrame,
     QSizePolicy,
     QLabel,
+    QRadioButton,
+    QButtonGroup,
 )
 from typing import Callable
 from utils.StyleSheet import StyleSheet
@@ -16,6 +18,7 @@ class ControlPanel():
 
         self._create_upper_panel()
         self._create_middle_panel()
+        self._create_control_method_panel()
         self._create_lower_panel()
 
     def _create_upper_panel(self) -> QFrame:
@@ -47,8 +50,6 @@ class ControlPanel():
         self.vbox.addWidget(show_title)
         self.vbox.addWidget(self.show_frame)
 
-        self.vbox.addStretch(1)
-
         self._create_middle_panel_buttons()
 
     def _create_lower_panel(self) -> QFrame:
@@ -62,7 +63,7 @@ class ControlPanel():
         self.vbox.addWidget(load_title)
         self.vbox.addWidget(self.bottom_frame)
 
-        self._create_lower_panel_buttons()
+        self._create_load_configuration_buttons()
 
     def _create_upper_panel_buttons(self) -> None:
         self.btn_run = AnimatedButton("Run")
@@ -96,13 +97,48 @@ class ControlPanel():
             b.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
             self.show_layout.addWidget(b)
 
-    def _create_lower_panel_buttons(self) -> None:
-        self.btn_load_agv = AnimatedButton("Load default AGVs")
-        self.btn_load_map = AnimatedButton("Load AGVs with Map")
+    def _create_control_method_panel(self) -> None:
+        method_title = QLabel("Control Method")
+        method_title.setStyleSheet(StyleSheet.InfoLabel.value)
 
-        for b in (self.btn_load_agv, self.btn_load_map):
-            b.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-            self.bottom_layout.addWidget(b)
+        self.method_frame = QFrame()
+        self.method_layout = QVBoxLayout(self.method_frame)
+        self.method_layout.setContentsMargins(0, 0, 0, 0)
+        self.method_layout.setSpacing(6)
+
+        method_labels = ["Default", "Only Offline", "Offline + Dynamic", "No Collision"]
+
+        self.method_group = QButtonGroup()
+        self.method_group.setExclusive(True)
+        for idx, label in enumerate(method_labels):
+            radio = QRadioButton(label)
+            radio.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+            radio.setStyleSheet(StyleSheet.ControlMethodRadio.value)
+            self.method_group.addButton(radio, idx)
+            self.method_layout.addWidget(radio)
+
+        self.method_group.button(0).setChecked(True)
+
+        self.vbox.addWidget(method_title)
+        self.vbox.addWidget(self.method_frame)
+
+        self.vbox.addStretch(1)
+
+    def selected_control_method(self) -> int:
+        return self.method_group.checkedId()
+
+    def assign_control_method_connect_fn(self, fnc: Callable[[int], None]) -> None:
+        self.method_group.idClicked.connect(fnc)
+
+    def _create_load_configuration_buttons(self) -> None:
+        self.btn_load_agv = AnimatedButton("Load default AGVs")
+        # self.btn_load_map = AnimatedButton("Load AGVs with Map")
+        self.btn_load_agv.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.bottom_layout.addWidget(self.btn_load_agv)
+
+        # for b in (self.btn_load_agv, self.btn_load_map):
+        #     b.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        #     self.bottom_layout.addWidget(b)
 
     def assign_btn_connect_fns(self, fnc_list: list[Callable[..., None]]) -> None:
         self._assign_upper_panel_btn_connect_fnc(fnc_list[0:3])
@@ -124,4 +160,4 @@ class ControlPanel():
 
     def _assign_lower_panel_btn_connect_fnc(self, fnc_list: list[Callable[..., None]]) -> None:
         self.btn_load_agv.clicked.connect(fnc_list[0])
-        self.btn_load_map.clicked.connect(fnc_list[1])
+        # self.btn_load_map.clicked.connect(fnc_list[1])

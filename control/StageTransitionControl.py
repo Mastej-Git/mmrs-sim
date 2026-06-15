@@ -8,7 +8,16 @@ from .Resource import Resource
 import copy
 import numpy as np
 
+from enum import Enum
 from itertools import combinations
+
+
+class ControlMethod(Enum):
+    """Available collision/deadlock handling strategies, selectable from the UI."""
+    METHOD_1 = 0
+    METHOD_2 = 1
+    METHOD_3 = 2
+    METHOD_4 = 3
 
 class RAM:
 
@@ -42,6 +51,11 @@ class StageTransitionControl:
 
         self._bypass_planner = BypassPathPlanner()
         self._current_dt: float = 0.05
+
+        self.control_method: ControlMethod = ControlMethod.METHOD_1
+
+    def set_control_method(self, method: ControlMethod) -> None:
+        self.control_method = method
 
     def create_paths(self) -> None:
         for agv in self.agvs:

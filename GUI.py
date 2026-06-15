@@ -22,6 +22,7 @@ from qt_widgets.IllustrationTab import IllustrationTab
 from qt_widgets.DeCasteljauTab import DeCasteljauTab
 from qt_widgets.ControlPanel import ControlPanel
 from qt_widgets.Visualizer import Visualizer
+from control.StageTransitionControl import ControlMethod
 from utils.YamlAGVLoader import YamlAGVLoader
 from utils.FileDialog import FileDialog
 from utils.MapLoader import MapLoader
@@ -108,6 +109,8 @@ class GUI(QMainWindow):
             self._on_load_pure_agvs_clicked,
             self._on_load_agv_with_map_clicked
         ])
+        self.control_panel.assign_control_method_connect_fn(self._on_control_method_changed)
+        self._on_control_method_changed(self.control_panel.selected_control_method())
         layout.addWidget(self.control_panel.upper_panel)
         self.setCentralWidget(central_widget)
 
@@ -471,6 +474,9 @@ class GUI(QMainWindow):
                 labels["status"].setText("Waiting")
                 labels["status"].setStyleSheet("color: #AAAAAA; font-size: 14px;")
                 labels["time"].setText("0.00 s")
+
+    def _on_control_method_changed(self, method_id: int) -> None:
+        self.visualizer.supervisor.set_control_method(ControlMethod(method_id))
 
     def _on_run_clicked(self) -> None:
         self.control_panel.btn_run.setEnabled(False)
