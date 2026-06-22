@@ -23,10 +23,19 @@ class PathCreationAlgorithm:
 
         start = 0
         end = np.array(marked_states[0])
-        
+
         i = 0
         lap_ms_len = len(marked_states)
-        
+
+        # A well-formed path inserts at most a couple of corner points per
+        # original waypoint. Some degenerate inputs (e.g. a starting orientation
+        # pointing back along an almost-U-turn) make the sharp-angle branch keep
+        # inserting points that are themselves sharp turns, growing the list
+        # without ever terminating. Bound the insertions and fail loudly so the
+        # caller can reject that input instead of freezing.
+        max_inserts = len(marked_states) * 4 + 50
+        inserts = 0
+
         while True:
 
             if i == len(marked_states) - 1:
@@ -65,6 +74,10 @@ class PathCreationAlgorithm:
                 tmp_list = [tuple(start.tolist()), tuple(middle_point.tolist()), tuple(additional_point.tolist())]
                 marked_states.insert(i + 1, tuple(additional_point.tolist()))
                 bezier_points.append(tmp_list)
+
+                inserts += 1
+                if inserts > max_inserts:
+                    raise ValueError("create_path did not converge (degenerate waypoints/orientation)")
             i += 1
 
         return bezier_points

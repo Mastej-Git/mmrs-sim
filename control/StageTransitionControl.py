@@ -13,11 +13,15 @@ from itertools import combinations
 
 
 class ControlMethod(Enum):
-    """Available collision/deadlock handling strategies, selectable from the UI."""
-    METHOD_1 = 0
-    METHOD_2 = 1
-    METHOD_3 = 2
-    METHOD_4 = 3
+    """Collision/deadlock handling strategies, selectable from the UI radio box.
+
+    The integer values match the radio-button ids in ControlPanel.
+    """
+    DEFAULT = 0          # resource allocation only, no path reconfiguration
+    ONLY_OFFLINE = 1     # + offline path reconfiguration
+    ONLY_ONLINE = 2      # + online (dynamic) bypass, no offline reconfiguration
+    OFFLINE_DYNAMIC = 3  # + offline reconfiguration and online (dynamic) bypass
+    NO_COLLISION = 4     # no resource logic; robots cruise through private sectors
 
 class RAM:
 
@@ -52,10 +56,58 @@ class StageTransitionControl:
         self._bypass_planner = BypassPathPlanner()
         self._current_dt: float = 0.05
 
-        self.control_method: ControlMethod = ControlMethod.METHOD_1
+        self.control_method: ControlMethod = ControlMethod.DEFAULT
+
+        # Physical-collision tracking: count distinct collision events (a pair
+        # is counted once when its bodies start overlapping, not every frame).
+        self.collision_count: int = 0
+        self._colliding_pairs: set = set()
+        self._collisions_by_pair: dict = {}
+        self._summary_printed: bool = False
+
+        # Reconfiguration tracking: offline = curves detoured at setup,
+        # dynamic = bypass arcs activated during the run.
+        self.offline_reconfig_count: int = 0
+        self.dynamic_reconfig_count: int = 0
 
     def set_control_method(self, method: ControlMethod) -> None:
         self.control_method = method
+
+    def prepare_simulation(self) -> None:
+        """Build the sector layout for the currently selected control method.
+
+        Called from the load flow after paths are created. Replaces the manual
+        sequence of detection/merge/reconfiguration calls so the chosen
+        ControlMethod decides which stages actually run.
+        """
+        if self.control_method == ControlMethod.NO_COLLISION:
+            self._build_collision_free_sectors()
+            return
+
+        self.detec_col_sectors()
+        self.merge_agv_sectors()
+        self.merge_agv_sectors1()
+        self.global_merge()
+        self.build_private_sectors()
+        self.get_all_control_points()
+
+        if self.control_method in (ControlMethod.ONLY_OFFLINE,
+                                    ControlMethod.OFFLINE_DYNAMIC):
+            self.apply_offline_reconfiguration()
+
+    def _build_collision_free_sectors(self) -> None:
+        """Treat every curve as a single private sector with no shared resources.
+
+        Produces the best-case (collision-free) lower time bound: there are no
+        global resources to acquire, so every robot cruises its path unimpeded.
+        """
+        self.ram = RAM()
+        for agv in self.agvs:
+            agv.path_sectors = {}
+            for curve_idx in range(len(agv.path)):
+                sector = Sector((0.0, curve_idx), (1.0, curve_idx), [])
+                self.ram.register_private_sector(agv.id, curve_idx, sector)
+                agv.add_sector_to_curve(curve_idx, sector)
 
     def create_paths(self) -> None:
         for agv in self.agvs:
@@ -89,6 +141,18 @@ class StageTransitionControl:
                         # print(s2)
 
     def process_agv_step(self, agv):
+
+        if self.control_method == ControlMethod.NO_COLLISION:
+            # Best-case bound: no resource need or allocation. Pretend every
+            # resource on the path is already held so the motion-level gates
+            # (curve-transition block in AGV.step, t_critical braking in
+            # StagePassControl) never stop the robot, even if collision
+            # sectors are still present.
+            for sectors in agv.path_sectors.values():
+                for sector in sectors:
+                    agv.state.PH.update(sector.resource_ids)
+            agv.state.status = "running"
+            return
 
         if agv.bypass_reconnect:
             self._handle_bypass_reconnect(agv)
@@ -145,7 +209,9 @@ class StageTransitionControl:
         if agv.state.status == "iddling" and agv.state.R:
             self._try_acquire_resources(agv)
 
-        if agv.state.status == "iddling" and agv.state.R:
+        if (self.control_method in (ControlMethod.ONLY_ONLINE,
+                                    ControlMethod.OFFLINE_DYNAMIC)
+                and agv.state.status == "iddling" and agv.state.R):
             self._try_activate_bypass(agv)
 
     def _request_resources(self, agv, resource_ids):
@@ -219,7 +285,7 @@ class StageTransitionControl:
         P0 = np.array(self._bezier_point(verts, t_entry))
         T0 = self._bezier_tangent(verts, t_entry)
 
-        t_reconnect = min(sector.t_u[0] + 0.15, 0.99)
+        t_reconnect = min(sector.t_u[0] + 0.03, 0.99)
         P3 = np.array(self._bezier_point(verts, t_reconnect))
         T3 = self._bezier_tangent(verts, t_reconnect)
 
@@ -244,6 +310,8 @@ class StageTransitionControl:
         agv.bypass_split = bypass_split
         agv.bypass_reconnect_t = t_reconnect
         agv.bypass_reconnect_ci = curve_idx
+
+        self.dynamic_reconfig_count += 1
 
     def _update_bypass(self, agv) -> None:
         return
@@ -561,6 +629,7 @@ class StageTransitionControl:
 
     def apply_offline_reconfiguration(self):
         modified = self.off_path_rec.reconfigure_paths(self.agvs, self.ram)
+        self.offline_reconfig_count = int(modified)
         if modified:
             for agv in self.agvs:
                 agv.init_path_lengths()
@@ -578,10 +647,24 @@ class StageTransitionControl:
         for res_obj in self.ram.global_resources.values():
             res_obj.priority_list = []
 
+        self.collision_count = 0
+        self._colliding_pairs = set()
+        self._collisions_by_pair = {}
+        self._summary_printed = False
+        # Dynamic bypasses are cleared by agv.reset(); offline detours stay baked
+        # into the paths, so its count persists until the scenario is reloaded.
+        self.dynamic_reconfig_count = 0
+
     def reset_supervisor(self) -> None:
         self.agvs = []
         self.col_sectors = []
         self.ram = RAM()
+        self.collision_count = 0
+        self._colliding_pairs = set()
+        self._collisions_by_pair = {}
+        self._summary_printed = False
+        self.offline_reconfig_count = 0
+        self.dynamic_reconfig_count = 0
             
     def _break_priority_deadlock(self):
         for agv in self.agvs:
@@ -624,13 +707,14 @@ class StageTransitionControl:
 
     def _check_virtual_collisions(self) -> None:
 
-        VIRTUAL_FACTOR = 1.7
+        VIRTUAL_FACTOR = 2.0
 
         active = [a for a in self.agvs if a.state.status != "finished"]
 
+        # Recomputed every step, so clear it for everyone first - a default-path
+        # robot can now be virtually stopped too (see the >= 50% rule below).
         for agv in active:
-            if agv.bypass_active:
-                agv.bypass_virtual_stopped = False
+            agv.bypass_virtual_stopped = False
 
         for agv_a, agv_b in combinations(active, 2):
             if not agv_a.bypass_active and not agv_b.bypass_active:
@@ -647,10 +731,98 @@ class StageTransitionControl:
                         agv_a.bypass_virtual_stopped = True
                     else:
                         agv_b.bypass_virtual_stopped = True
-                elif agv_a.bypass_active:
-                    agv_a.bypass_virtual_stopped = True
                 else:
-                    agv_b.bypass_virtual_stopped = True
+                    # Exactly one robot is bypassing, the other is on its
+                    # default path. If the bypassing robot's body actually sits
+                    # on the default robot's remaining path, the default cannot
+                    # get past it - so the bypasser keeps priority and the
+                    # default yields to clear the way. Otherwise the bypasser is
+                    # off to the side, the default can pass, and the bypasser
+                    # yields instead.
+                    bypasser = agv_a if agv_a.bypass_active else agv_b
+                    default  = agv_b if agv_a.bypass_active else agv_a
+
+                    if self._occupies_path(bypasser, default):
+                        default.bypass_virtual_stopped = True
+                    else:
+                        bypasser.bypass_virtual_stopped = True
+
+    # How close (relative to the touching distance r_default + r_bypasser) the
+    # bypassing robot must be to the default robot's centre-line to count as
+    # blocking it. > 1.0 leaves the default a little clearance to slip past;
+    # kept small so a bypasser merely near the lane does not block it.
+    PATH_OCCUPANCY_FACTOR = 1.2
+
+    def _occupies_path(self, bypasser, default) -> bool:
+        """True if the bypasser's body overlaps the default robot's remaining
+        path corridor (so the default cannot pass without colliding)."""
+        block_dist = (default.radius + bypasser.radius) * self.PATH_OCCUPANCY_FACTOR
+        bp = bypasser.get_render_pos()
+
+        # Sample fine enough that the spacing is well below a robot radius, so a
+        # bypasser sitting between samples can't slip through undetected.
+        step = max(min(default.radius, bypasser.radius) * 0.5, 1e-3)
+
+        ci0 = default.state.current_curve_idx
+        t0 = default.state.current_t
+        for ci in range(ci0, len(default.path)):
+            verts = default.path[ci]
+            cpts = [np.array(v) for v in verts]
+            length = (default.path_lengths[ci]
+                      if ci < len(default.path_lengths)
+                      else self.calculate_bezier_length(verts))
+            n = max(4, int(np.ceil(length / step)))
+            t_from = t0 if ci == ci0 else 0.0
+            for t in np.linspace(t_from, 1.0, n):
+                if np.linalg.norm(self._eval_bezier(cpts, t) - bp) < block_dist:
+                    return True
+        return False
+
+    def _check_physical_collisions(self) -> None:
+        """Count distinct physical collisions (real body overlap, radius based).
+
+        A pair is counted once, on the frame its circles begin to overlap; the
+        pair must separate before it can be counted again. A pair of two already
+        finished (parked) robots is ignored. Counts are summarised at the end of
+        the run via print_collision_summary().
+        """
+        for agv_a, agv_b in combinations(self.agvs, 2):
+            if agv_a.state.status == "finished" and agv_b.state.status == "finished":
+                continue
+
+            dist = np.linalg.norm(agv_a.get_render_pos() - agv_b.get_render_pos())
+            overlapping = dist < (agv_a.radius + agv_b.radius)
+
+            key = tuple(sorted((agv_a.id, agv_b.id)))
+            if overlapping and key not in self._colliding_pairs:
+                self._colliding_pairs.add(key)
+                self.collision_count += 1
+                self._collisions_by_pair[key] = self._collisions_by_pair.get(key, 0) + 1
+            elif not overlapping and key in self._colliding_pairs:
+                self._colliding_pairs.discard(key)
+
+    def all_finished(self) -> bool:
+        """True when every robot has reached the end of its path."""
+        return bool(self.agvs) and all(
+            agv.state.status == "finished" for agv in self.agvs
+        )
+
+    def print_collision_summary(self) -> None:
+        """Print the run's collision and reconfiguration totals (once)."""
+        if self._summary_printed:
+            return
+        self._summary_printed = True
+
+        print("=" * 48)
+        print("Simulation ended")
+        print(f"  offline reconfigurations: {self.offline_reconfig_count}")
+        print(f"  dynamic reconfigurations: {self.dynamic_reconfig_count}")
+        print(f"  collisions detected:      {self.collision_count}")
+        if self.collision_count:
+            for (a, b), n in sorted(self._collisions_by_pair.items()):
+                times = "time" if n == 1 else "times"
+                print(f"      {a} <-> {b}: {n} {times}")
+        print("=" * 48)
 
     def step_all(self, dt):
         self._current_dt = dt
@@ -666,3 +838,5 @@ class StageTransitionControl:
 
         for agv in self.agvs:
             agv.step(dt)
+
+        self._check_physical_collisions()

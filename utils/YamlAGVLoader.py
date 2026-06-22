@@ -20,7 +20,7 @@ class YamlAGVLoader:
         agvs = {}
         for agv_cfg in cfg["agvs"]:
             agv = AGV(
-                agv_id=int(agv_cfg["id"][-1]),
+                agv_id=int(agv_cfg["id"][3:]),
                 marked_states=[tuple(p) for p in agv_cfg["marked_states"]],
                 orientation=tuple(agv_cfg["orientation"]),
                 radius=agv_cfg["radius"],

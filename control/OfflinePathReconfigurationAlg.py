@@ -40,7 +40,7 @@ class OfflinePathReconfigurationAlg:
         # Phase 2 - apply. Group by AGV and mutate in descending curve index
         # order so inserting detour sub-curves never shifts an index still to be
         # processed.
-        modified = False
+        detour_count = 0
         by_agv = {}
         for (agv_id, curve_idx), (t_l, t_u) in planned.items():
             by_agv.setdefault(agv_id, []).append((curve_idx, t_l, t_u))
@@ -54,13 +54,15 @@ class OfflinePathReconfigurationAlg:
                 if detour is not None:
                     agv.path = agv.path[:curve_idx] + detour + agv.path[curve_idx + 1:]
                     agv_modified = True
+                    detour_count += 1
 
             if agv_modified:
                 agv.path_sectors = {}
                 agv.path_lengths  = []
-                modified = True
 
-        return modified
+        # Number of curves detoured (0 = no change). Truthy when anything moved,
+        # so existing `if modified:` callers keep working.
+        return detour_count
 
     def assign_priorities(self, agvs, ram):
         arrival_times = self._compute_arrival_times(agvs)
@@ -180,9 +182,14 @@ class OfflinePathReconfigurationAlg:
                     tuple(curve_end.tolist()),
                 ]
 
-                sub_path = self._path_creator.create_path(
-                    list(sub_wpts), init_orient, agv.radius
-                )
+                try:
+                    sub_path = self._path_creator.create_path(
+                        list(sub_wpts), init_orient, agv.radius
+                    )
+                except ValueError:
+                    # Degenerate offset (e.g. a near-U-turn against the incoming
+                    # tangent) - skip this candidate and try the next offset.
+                    continue
 
                 if not self._is_clear_of_paths(sub_path, safe_dist, other_agvs):
                     continue

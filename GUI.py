@@ -307,8 +307,17 @@ class GUI(QMainWindow):
         self.no_robots_label.setAlignment(Qt.AlignCenter)
         self.robots_layout.addWidget(self.no_robots_label, 1, 0, 1, 3)
 
-        layout2.addWidget(self.robots_group)
-        layout2.addStretch(1)
+        # Keep the per-robot list scrollable so a large fleet (30+ robots)
+        # doesn't stretch the window past the screen.
+        robots_scroll = QScrollArea()
+        robots_scroll.setWidgetResizable(True)
+        robots_scroll.setStyleSheet(
+            "QScrollArea { border: none; background: transparent; } "
+            "QScrollBar:vertical { width: 8px; }"
+        )
+        robots_scroll.setWidget(self.robots_group)
+
+        layout2.addWidget(robots_scroll, 1)
 
         self.tab2.setLayout(layout2)
 
@@ -615,14 +624,7 @@ class GUI(QMainWindow):
 
         self.visualizer.supervisor.trigger_path_creation()
         
-        self.visualizer.supervisor.detec_col_sectors()
-        # self.visualizer.supervisor.split_multi_sector_curves()
-        self.visualizer.supervisor.merge_agv_sectors()
-        self.visualizer.supervisor.merge_agv_sectors1()
-        self.visualizer.supervisor.global_merge()
-        self.visualizer.supervisor.build_private_sectors()
-        self.visualizer.supervisor.get_all_control_points()
-        self.visualizer.supervisor.apply_offline_reconfiguration()
+        self.visualizer.supervisor.prepare_simulation()
 
         self.visualizer.draw_marked_states()
         for i in range(self.visualizer.supervisor.get_agvs_number()):

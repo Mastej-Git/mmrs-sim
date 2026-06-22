@@ -28,8 +28,8 @@ class Visualizer(FigureCanvas):
         self.t = []
         self.path_idx = []
 
-        self.draw_square_grid(25)
-        self.set_axis_limits(25)
+        self.draw_square_grid(32)
+        self.set_axis_limits(32)
 
         self._drawn_elements = {
             "mstates": [],
@@ -68,7 +68,7 @@ class Visualizer(FigureCanvas):
         )
 
     def draw_square_grid(self, size: int = 10) -> None:
-        for x in range(size + 1):
+        for x in range(-10, size + 1):
             self.ax.axhline(x, color="#AAAAAA", linewidth=0.5)
             self.ax.axvline(x, color="#AAAAAA", linewidth=0.5)
 
@@ -331,6 +331,11 @@ class Visualizer(FigureCanvas):
             self.t[i] = agv.state.current_t
             self.path_idx[i] = agv.state.current_curve_idx
             self.visual_agvs_list[i].center = tuple(agv.get_render_pos())
+
+        if self.supervisor.all_finished():
+            self.timer.stop()
+            self.simulation_f = False
+            self.supervisor.print_collision_summary()
 
         self._draw_bypass_arcs()
 

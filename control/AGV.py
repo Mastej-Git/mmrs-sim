@@ -155,6 +155,13 @@ class AGV:
         if self.state.status == "finished":
             return
 
+        # Yield to a bypassing robot that has priority (virtual-radius check sets
+        # this flag on the default-path robot once the bypasser is >= 50% along
+        # its path). Decelerate smoothly to a stop until the conflict clears.
+        if self.bypass_virtual_stopped:
+            self.motion_controller.compute_velocity(0.0, dt)
+            return
+
         v_target = self.stage_pass.get_setpoint()
         v_actual = self.motion_controller.compute_velocity(v_target, dt)
         
