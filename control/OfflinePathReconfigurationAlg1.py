@@ -1,0 +1,200 @@
+import numpy as np
+
+
+class OfflinePathReconfigurationAlg:
+
+    def __init__(self):
+        pass
+
+    def reconfigure_paths(self, agvs, ram):
+        """
+        Splits the Bezier curve of each lower-priority AGV at the entry of its
+        first blocking collision sector. After the split the sector starts at
+        t≈0 on the new sub-curve, so the AGV idles at a geometrically clean
+        waiting point instead of braking mid-curve.
+        Returns True if any agv.path was modified.
+        """
+        arrival_times = self._compute_arrival_times(agvs)
+        waiting_points = self._compute_waiting_points(agvs, ram, arrival_times)
+        return self._apply_waiting_points(agvs, waiting_points)
+
+    def assign_priorities(self, agvs, ram):
+        """
+        Pre-populates resource.priority_list based on estimated arrival times
+        on the (potentially reconfigured) paths, then resolves any deadlock cycles.
+        """
+        arrival_times = self._compute_arrival_times(agvs)
+        self._assign_priorities(agvs, ram, arrival_times)
+        self._resolve_deadlocks(ram, arrival_times)
+
+    def _compute_arrival_times(self, agvs):
+        """Returns {(agv_id, res_id): (enter_time, exit_time)} at constant max_v."""
+        times = {}
+        for agv in agvs:
+            v = max(agv.state.max_v, 1e-9)
+            cumulative = 0.0
+            for curve_idx in range(len(agv.path)):
+                curve_len = agv.path_lengths[curve_idx] if curve_idx < len(agv.path_lengths) else 1.0
+                for sector in agv.path_sectors.get(curve_idx, []):
+                    if sector.is_private:
+                        continue
+                    enter = (cumulative + sector.t_l[0] * curve_len) / v
+                    exit_ = (cumulative + sector.t_u[0] * curve_len) / v
+                    for res_id in sector.resource_ids:
+                        key = (agv.id, res_id)
+                        if key not in times or enter < times[key][0]:
+                            times[key] = (enter, exit_)
+                cumulative += curve_len
+        return times
+
+    def _compute_waiting_points(self, agvs, ram, arrival_times):
+        """
+        For each resource, the AGV that arrives later is the waiter.
+        Returns {agv_id: (curve_idx, t_entry)} — only the earliest blocking
+        sector per waiter AGV.
+        """
+        per_agv_waits = {}
+
+        for res_id in ram.global_resources:
+            competitors = []
+            for agv in agvs:
+                for curve_idx in sorted(agv.path_sectors.keys()):
+                    found = False
+                    for sector in agv.path_sectors[curve_idx]:
+                        if not sector.is_private and res_id in sector.resource_ids:
+                            t = arrival_times.get((agv.id, res_id), (float('inf'),))[0]
+                            competitors.append((t, agv.id, curve_idx, sector.t_l[0]))
+                            found = True
+                            break
+                    if found:
+                        break
+
+            if len(competitors) < 2:
+                continue
+
+            competitors.sort(key=lambda x: x[0])
+            for _, agv_id, curve_idx, t_l in competitors[1:]:
+                per_agv_waits.setdefault(agv_id, []).append((curve_idx, t_l))
+
+        result = {}
+        for agv_id, waits in per_agv_waits.items():
+            waits.sort()  # earliest (curve_idx, t_l) first
+            result[agv_id] = waits[0]
+        return result
+
+    def _apply_waiting_points(self, agvs, waiting_points):
+        modified = False
+        for agv in agvs:
+            if agv.id not in waiting_points:
+                continue
+            curve_idx, t_entry = waiting_points[agv.id]
+            if t_entry < 0.02:
+                continue
+            left, right = self._split_bezier(agv.path[curve_idx], t_entry)
+            agv.path = agv.path[:curve_idx] + [left, right] + agv.path[curve_idx + 1:]
+            agv.path_sectors = {}
+            agv.path_lengths = []
+            modified = True
+        return modified
+
+    def _split_bezier(self, verts, t):
+        p0, p1, p2 = [np.array(v) for v in verts]
+        m01 = p0 + t * (p1 - p0)
+        m12 = p1 + t * (p2 - p1)
+        mid = m01 + t * (m12 - m01)
+        left  = [tuple(p0.tolist()),  tuple(m01.tolist()), tuple(mid.tolist())]
+        right = [tuple(mid.tolist()), tuple(m12.tolist()), tuple(p2.tolist())]
+        return left, right
+
+    # ------------------------------------------------------------------
+    # Priority assignment (runs after paths are finalised)
+    # ------------------------------------------------------------------
+
+    def _find_agvs_for_resource(self, res_id, agvs):
+        result = []
+        for agv in agvs:
+            for sectors in agv.path_sectors.values():
+                if any(res_id in s.resource_ids for s in sectors):
+                    result.append(agv.id)
+                    break
+        return result
+
+    def _assign_priorities(self, agvs, ram, arrival_times):
+        for res_id, resource in ram.global_resources.items():
+            competitors = self._find_agvs_for_resource(res_id, agvs)
+            competitors.sort(key=lambda aid: arrival_times.get((aid, res_id), (float('inf'),))[0])
+            resource.priority_list = competitors
+
+    def _build_waits_for_graph(self, ram, arrival_times):
+        """Returns {(waiter_id, blocker_id): res_id} for pairs that actually overlap in time."""
+        edges = {}
+        for res_id, resource in ram.global_resources.items():
+            pl = resource.priority_list
+            if len(pl) < 2:
+                continue
+            leader = pl[0]
+            t_leader = arrival_times.get((leader, res_id))
+            if t_leader is None:
+                continue
+            for waiter in pl[1:]:
+                t_waiter = arrival_times.get((waiter, res_id))
+                if t_waiter is None:
+                    continue
+                if t_waiter[0] < t_leader[1]:
+                    edges[(waiter, leader)] = res_id
+        return edges
+
+    def _find_cycle(self, edges):
+        adj = {}
+        for waiter, blocker in edges:
+            adj.setdefault(waiter, []).append(blocker)
+
+        visited = set()
+        rec_stack = set()
+
+        def dfs(node, path):
+            visited.add(node)
+            rec_stack.add(node)
+            path = path + [node]
+            for neighbor in adj.get(node, []):
+                if neighbor not in visited:
+                    result = dfs(neighbor, path)
+                    if result is not None:
+                        return result
+                elif neighbor in rec_stack:
+                    idx = path.index(neighbor)
+                    cycle_nodes = path[idx:]
+                    cycle_edges = []
+                    for i in range(len(cycle_nodes)):
+                        b = cycle_nodes[i]
+                        a = cycle_nodes[(i + 1) % len(cycle_nodes)]
+                        if (b, a) in edges:
+                            cycle_edges.append(((b, a), edges[(b, a)]))
+                    return cycle_edges
+            rec_stack.discard(node)
+            return None
+
+        nodes = set(w for w, _ in edges) | set(b for _, b in edges)
+        for node in nodes:
+            if node not in visited:
+                result = dfs(node, [])
+                if result is not None:
+                    return result
+        return None
+
+    def _resolve_deadlocks(self, ram, arrival_times):
+        for _ in range(len(ram.global_resources)):
+            edges = self._build_waits_for_graph(ram, arrival_times)
+            cycle = self._find_cycle(edges)
+            if cycle is None:
+                break
+
+            def arrival_gap(item):
+                (waiter, blocker), res_id = item
+                t_w = arrival_times.get((waiter,  res_id), (float('inf'),))[0]
+                t_b = arrival_times.get((blocker, res_id), (float('inf'),))[0]
+                return abs(t_w - t_b)
+
+            _, best_res_id = min(cycle, key=arrival_gap)
+            resource = ram.global_resources[best_res_id]
+            resource.priority_list = list(reversed(resource.priority_list))

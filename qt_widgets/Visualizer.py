@@ -28,8 +28,8 @@ class Visualizer(FigureCanvas):
         self.t = []
         self.path_idx = []
 
-        self.draw_square_grid(25)
-        self.set_axis_limits(25)
+        self.draw_square_grid(32)
+        self.set_axis_limits(32)
 
         self._drawn_elements = {
             "mstates": [],
@@ -37,6 +37,7 @@ class Visualizer(FigureCanvas):
             'points': [],
             'lines': [],
             'csectors': [],
+            'bypass_arcs': [],
             'map': None,
             'voronoi': None
         }
@@ -67,7 +68,7 @@ class Visualizer(FigureCanvas):
         )
 
     def draw_square_grid(self, size: int = 10) -> None:
-        for x in range(size + 1):
+        for x in range(-10, size + 1):
             self.ax.axhline(x, color="#AAAAAA", linewidth=0.5)
             self.ax.axvline(x, color="#AAAAAA", linewidth=0.5)
 
@@ -270,33 +271,73 @@ class Visualizer(FigureCanvas):
             )
             self.visual_agv_labels_list.append(text)
 
+    def _draw_bypass_arcs(self) -> None:
+        """Redraw bypass arcs for all robots currently in bypass mode."""
+        for artist in self._drawn_elements['bypass_arcs']:
+            artist.remove()
+        self._drawn_elements['bypass_arcs'].clear()
+
+        for agv in self.supervisor.agvs:
+            if not agv.bypass_active or agv.bypass_curve is None:
+                continue
+
+            seg1, seg2 = agv.bypass_curve  # each is [P0,P1,P2,P3]
+
+            # Draw both cubic segments as dashed arcs
+            for seg in (seg1, seg2):
+                codes = [Path.MOVETO, Path.CURVE4, Path.CURVE4, Path.CURVE4]
+                arc_patch = patches.PathPatch(
+                    Path(seg, codes),
+                    facecolor="none",
+                    lw=2.5,
+                    edgecolor=agv.path_color,
+                    linestyle="--",
+                    zorder=6,
+                )
+                self.ax.add_patch(arc_patch)
+                self._drawn_elements['bypass_arcs'].append(arc_patch)
+
+            # Control polygon: P0, P1, P2, Pm, Q1, Q2, P3 (7 unique points)
+            ctrl_pts = seg1 + seg2[1:]   # Pm is seg1[3] == seg2[0]; skip the duplicate
+            ctrl_line, = self.ax.plot(
+                [p[0] for p in ctrl_pts],
+                [p[1] for p in ctrl_pts],
+                color=agv.path_color, lw=0.8, linestyle=":", alpha=0.5, zorder=5,
+            )
+            self._drawn_elements['bypass_arcs'].append(ctrl_line)
+
+            # Markers: circles at path endpoints (P0, P3) and Pm; squares at inner handles
+            marker_spec = [
+                (seg1[0], 'o'),   # P0
+                (seg1[1], 's'),   # P1
+                (seg1[2], 's'),   # P2
+                (seg1[3], 'D'),   # Pm — diamond for the lateral peak
+                (seg2[1], 's'),   # Q1
+                (seg2[2], 's'),   # Q2
+                (seg2[3], 'o'),   # P3
+            ]
+            for pt, marker in marker_spec:
+                dot, = self.ax.plot(
+                    pt[0], pt[1],
+                    marker=marker, color=agv.path_color, markersize=5, zorder=7,
+                )
+                self._drawn_elements['bypass_arcs'].append(dot)
+
     def update_position_forward(self) -> None:
         dt = 0.05
+        self.supervisor.step_all(dt)
+
         for i, agv in enumerate(self.supervisor.agvs):
-            # agv.update_position(self.t[i], self.path_idx[i])
-            self.supervisor.process_agv_step(agv)
-
-            # if agv.state.status == "running":
-            #     self.t[i] += 0.02
-
-            # if self.t[i] >= 1.0:
-            #     agv.update_position(1.0, self.path_idx[i])
-            #     self.supervisor.process_agv_step(agv)
-                
-            #     self.t[i] = 0.0
-            #     self.path_idx[i] = (self.path_idx[i] + 1) % len(agv.path)
-                
-            #     agv.update_position(0.0, self.path_idx[i])
-            #     self.supervisor.process_agv_step(agv)
-
-            agv.step(dt)
-            
             self.t[i] = agv.state.current_t
             self.path_idx[i] = agv.state.current_curve_idx
+            self.visual_agvs_list[i].center = tuple(agv.get_render_pos())
 
-            new_center = self.bezier_point(self.t[i], self.supervisor.agvs[i].path[self.path_idx[i]])
-            self.visual_agvs_list[i].center = new_center
-            # self.visual_agv_labels_list[i].set_position(new_center)
+        if self.supervisor.all_finished():
+            self.timer.stop()
+            self.simulation_f = False
+            self.supervisor.print_collision_summary()
+
+        self._draw_bypass_arcs()
 
         # for res_id, res_obj in self.supervisor.ram.global_resources.items():
         #     if len(res_obj.priority_list) > 0:
@@ -324,44 +365,25 @@ class Visualizer(FigureCanvas):
 
     #     self.draw()
 
+    def _reset_agv_visuals(self) -> None:
+        for i, agv in enumerate(self.supervisor.agvs):
+            self.t[i] = 0.0
+            self.path_idx[i] = 0
+            if agv.path:
+                self.visual_agvs_list[i].center = self.bezier_point(0.0, agv.path[0])
+
     def update_position_back(self) -> None:
         self.timer.stop()
         self.simulation_f = False
-
-        for i, agv in enumerate(self.supervisor.agvs):
-            agv.reset()
-            
-            self.t[i] = 0.0
-            self.path_idx[i] = 0
-
-            if agv.path:
-                starting_point = self.bezier_point(0.0, agv.path[0])
-                self.visual_agvs_list[i].center = starting_point
-                # self.visual_agv_labels_list[i].set_position(starting_point) 
-        
-        for res_id, res_obj in self.supervisor.ram.global_resources.items():
-            res_obj.priority_list = []
-        
+        self.supervisor.reset_all()
+        self._reset_agv_visuals()
         self.draw()
 
     def reset_simulation(self) -> None:
         self.timer.stop()
         self.simulation_f = False
-        
-        for i, agv in enumerate(self.supervisor.agvs):
-            agv.reset()
-            
-            self.t[i] = 0.0
-            self.path_idx[i] = 0
-
-            if agv.path:
-                starting_point = self.bezier_point(0.0, agv.path[0])
-                self.visual_agvs_list[i].center = starting_point
-                # self.visual_agv_labels_list[i].set_position(starting_point)
-        
-        # for res_id, res_obj in self.supervisor.ram.global_resources.items():
-        #     res_obj.priority_list = []
-        
+        self.supervisor.reset_all()
+        self._reset_agv_visuals()
         self.draw()
 
     def reset_visualizer(self) -> None:

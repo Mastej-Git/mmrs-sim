@@ -1,0 +1,411 @@
+agvs:
+  - id: agv0
+    marked_states:
+      - [1.5, 29.5]
+      - [1.5, 22.0]
+      - [1.5, 15.0]
+      - [1.5, 8.0]
+      - [1.5, 0.5]
+    orientation: [0, -1]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#12700EFF"
+    path_color: "#17D220"
+
+  - id: agv1
+    marked_states:
+      - [3.0, 0.5]
+      - [3.0, 8.0]
+      - [3.0, 15.0]
+      - [3.0, 22.0]
+      - [3.0, 29.5]
+    orientation: [0, 1]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#12700EFF"
+    path_color: "#17D220"
+
+  - id: agv2
+    marked_states:
+      - [4.5, 29.5]
+      - [4.5, 22.0]
+      - [4.5, 15.0]
+      - [4.5, 8.0]
+      - [4.5, 0.5]
+    orientation: [0, -1]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#12700EFF"
+    path_color: "#17D220"
+
+  - id: agv3
+    marked_states:
+      - [6.0, 0.5]
+      - [6.0, 8.0]
+      - [6.0, 15.0]
+      - [6.0, 22.0]
+      - [6.0, 29.5]
+    orientation: [0, 1]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#12700EFF"
+    path_color: "#17D220"
+
+# =======================================================================================
+
+  - id: agv4
+    marked_states:
+      - [29.5, 28.5]
+      - [22.0, 28.5]
+      - [15.0, 28.5]
+      - [8.0, 28.5]
+      - [0.5, 28.5]
+    orientation: [-1, 0]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#330DCEFF"
+    path_color: "#2F75CB"
+
+  - id: agv5
+    marked_states:
+      - [0.5, 27.0]
+      - [8.0, 27.0]
+      - [15.0, 27.0]
+      - [22.0, 27.0]
+      - [29.5, 27.0]
+    orientation: [1, 0]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#330DCEFF"
+    path_color: "#2F75CB"
+
+  - id: agv6
+    marked_states:
+      - [29.5, 25.5]
+      - [22.0, 25.5]
+      - [15.0, 25.5]
+      - [8.0, 25.5]
+      - [0.5, 25.5]
+    orientation: [-1, 0]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#330DCEFF"
+    path_color: "#2F75CB"
+
+  - id: agv7
+    marked_states:
+      - [0.5, 24.0]
+      - [8.0, 24.0]
+      - [15.0, 24.0]
+      - [22.0, 24.0]
+      - [29.5, 24.0]
+    orientation: [1, 0]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#330DCEFF"
+    path_color: "#2F75CB"
+
+# =======================================================================================
+
+  - id: agv8
+    marked_states:
+      - [10.0, 29.5]
+      - [10.0, 22.0]
+      - [10.0, 15.0]
+      - [10.0, 8.0]
+      - [10.0, 0.5]
+    orientation: [0, -1]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#E36F10"
+    path_color: "#CF8040"
+
+  - id: agv9
+    marked_states:
+      - [11.5, 0.5]
+      - [11.5, 8.0]
+      - [11.5, 15.0]
+      - [11.5, 22.0]
+      - [11.5, 29.5]
+    orientation: [0, 1]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#E36F10"
+    path_color: "#CF8040"
+
+  - id: agv10
+    marked_states:
+      - [13.0, 29.5]
+      - [13.0, 22.0]
+      - [13.0, 15.0]
+      - [13.0, 8.0]
+      - [13.0, 0.5]
+    orientation: [0, -1]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#E36F10"
+    path_color: "#CF8040"
+
+
+# =============================================================================================
+
+  - id: agv11
+    marked_states:
+      - [29.5, 20.0]
+      - [22.0, 20.0]
+      - [15.0, 20.0]
+      - [8.0, 20.0]
+      - [0.5, 20.0]
+    orientation: [-1, 0]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#dc3545"
+    path_color: "#e57373"
+
+  - id: agv12
+    marked_states:
+      - [0.5, 18.5]
+      - [8.0, 18.5]
+      - [15.0, 18.5]
+      - [22.0, 18.5]
+      - [29.5, 18.5]
+    orientation: [1, 0]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#dc3545"
+    path_color: "#e57373"
+
+  - id: agv13
+    marked_states:
+      - [29.5, 17.0]
+      - [22.0, 17.0]
+      - [15.0, 17.0]
+      - [8.0, 17.0]
+      - [0.5, 17.0]
+    orientation: [-1, 0]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#dc3545"
+    path_color: "#e57373"
+
+# =======================================================================================
+
+  - id: agv14
+    marked_states:
+      - [17.0, 29.5]
+      - [17.0, 22.0]
+      - [17.0, 15.0]
+      - [17.0, 8.0]
+      - [17.0, 0.5]
+    orientation: [0, -1]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#e713eb"
+    path_color: "#ec60ef"
+
+  - id: agv15
+    marked_states:
+      - [18.5, 0.5]
+      - [18.5, 8.0]
+      - [18.5, 15.0]
+      - [18.5, 22.0]
+      - [18.5, 29.5]
+    orientation: [0, 1]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#e713eb"
+    path_color: "#ec60ef"
+
+  - id: agv16
+    marked_states:
+      - [20.0, 29.5]
+      - [20.0, 22.0]
+      - [20.0, 15.0]
+      - [20.0, 8.0]
+      - [20.0, 0.5]
+    orientation: [0, -1]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#e713eb"
+    path_color: "#ec60ef"
+
+
+# =============================================================================================
+
+  - id: agv17
+    marked_states:
+      - [29.5, 13.0]
+      - [22.0, 13.0]
+      - [15.0, 13.0]
+      - [8.0, 13.0]
+      - [0.5, 13.0]
+    orientation: [-1, 0]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#17d8e0"
+    path_color: "#82e2e5"
+
+  - id: agv18
+    marked_states:
+      - [0.5, 11.5]
+      - [8.0, 11.5]
+      - [15.0, 11.5]
+      - [22.0, 11.5]
+      - [29.5, 11.5]
+    orientation: [1, 0]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#17d8e0"
+    path_color: "#82e2e5"
+
+  - id: agv19
+    marked_states:
+      - [29.5, 10.0]
+      - [22.0, 10.0]
+      - [15.0, 10.0]
+      - [8.0, 10.0]
+      - [0.5, 10.0]
+    orientation: [-1, 0]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#17d8e0"
+    path_color: "#82e2e5"
+
+# =================================================================================================
+
+  - id: agv20
+    marked_states:
+      - [24.0, 29.5]
+      - [24.0, 22.0]
+      - [24.0, 15.0]
+      - [24.0, 8.0]
+      - [24.0, 0.5]
+    orientation: [0, -1]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#6f42c1"
+    path_color: "#9a7fd4"
+
+  - id: agv21
+    marked_states:
+      - [25.5, 0.5]
+      - [25.5, 8.0]
+      - [25.5, 15.0]
+      - [25.5, 22.0]
+      - [25.5, 29.5]
+    orientation: [0, 1]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#6f42c1"
+    path_color: "#9a7fd4"
+
+  - id: agv22
+    marked_states:
+      - [27.0, 29.5]
+      - [27.0, 22.0]
+      - [27.0, 15.0]
+      - [27.0, 8.0]
+      - [27.0, 0.5]
+    orientation: [0, -1]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#6f42c1"
+    path_color: "#9a7fd4"
+
+  - id: agv23
+    marked_states:
+      - [28.5, 0.5]
+      - [28.5, 8.0]
+      - [28.5, 15.0]
+      - [28.5, 22.0]
+      - [28.5, 29.5]
+    orientation: [0, 1]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#6f42c1"
+    path_color: "#9a7fd4"
+
+# =================================================================================================
+
+  - id: agv24
+    marked_states:
+      - [29.5, 6.0]
+      - [22.0, 6.0]
+      - [15.0, 6.0]
+      - [8.0, 6.0]
+      - [0.5, 6.0]
+    orientation: [-1, 0]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#9cc053"
+    path_color: "#c1dd8b"
+
+  - id: agv25
+    marked_states:
+      - [0.5, 4.5]
+      - [8.0, 4.5]
+      - [15.0, 4.5]
+      - [22.0, 4.5]
+      - [29.5, 4.5]
+    orientation: [1, 0]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#9cc053"
+    path_color: "#c1dd8b"
+
+  - id: agv26
+    marked_states:
+      - [29.5, 3.0]
+      - [22.0, 3.0]
+      - [15.0, 3.0]
+      - [8.0, 3.0]
+      - [0.5, 3.0]
+    orientation: [-1, 0]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#9cc053"
+    path_color: "#c1dd8b"
+
+  - id: agv27
+    marked_states:
+      - [0.5, 1.5]
+      - [8.0, 1.5]
+      - [15.0, 1.5]
+      - [22.0, 1.5]
+      - [29.5, 1.5]
+    orientation: [1, 0]
+    radius: 0.25
+    max_v: 1
+    max_a: 1
+    color: "#9cc053"
+    path_color: "#c1dd8b"
+
+# =================================================================================================
+

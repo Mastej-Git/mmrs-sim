@@ -9,6 +9,7 @@ from PyQt5.QtWidgets import (
     QGridLayout,
     QGroupBox,
     QScrollArea,
+    QPushButton,
 )
 from PyQt5.QtCore import QTimer, Qt
 from utils.StyleSheetDark import StyleSheetDark
@@ -22,6 +23,7 @@ from qt_widgets.IllustrationTab import IllustrationTab
 from qt_widgets.DeCasteljauTab import DeCasteljauTab
 from qt_widgets.ControlPanel import ControlPanel
 from qt_widgets.Visualizer import Visualizer
+from control.StageTransitionControl import ControlMethod
 from utils.YamlAGVLoader import YamlAGVLoader
 from utils.FileDialog import FileDialog
 from utils.MapLoader import MapLoader
@@ -108,6 +110,8 @@ class GUI(QMainWindow):
             self._on_load_pure_agvs_clicked,
             self._on_load_agv_with_map_clicked
         ])
+        self.control_panel.assign_control_method_connect_fn(self._on_control_method_changed)
+        self._on_control_method_changed(self.control_panel.selected_control_method())
         layout.addWidget(self.control_panel.upper_panel)
         self.setCentralWidget(central_widget)
 
@@ -138,6 +142,13 @@ class GUI(QMainWindow):
 
         scroll.setWidget(self._debug_content)
         outer.addWidget(scroll)
+
+        btn_print = QPushButton("Print All Info")
+        btn_print.setStyleSheet(StyleSheet.QPushButton.value)
+        btn_print.setFixedHeight(28)
+        btn_print.clicked.connect(self._on_print_all_info)
+        outer.addWidget(btn_print)
+
         return panel
 
     def _init_debug_labels(self) -> None:
@@ -205,6 +216,45 @@ class GUI(QMainWindow):
             lbls["ph"].setText(str(sorted(agv.state.PH)) if agv.state.PH else "∅")
             lbls["r"].setText(str(sorted(agv.state.R)) if agv.state.R else "∅")
 
+    def _on_print_all_info(self) -> None:
+        sup = self.visualizer.supervisor
+        sep = "=" * 60
+        print(sep)
+        print("SIMULATION STATE SNAPSHOT")
+        print(sep)
+
+        for agv in sup.agvs:
+            print(f"\n--- AGV {agv.id} ---")
+            print(f"  status       : {agv.state.status}")
+            print(f"  position     : curve {agv.state.current_curve_idx}/{max(0, len(agv.path)-1)}, t={agv.state.current_t:.4f}")
+            print(f"  speed        : {agv.motion_controller.current_velocity:.4f} / {agv.state.max_v} m/s")
+            print(f"  target_v     : {agv.stage_pass.target_v:.4f} m/s")
+            print(f"  PH (owned)   : {sorted(agv.state.PH) if agv.state.PH else '∅'}")
+            print(f"  R  (requested): {sorted(agv.state.R) if agv.state.R else '∅'}")
+            print(f"  path curves  : {len(agv.path)}")
+            print(f"  path_lengths : {[f'{l:.3f}' for l in agv.path_lengths]}")
+            print(f"  path_sectors :")
+            for ci in sorted(agv.path_sectors):
+                for s in agv.path_sectors[ci]:
+                    kind = "private" if s.is_private else "collision"
+                    tc = f", t_critical={s.t_critical:.4f}" if s.t_critical is not None else ""
+                    tq = f", t_query={s.t_query:.4f}" if s.t_query is not None else ""
+                    print(f"    curve {ci}: [{s.t_l[0]:.4f}, {s.t_u[0]:.4f}] {kind} res={s.resource_ids}{tq}{tc}")
+
+        print(f"\n--- Resources ({len(sup.ram.global_resources)}) ---")
+        for res_id, res in sup.ram.global_resources.items():
+            print(f"  {res_id}")
+            print(f"    priority_list: {res.priority_list}")
+
+        print(f"\n--- Private sectors per AGV ---")
+        for agv_id, curves in sup.ram.private_resources.items():
+            print(f"  AGV {agv_id}:")
+            for ci, sectors in curves.items():
+                for s in sectors:
+                    print(f"    curve {ci}: [{s.t_l[0]:.4f}, {s.t_u[0]:.4f}]")
+
+        print(sep)
+
     def _create_tabs_content(self) -> None:
         self._create_simulation_tab()
         self._create_time_stats_tab()
@@ -259,8 +309,17 @@ class GUI(QMainWindow):
         self.no_robots_label.setAlignment(Qt.AlignCenter)
         self.robots_layout.addWidget(self.no_robots_label, 1, 0, 1, 3)
 
-        layout2.addWidget(self.robots_group)
-        layout2.addStretch(1)
+        # Keep the per-robot list scrollable so a large fleet (30+ robots)
+        # doesn't stretch the window past the screen.
+        robots_scroll = QScrollArea()
+        robots_scroll.setWidgetResizable(True)
+        robots_scroll.setStyleSheet(
+            "QScrollArea { border: none; background: transparent; } "
+            "QScrollBar:vertical { width: 8px; }"
+        )
+        robots_scroll.setWidget(self.robots_group)
+
+        layout2.addWidget(robots_scroll, 1)
 
         self.tab2.setLayout(layout2)
 
@@ -427,6 +486,9 @@ class GUI(QMainWindow):
                 labels["status"].setStyleSheet("color: #AAAAAA; font-size: 14px;")
                 labels["time"].setText("0.00 s")
 
+    def _on_control_method_changed(self, method_id: int) -> None:
+        self.visualizer.supervisor.set_control_method(ControlMethod(method_id))
+
     def _on_run_clicked(self) -> None:
         self.control_panel.btn_run.setEnabled(False)
         self.control_panel.btn_pause.setEnabled(True)
@@ -564,12 +626,7 @@ class GUI(QMainWindow):
 
         self.visualizer.supervisor.trigger_path_creation()
         
-        self.visualizer.supervisor.detec_col_sectors()
-        self.visualizer.supervisor.merge_agv_sectors()
-        self.visualizer.supervisor.merge_agv_sectors1()
-        self.visualizer.supervisor.global_merge()
-        self.visualizer.supervisor.build_private_sectors()
-        self.visualizer.supervisor.get_all_control_points()
+        self.visualizer.supervisor.prepare_simulation()
 
         self.visualizer.draw_marked_states()
         for i in range(self.visualizer.supervisor.get_agvs_number()):
@@ -604,10 +661,10 @@ class GUI(QMainWindow):
     def _create_illustration_tab(self) -> None:
         layout = QVBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)
-        # self.illustration_tab = IllustrationTab(self.tab6)
-        # layout.addWidget(self.illustration_tab)
-        self.de_casteljau_tab = DeCasteljauTab(self.tab6)
-        layout.addWidget(self.de_casteljau_tab)
+        self.illustration_tab = IllustrationTab(self.tab6)
+        layout.addWidget(self.illustration_tab)
+        # self.de_casteljau_tab = DeCasteljauTab(self.tab6)
+        # layout.addWidget(self.de_casteljau_tab)
         self.tab6.setLayout(layout)
 
     def _on_load_pure_agvs_clicked(self) -> None:

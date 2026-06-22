@@ -67,6 +67,20 @@ class StagePassControl:
             else:
                 target_speed = 0.0
 
+        # Look-ahead: if next curve starts with unowned collision sectors (t_l=0, no
+        # advance warning), brake to a stop before the current curve ends.
+        if not is_last_curve:
+            next_curve_idx = current_curve_idx + 1
+            for sector in self.robot.path_sectors.get(next_curve_idx, []):
+                if sector.is_private or sector.t_l[0] > 1e-9:
+                    continue
+                if all(r in self.robot.state.PH for r in sector.resource_ids):
+                    continue
+                dist_to_end = max(0.0, (1.0 - current_t) * curve_length)
+                brake_speed = np.sqrt(max(0.0, 2 * max_a * dist_to_end))
+                target_speed = min(target_speed, brake_speed)
+                break
+
         # Keep minimum speed on non-terminal sections unless forced to brake
         near_end = is_last_curve and current_t > 0.9
         if target_speed > 0 and not near_end:
