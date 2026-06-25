@@ -28,8 +28,8 @@ class Visualizer(FigureCanvas):
         self.t = []
         self.path_idx = []
 
-        self.draw_square_grid(32)
-        self.set_axis_limits(32)
+        self.draw_square_grid(25)
+        self.set_axis_limits(25)
 
         self._drawn_elements = {
             "mstates": [],

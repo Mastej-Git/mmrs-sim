@@ -1,7 +1,7 @@
 import numpy as np
 
 
-class OfflinePathReconfigurationAlg:
+class OfflinePathReconfigurator:
 
     def __init__(self):
         pass

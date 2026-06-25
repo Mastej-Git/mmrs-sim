@@ -11,7 +11,7 @@ from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.backends.backend_qt5agg import NavigationToolbar2QT
 from matplotlib.figure import Figure
 
-from control.CollisionSectorAlgorithm import CollisionSectorAlgorithm
+from control.CollisionSectorDetector import CollisionSectorDetector
 from utils.StyleSheetDark import StyleSheetDark
 from utils.StyleSheetLight import StyleSheetLight
 
@@ -29,7 +29,7 @@ class SectorBoundaryTab(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self._algo = CollisionSectorAlgorithm()
+        self._algo = CollisionSectorDetector()
 
         self._curve1: list[tuple[float, float]] = [(1.0, 9.0), (5.0, 7.0), (9.0, 9.0)]
         self._curve2: list[tuple[float, float]] = [(1.0, 6.0), (5.0, 8.0), (9.0, 6.0)]

@@ -24,8 +24,8 @@ import numpy as np
 import yaml
 
 from control.AGV import AGV
-from control.PathCreationAlgorithm import PathCreationAlgorithm
-from control.CollisionSectorAlgorithm import CollisionSectorAlgorithm
+from control.PathGenerator import PathGenerator
+from control.CollisionSectorDetector import CollisionSectorDetector
 
 
 # ── colour palette (cycles for > 10 robots) ──────────────────────────────────
@@ -98,7 +98,7 @@ def _build_agvs(configs, path_creator):
             color=cfg["color"],
             path_color=cfg["path_color"],
         )
-        # PathCreationAlgorithm mutates its input list — always pass a copy
+        # PathGenerator mutates its input list — always pass a copy
         ms_copy = [tuple(p) for p in cfg["marked_states"]]
         agv.path = path_creator.create_path(ms_copy, tuple(cfg["orientation"]), cfg["radius"])
         agv.init_path_lengths()
@@ -173,8 +173,8 @@ def generate_scenario(
     endpoint_sep_factor: float = 3.0,
 ):
     rng = random.Random(seed)
-    path_creator = PathCreationAlgorithm()
-    col_det_alg = CollisionSectorAlgorithm()
+    path_creator = PathGenerator()
+    col_det_alg = CollisionSectorDetector()
 
     margin = max(radius * 4, 2.0)
     lo, hi = margin, workspace_size - margin

@@ -32,7 +32,6 @@ import time
 
 class GUI(QMainWindow):
 
-
     def __init__(self) -> None:
         super().__init__()
         self.setWindowTitle("MMRS Simulator")
@@ -80,10 +79,10 @@ class GUI(QMainWindow):
         self.tab6 = QWidget()
         self.tabs.addTab(self.tab1, "Simulation")
         self.tabs.addTab(self.tab2, "Statistics")
-        self.tabs.addTab(self.tab3, "Bezier Editor")
-        self.tabs.addTab(self.tab4, "Sector Boundary")
-        self.tabs.addTab(self.tab5, "Path Steps")
-        self.tabs.addTab(self.tab6, "Illustrations")
+        # self.tabs.addTab(self.tab3, "Bezier Editor")
+        # self.tabs.addTab(self.tab4, "Sector Boundary")
+        # self.tabs.addTab(self.tab5, "Path Steps")
+        # self.tabs.addTab(self.tab6, "Illustrations")
 
         self.visualizer = Visualizer(self, width=5, height=4, dpi=100)
         self.yaml_agv_loader = YamlAGVLoader()
@@ -144,7 +143,7 @@ class GUI(QMainWindow):
         outer.addWidget(scroll)
 
         btn_print = QPushButton("Print All Info")
-        btn_print.setStyleSheet(StyleSheet.QPushButton.value)
+        btn_print.setStyleSheet(StyleSheetLight.QPushButton.value)
         btn_print.setFixedHeight(28)
         btn_print.clicked.connect(self._on_print_all_info)
         outer.addWidget(btn_print)
@@ -276,6 +275,7 @@ class GUI(QMainWindow):
         layout2.setContentsMargins(20, 20, 20, 20)
         layout2.setSpacing(15)
 
+        # === SYSTEM TIME SECTION ===
         system_group = QGroupBox("System Time")
         system_group.setStyleSheet(StyleSheetLight.QGroupBoxStatistics.value)
         system_layout = QVBoxLayout(system_group)
@@ -292,72 +292,108 @@ class GUI(QMainWindow):
 
         layout2.addWidget(system_group)
 
+        # === ROBOT TIMES SECTION ===
         self.robots_group = QGroupBox("Robot Times")
         self.robots_group.setStyleSheet(StyleSheetLight.QGroupBoxStatistics.value)
-        self.robots_layout = QGridLayout(self.robots_group)
-        self.robots_layout.setSpacing(10)
         
+        # The main layout for the GroupBox
+        group_main_layout = QVBoxLayout(self.robots_group)
+        group_main_layout.setContentsMargins(15, 15, 15, 15)
+        group_main_layout.setSpacing(5)
+
+        # 1. Static Headers Grid (Stays fixed at the top of the group box)
+        headers_layout = QGridLayout()
+        headers_layout.setSpacing(10)
+        headers_layout.setContentsMargins(0, 0, 8, 0)  # right margin matches scrollbar width
         headers = ["Robot", "Status", "Time"]
         for col, header in enumerate(headers):
             label = QLabel(header)
             label.setStyleSheet("font-weight: bold; font-size: 14px; color: #CCCCCC;")
             label.setAlignment(Qt.AlignCenter)
-            self.robots_layout.addWidget(label, 0, col)
+            headers_layout.addWidget(label, 0, col)
+            headers_layout.setColumnStretch(col, 1)
+        group_main_layout.addLayout(headers_layout)
 
-        self.no_robots_label = QLabel("No robots loaded")
-        self.no_robots_label.setStyleSheet("color: #888888; font-style: italic;")
-        self.no_robots_label.setAlignment(Qt.AlignCenter)
-        self.robots_layout.addWidget(self.no_robots_label, 1, 0, 1, 3)
-
-        # Keep the per-robot list scrollable so a large fleet (30+ robots)
-        # doesn't stretch the window past the screen.
+        # 2. Scroll Area (Only the rows list will scroll)
         robots_scroll = QScrollArea()
         robots_scroll.setWidgetResizable(True)
         robots_scroll.setStyleSheet(
             "QScrollArea { border: none; background: transparent; } "
             "QScrollBar:vertical { width: 8px; }"
         )
-        robots_scroll.setWidget(self.robots_group)
 
-        layout2.addWidget(robots_scroll, 1)
+        # 3. Container Widget inside the Scroll Area
+        scroll_container = QWidget()
+        scroll_container.setStyleSheet("background: transparent;")
+        
+        # This layout holds your dynamic robot rows tightly packed
+        self.robots_list_layout = QVBoxLayout(scroll_container)
+        self.robots_list_layout.setContentsMargins(0, 5, 0, 0)
+        self.robots_list_layout.setSpacing(8) # Controls the small gap between entries
+
+        # Default placeholder item
+        self.no_robots_label = QLabel("No robots loaded")
+        self.no_robots_label.setStyleSheet("color: #888888; font-style: italic;")
+        self.no_robots_label.setAlignment(Qt.AlignCenter)
+        self.robots_list_layout.addWidget(self.no_robots_label)
+
+        # CRITICAL: This spacer pushes all active items to the absolute top of the scroll container
+        self.robots_list_layout.addStretch(1)
+
+        robots_scroll.setWidget(scroll_container)
+        group_main_layout.addWidget(robots_scroll)
+
+        # Add the entire Group Box to the main tab layout
+        # Giving it a stretch factor of 1 allows the GroupBox itself to fill the rest of the screen
+        layout2.addWidget(self.robots_group, 1)
 
         self.tab2.setLayout(layout2)
 
     def _init_robot_time_labels(self) -> None:
-        for i in reversed(range(self.robots_layout.count())):
-            item = self.robots_layout.itemAt(i)
+        # Clear all existing items (robot rows, the placeholder, and the trailing stretch)
+        while self.robots_list_layout.count() > 0:
+            item = self.robots_list_layout.takeAt(0)
             if item and item.widget():
-                widget = item.widget()
-                if widget not in [self.robots_layout.itemAtPosition(0, c).widget() for c in range(3) if self.robots_layout.itemAtPosition(0, c)]:
-                    widget.deleteLater()
+                item.widget().deleteLater()
 
         self.agv_time_labels = {}
         self.agv_times = {}
 
         agvs = self.visualizer.supervisor.agvs
-        
+
         if not agvs:
             self.no_robots_label = QLabel("No robots loaded")
             self.no_robots_label.setStyleSheet("color: #888888; font-style: italic;")
             self.no_robots_label.setAlignment(Qt.AlignCenter)
-            self.robots_layout.addWidget(self.no_robots_label, 1, 0, 1, 3)
+            self.robots_list_layout.addWidget(self.no_robots_label)
+            self.robots_list_layout.addStretch(1)
             return
 
-        for row, agv in enumerate(agvs, start=1):
+        for agv in agvs:
+            row_widget = QWidget()
+            row_widget.setStyleSheet("background: transparent;")
+            row_layout = QGridLayout(row_widget)
+            row_layout.setContentsMargins(0, 0, 0, 0)
+            row_layout.setSpacing(10)
+            for c in range(3):
+                row_layout.setColumnStretch(c, 1)
+
             name_label = QLabel(f"AGV {agv.id}")
             name_label.setStyleSheet(f"color: {agv.path_color}; font-weight: bold; font-size: 14px;")
             name_label.setAlignment(Qt.AlignCenter)
-            self.robots_layout.addWidget(name_label, row, 0)
+            row_layout.addWidget(name_label, 0, 0)
 
             status_label = QLabel("Waiting")
             status_label.setStyleSheet("color: #AAAAAA; font-size: 14px;")
             status_label.setAlignment(Qt.AlignCenter)
-            self.robots_layout.addWidget(status_label, row, 1)
+            row_layout.addWidget(status_label, 0, 1)
 
             time_label = QLabel("0.00 s")
             time_label.setStyleSheet("color: #00FF00; font-size: 14px; font-weight: bold;")
             time_label.setAlignment(Qt.AlignCenter)
-            self.robots_layout.addWidget(time_label, row, 2)
+            row_layout.addWidget(time_label, 0, 2)
+
+            self.robots_list_layout.addWidget(row_widget)
 
             self.agv_time_labels[agv.id] = {
                 "name": name_label,
@@ -371,6 +407,9 @@ class GUI(QMainWindow):
                 "elapsed": 0.0,
                 "finished": False
             }
+
+        # Push all rows to the top of the scroll container
+        self.robots_list_layout.addStretch(1)
 
     def _update_time_display(self) -> None:
         if not self.is_simulation_running:

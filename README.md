@@ -248,8 +248,8 @@ mmrs-simulator/
 │   ├── StagePassControl.py      # Speed profile
 │   ├── StageTransitionControl.py # Supervisor
 │   ├── Resource.py              # Shared resources
-│   ├── PathCreationAlgorithm.py # Bézier paths
-│   └── CollisionSectorAlgorithm.py
+│   ├── PathGenerator.py # Bézier paths
+│   └── CollisionSectorDetector.py
 ├── mpl_widgets/
 │   └── Visualizer.py            # Visualization
 ├── utils/

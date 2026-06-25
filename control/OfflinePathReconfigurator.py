@@ -1,11 +1,11 @@
 import numpy as np
-from control.PathCreationAlgorithm import PathCreationAlgorithm
+from control.PathGenerator import PathGenerator
 
 
-class OfflinePathReconfigurationAlg:
+class OfflinePathReconfigurator:
 
     def __init__(self):
-        self._path_creator = PathCreationAlgorithm()
+        self._path_creator = PathGenerator()
 
     def reconfigure_paths(self, agvs, ram):
         arrival_times = self._compute_arrival_times(agvs)

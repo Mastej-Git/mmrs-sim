@@ -1,9 +1,9 @@
 from control.AGV import AGV
-from control.PathCreationAlgorithm import PathCreationAlgorithm
-from control.CollisionSectorAlgorithm import CollisionSectorAlgorithm, Sector
+from control.PathGenerator import PathGenerator
+from control.CollisionSectorDetector import CollisionSectorDetector, Sector
 from control.RandomMarkedStatesGenerator import RandomMarkedStatesGenerator
-from control.OfflinePathReconfigurationAlg import OfflinePathReconfigurationAlg
-from control.BypassPathPlanner import BypassPathPlanner
+from control.OfflinePathReconfigurator import OfflinePathReconfigurator
+from control.DynamicPathReconfigurator import DynamicPathReconfigurator
 from .Resource import Resource
 import copy
 import numpy as np
@@ -49,11 +49,11 @@ class StageTransitionControl:
         self.ram = RAM()
         self.ran_marked_states_gen = RandomMarkedStatesGenerator()
 
-        self.path_creator = PathCreationAlgorithm()
-        self.col_det_alg = CollisionSectorAlgorithm()
-        self.off_path_rec = OfflinePathReconfigurationAlg()
+        self.path_creator = PathGenerator()
+        self.col_det_alg = CollisionSectorDetector()
+        self.off_path_rec = OfflinePathReconfigurator()
 
-        self._bypass_planner = BypassPathPlanner()
+        self._bypass_planner = DynamicPathReconfigurator()
         self._current_dt: float = 0.05
 
         self.control_method: ControlMethod = ControlMethod.DEFAULT

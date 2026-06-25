@@ -1,7 +1,7 @@
 import numpy as np
 
 
-class PathCreationAlgorithm:
+class PathGenerator:
 
     def __init__(self):
         pass

@@ -1,7 +1,7 @@
 import numpy as np
 
 
-class BypassPathPlanner:
+class DynamicPathReconfigurator:
 
     def __init__(self, length_margin: float = 1.0) -> None:
         self.length_margin = length_margin

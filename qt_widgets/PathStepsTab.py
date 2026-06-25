@@ -14,7 +14,7 @@ from matplotlib.backends.backend_qt5agg import NavigationToolbar2QT
 from matplotlib.figure import Figure
 from matplotlib.patches import Circle
 
-from control.PathCreationAlgorithm import PathCreationAlgorithm
+from control.PathGenerator import PathGenerator
 from utils.StyleSheetDark import StyleSheetDark
 from utils.StyleSheetLight import StyleSheetLight
 
@@ -59,7 +59,7 @@ class PathStepsTab(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self._algorithm = PathCreationAlgorithm()
+        self._algorithm = PathGenerator()
         self._steps: list[_PathStep] = []
         self._current_step: int = 0
 

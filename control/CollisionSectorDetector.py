@@ -15,7 +15,7 @@ class Sector:
     def __str__(self) -> str:
         return f"t_l: {self.t_l}, t_u: {self.t_u}, resource_id: {self.resource_ids}, is_private: {self.is_private}"
 
-class CollisionSectorAlgorithm:
+class CollisionSectorDetector:
 
     def get_resource_key(self, agv1_id, curve1_idx, agv2_id, curve2_idx):
         pair = sorted([(agv1_id, curve1_idx), (agv2_id, curve2_idx)])

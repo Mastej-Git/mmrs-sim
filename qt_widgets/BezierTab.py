@@ -11,7 +11,7 @@ from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.backends.backend_qt5agg import NavigationToolbar2QT
 from matplotlib.figure import Figure
 
-from control.PathCreationAlgorithm import PathCreationAlgorithm
+from control.PathGenerator import PathGenerator
 from utils.StyleSheetDark import StyleSheetDark
 from utils.StyleSheetLight import StyleSheetLight
 
@@ -29,7 +29,7 @@ class BezierTab(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self._algorithm = PathCreationAlgorithm()
+        self._algorithm = PathGenerator()
         self._waypoints: list[tuple[float, float]] = []
 
         self._draft_pts: list[tuple[float, float] | None] = [(-10, 0), (0, 10), (10, 0)]

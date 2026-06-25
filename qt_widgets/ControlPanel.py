@@ -100,7 +100,7 @@ class ControlPanel():
 
     def _create_control_method_panel(self) -> None:
         method_title = QLabel("Control Method")
-        method_title.setStyleSheet(StyleSheet.InfoLabel.value)
+        method_title.setStyleSheet(StyleSheetLight.InfoLabel.value)
 
         self.method_frame = QFrame()
         self.method_layout = QVBoxLayout(self.method_frame)
@@ -114,7 +114,7 @@ class ControlPanel():
         for idx, label in enumerate(method_labels):
             radio = QRadioButton(label)
             radio.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-            radio.setStyleSheet(StyleSheet.ControlMethodRadio.value)
+            radio.setStyleSheet(StyleSheetLight.ControlMethodRadio.value)
             self.method_group.addButton(radio, idx)
             self.method_layout.addWidget(radio)
 
