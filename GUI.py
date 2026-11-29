@@ -210,6 +210,7 @@ class GUI(QMainWindow):
 
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         scroll.setStyleSheet("QScrollArea { border: none; background: transparent; } QScrollBar:vertical { width: 6px; }")
 
         self._debug_content = QWidget()
@@ -242,13 +243,15 @@ class GUI(QMainWindow):
             bl = QGridLayout(box)
             bl.setSpacing(2)
             bl.setContentsMargins(6, 14, 6, 6)
+            bl.setColumnStretch(1, 1)
 
             key_labels = []
 
             def row(key_text, grid, r):
                 key = QLabel(key_text)
                 val = QLabel("—")
-                grid.addWidget(key, r, 0)
+                val.setWordWrap(True)
+                grid.addWidget(key, r, 0, Qt.AlignTop)
                 grid.addWidget(val, r, 1)
                 key_labels.append(key)
                 return val
