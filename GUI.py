@@ -1,4 +1,5 @@
 from PyQt5.QtWidgets import (
+    QApplication,
     QMainWindow,
     QTabWidget,
     QWidget,
@@ -38,6 +39,8 @@ class GUI(QMainWindow):
         # self.setGeometry(100, 100, 1200, 800)
         self.showMaximized()
 
+        self.theme = StyleSheetLight
+
         self.simulation_start_time = None
         self.simulation_elapsed_time = 0.0
         self.is_simulation_running = False
@@ -58,18 +61,17 @@ class GUI(QMainWindow):
         self._debug_timer.timeout.connect(self._update_debug_panel)
 
         self.agv_debug_labels = {}
+        self._debug_entries = []
 
-        central_widget = QFrame()
-        central_widget.setStyleSheet(StyleSheetLight.CentralWidget.value)
+        self.central_widget = QFrame()
 
-        layout = QHBoxLayout(central_widget)
+        layout = QHBoxLayout(self.central_widget)
 
         self.debug_panel = self._create_debug_panel()
         layout.addWidget(self.debug_panel)
 
         self.tabs = QTabWidget()
         self.tabs.tabBar().setExpanding(True)
-        self.tabs.setStyleSheet(StyleSheetLight.Tab.value)
 
         self.tab1 = QWidget()
         self.tab2 = QWidget()
@@ -110,23 +112,72 @@ class GUI(QMainWindow):
             self._on_load_agv_with_map_clicked
         ])
         self.control_panel.assign_control_method_connect_fn(self._on_control_method_changed)
+        self.control_panel.assign_theme_toggle_connect_fn(self._on_theme_toggle_clicked)
         self._on_control_method_changed(self.control_panel.selected_control_method())
         layout.addWidget(self.control_panel.upper_panel)
-        self.setCentralWidget(central_widget)
+        self.setCentralWidget(self.central_widget)
+
+        self._apply_theme()
+
+    def _on_theme_toggle_clicked(self) -> None:
+        self.theme = StyleSheetDark if self.theme is StyleSheetLight else StyleSheetLight
+        self._apply_theme()
+
+    def _apply_theme(self) -> None:
+        theme = self.theme
+
+        QApplication.instance().setStyleSheet(theme.App.value)
+        self.central_widget.setStyleSheet(theme.CentralWidget.value)
+        self.tabs.setStyleSheet(theme.Tab.value)
+        self.control_panel.apply_theme(theme)
+
+        # Debug panel
+        self.debug_panel.setStyleSheet(theme.DebugPanel.value)
+        self._debug_title.setStyleSheet(theme.DebugTitle.value)
+        self._btn_print_info.setStyleSheet(theme.QPushButton.value)
+        self._style_debug_entries()
+
+        # Simulation tab
+        self.sim_toolbar.setStyleSheet(theme.Toolbar.value)
+        self._refresh_toolbar_icons()
+
+        # Statistics tab
+        self.system_group.setStyleSheet(theme.QGroupBoxStatistics.value)
+        self.robots_group.setStyleSheet(theme.QGroupBoxStatistics.value)
+        self.system_time_label.setStyleSheet(theme.TimeLabel(large=True))
+        if self.simulation_start_time is None:
+            # Only the "Not started" state uses the theme colour; the other
+            # states (running / paused / finished) have fixed status colours.
+            self.system_status_label.setStyleSheet(theme.StatusLabel.value)
+
+    def _style_debug_entries(self) -> None:
+        for entry in self._debug_entries:
+            entry["box"].setStyleSheet(self.theme.DebugGroupBox(entry["color"]))
+            for key_lbl in entry["keys"]:
+                key_lbl.setStyleSheet(self.theme.DebugKeyLabel.value)
+            for val_lbl in entry["values"]:
+                val_lbl.setStyleSheet(self.theme.DebugValueLabel.value)
+
+    def _refresh_toolbar_icons(self) -> None:
+        tb = self.sim_toolbar
+        tb.ensurePolished()
+        images = {text: image for text, _, image, _ in tb.toolitems if text is not None}
+        for action in tb.actions():
+            image = images.get(action.text())
+            if image is not None:
+                action.setIcon(tb._icon(image + ".png"))
 
     def _create_debug_panel(self) -> QFrame:
         panel = QFrame()
-        panel.setStyleSheet("background-color: #f0f0f5; border-right: 1px solid #cccccc;")
         panel.setFixedWidth(230)
 
         outer = QVBoxLayout(panel)
         outer.setContentsMargins(8, 8, 8, 8)
         outer.setSpacing(4)
 
-        title = QLabel("AGV Debug")
-        title.setStyleSheet("color: #333333; font-weight: bold; font-size: 13px; background: transparent; border: none;")
-        title.setAlignment(Qt.AlignCenter)
-        outer.addWidget(title)
+        self._debug_title = QLabel("AGV Debug")
+        self._debug_title.setAlignment(Qt.AlignCenter)
+        outer.addWidget(self._debug_title)
 
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -142,11 +193,10 @@ class GUI(QMainWindow):
         scroll.setWidget(self._debug_content)
         outer.addWidget(scroll)
 
-        btn_print = QPushButton("Print All Info")
-        btn_print.setStyleSheet(StyleSheetLight.QPushButton.value)
-        btn_print.setFixedHeight(28)
-        btn_print.clicked.connect(self._on_print_all_info)
-        outer.addWidget(btn_print)
+        self._btn_print_info = QPushButton("Print All Info")
+        self._btn_print_info.setFixedHeight(28)
+        self._btn_print_info.clicked.connect(self._on_print_all_info)
+        outer.addWidget(self._btn_print_info)
 
         return panel
 
@@ -156,26 +206,22 @@ class GUI(QMainWindow):
             if item and item.widget():
                 item.widget().deleteLater()
         self.agv_debug_labels = {}
+        self._debug_entries = []
 
         for agv in self.visualizer.supervisor.agvs:
             box = QGroupBox(f"AGV {agv.id}")
-            box.setStyleSheet(
-                f"QGroupBox {{ color: {agv.path_color}; font-weight: bold; font-size: 11px;"
-                f" border: 1px solid {agv.path_color}44; border-radius: 4px; margin-top: 10px;"
-                f" background: #e8e8f0; }}"
-                f"QGroupBox::title {{ subcontrol-origin: margin; left: 6px; padding: 0 2px; }}"
-            )
             bl = QGridLayout(box)
             bl.setSpacing(2)
             bl.setContentsMargins(6, 14, 6, 6)
 
+            key_labels = []
+
             def row(key_text, grid, r):
                 key = QLabel(key_text)
-                key.setStyleSheet("color: #888888; font-size: 10px; background: transparent;")
                 val = QLabel("—")
-                val.setStyleSheet("color: #444444; font-size: 10px; background: transparent;")
                 grid.addWidget(key, r, 0)
                 grid.addWidget(val, r, 1)
+                key_labels.append(key)
                 return val
 
             status_lbl  = row("status",   bl, 0)
@@ -186,6 +232,10 @@ class GUI(QMainWindow):
             ph_lbl      = row("PH",       bl, 5)
             r_lbl       = row("R",        bl, 6)
 
+            # The status label colour is driven by the AGV state in
+            # _update_debug_panel, so it is styled only once here.
+            status_lbl.setStyleSheet(self.theme.DebugValueLabel.value)
+
             self._debug_entries_layout.insertWidget(
                 self._debug_entries_layout.count() - 1, box
             )
@@ -193,7 +243,14 @@ class GUI(QMainWindow):
                 "status": status_lbl, "speed": speed_lbl, "target_v": target_lbl,
                 "curve": curve_lbl, "t": t_lbl, "ph": ph_lbl, "r": r_lbl,
             }
+            self._debug_entries.append({
+                "box": box,
+                "color": agv.path_color,
+                "keys": key_labels,
+                "values": [speed_lbl, target_lbl, curve_lbl, t_lbl, ph_lbl, r_lbl],
+            })
 
+        self._style_debug_entries()
         self._debug_timer.start()
 
     def _update_debug_panel(self) -> None:
@@ -264,9 +321,8 @@ class GUI(QMainWindow):
 
     def _create_simulation_tab(self) -> None:
         layout1 = QVBoxLayout()
-        toolbar = NavigationToolbar2QT(self.visualizer, self.tab1)
-        toolbar.setStyleSheet("background: #f5f5f5; color: #333333;")
-        layout1.addWidget(toolbar)
+        self.sim_toolbar = NavigationToolbar2QT(self.visualizer, self.tab1)
+        layout1.addWidget(self.sim_toolbar)
         layout1.addWidget(self.visualizer)
         self.tab1.setLayout(layout1)
 
@@ -276,26 +332,22 @@ class GUI(QMainWindow):
         layout2.setSpacing(15)
 
         # === SYSTEM TIME SECTION ===
-        system_group = QGroupBox("System Time")
-        system_group.setStyleSheet(StyleSheetLight.QGroupBoxStatistics.value)
-        system_layout = QVBoxLayout(system_group)
-        
+        self.system_group = QGroupBox("System Time")
+        system_layout = QVBoxLayout(self.system_group)
+
         self.system_time_label = QLabel("Total time: 0.00 s")
-        self.system_time_label.setStyleSheet(StyleSheetLight.TimeLabel(large=True))
         self.system_time_label.setAlignment(Qt.AlignCenter)
         system_layout.addWidget(self.system_time_label)
-        
+
         self.system_status_label = QLabel("Status: Not started")
-        self.system_status_label.setStyleSheet(StyleSheetLight.StatusLabel.value)
         self.system_status_label.setAlignment(Qt.AlignCenter)
         system_layout.addWidget(self.system_status_label)
 
-        layout2.addWidget(system_group)
+        layout2.addWidget(self.system_group)
 
         # === ROBOT TIMES SECTION ===
         self.robots_group = QGroupBox("Robot Times")
-        self.robots_group.setStyleSheet(StyleSheetLight.QGroupBoxStatistics.value)
-        
+
         # The main layout for the GroupBox
         group_main_layout = QVBoxLayout(self.robots_group)
         group_main_layout.setContentsMargins(15, 15, 15, 15)
@@ -511,7 +563,7 @@ class GUI(QMainWindow):
 
         self.system_time_label.setText("Total time: 0.00 s")
         self.system_status_label.setText("Status: Not started")
-        self.system_status_label.setStyleSheet(StyleSheetLight.StatusLabel.value)
+        self.system_status_label.setStyleSheet(self.theme.StatusLabel.value)
 
         for agv_id, data in self.agv_times.items():
             data["start"] = None

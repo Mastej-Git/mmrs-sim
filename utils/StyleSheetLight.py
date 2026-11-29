@@ -216,6 +216,38 @@ class StyleSheetLight(Enum):
         }
     """
 
+    ThemeButton = """
+        QPushButton {
+            background-color: #e0e0e0;
+            color: #00cccc;
+            border: 1px solid #e0e0e0;
+            border-radius: 3px;
+            padding: 5px 10px;
+        }
+
+        QPushButton:hover {
+            background-color: #f5f5f5;
+            border: 1px solid #00cccc;
+        }
+    """
+
+    Toolbar = "background: #f5f5f5; color: #333333;"
+
+    DebugPanel = "background-color: #f0f0f5; border-right: 1px solid #cccccc;"
+
+    DebugTitle = "color: #333333; font-weight: bold; font-size: 13px; background: transparent; border: none;"
+
+    DebugKeyLabel = "color: #888888; font-size: 10px; background: transparent;"
+
+    DebugValueLabel = "color: #444444; font-size: 10px; background: transparent;"
+
+    DebugGroupBox = lambda color: (
+        f"QGroupBox {{ color: {color}; font-weight: bold; font-size: 11px;"
+        f" border: 1px solid {color}44; border-radius: 4px; margin-top: 10px;"
+        f" background: #e8e8f0; }}"
+        f"QGroupBox::title {{ subcontrol-origin: margin; left: 6px; padding: 0 2px; }}"
+    )
+
     TimeLabel = lambda large=False: f"""
         QLabel {{
             font-size: {"24px" if large else "14px"};

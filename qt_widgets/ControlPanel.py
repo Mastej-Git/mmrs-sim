@@ -1,11 +1,14 @@
 from PyQt5.QtWidgets import (
     QVBoxLayout,
+    QHBoxLayout,
     QFrame,
     QSizePolicy,
     QLabel,
+    QPushButton,
     QRadioButton,
     QButtonGroup,
 )
+from enum import Enum
 from typing import Callable
 from utils.StyleSheetDark import StyleSheetDark
 from utils.StyleSheetLight import StyleSheetLight
@@ -16,32 +19,43 @@ from qt_widgets.AnimatedButton import AnimatedButton
 class ControlPanel():
 
     def __init__(self):
+        self._titles: list[QLabel] = []
 
         self._create_upper_panel()
         self._create_middle_panel()
         self._create_control_method_panel()
         self._create_lower_panel()
 
+        self.apply_theme(StyleSheetLight)
+
     def _create_upper_panel(self) -> QFrame:
         self.upper_panel = QFrame()
         self.upper_panel.setObjectName("controlPanel")
         self.upper_panel.setFixedWidth(250)
-        self.upper_panel.setStyleSheet(StyleSheetLight.CentralWidget.value)
 
         self.vbox = QVBoxLayout(self.upper_panel)
         self.vbox.setContentsMargins(10, 10, 10, 10)
         self.vbox.setSpacing(8)
 
         title = QLabel("Controls")
-        title.setStyleSheet(StyleSheetLight.InfoLabel.value)
+        self._titles.append(title)
 
-        self.vbox.addWidget(title)
+        self.btn_theme = QPushButton()
+        self.btn_theme.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Ignored)
+
+        header = QHBoxLayout()
+        header.setContentsMargins(0, 0, 0, 0)
+        header.setSpacing(6)
+        header.addWidget(title, 1)
+        header.addWidget(self.btn_theme)
+
+        self.vbox.addLayout(header)
 
         self._create_upper_panel_buttons()
 
     def _create_middle_panel(self) -> QFrame:
         show_title = QLabel("Show elements")
-        show_title.setStyleSheet(StyleSheetLight.InfoLabel.value)
+        self._titles.append(show_title)
 
         self.show_frame = QFrame()
         self.show_layout = QVBoxLayout(self.show_frame)
@@ -55,7 +69,7 @@ class ControlPanel():
 
     def _create_lower_panel(self) -> QFrame:
         load_title = QLabel("Load Configuration")
-        load_title.setStyleSheet(StyleSheetLight.InfoLabel.value)
+        self._titles.append(load_title)
         self.bottom_frame = QFrame()
         self.bottom_layout = QVBoxLayout(self.bottom_frame)
         self.bottom_layout.setContentsMargins(0, 0, 0, 0)
@@ -100,7 +114,7 @@ class ControlPanel():
 
     def _create_control_method_panel(self) -> None:
         method_title = QLabel("Control Method")
-        method_title.setStyleSheet(StyleSheetLight.InfoLabel.value)
+        self._titles.append(method_title)
 
         self.method_frame = QFrame()
         self.method_layout = QVBoxLayout(self.method_frame)
@@ -114,7 +128,6 @@ class ControlPanel():
         for idx, label in enumerate(method_labels):
             radio = QRadioButton(label)
             radio.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-            radio.setStyleSheet(StyleSheetLight.ControlMethodRadio.value)
             self.method_group.addButton(radio, idx)
             self.method_layout.addWidget(radio)
 
@@ -124,6 +137,39 @@ class ControlPanel():
         self.vbox.addWidget(self.method_frame)
 
         self.vbox.addStretch(1)
+
+    def apply_theme(self, theme: type[Enum]) -> None:
+        self.upper_panel.setStyleSheet(theme.CentralWidget.value)
+
+        for title in self._titles:
+            title.setStyleSheet(theme.InfoLabel.value)
+
+        for btn in (
+            self.btn_run,
+            self.btn_pause,
+            self.btn_reset,
+            self.btn_show_paths,
+            self.btn_show_points,
+            self.btn_show_lines,
+            self.btn_det_col_sec,
+            self.btn_det_one_col_sec,
+            self.btn_show_all,
+            self.btn_load_agv):
+            btn.setStyleSheet(theme.QPushButton.value)
+
+        for radio in self.method_group.buttons():
+            radio.setStyleSheet(theme.ControlMethodRadio.value)
+
+        self.btn_theme.setStyleSheet(theme.ThemeButton.value)
+        if theme is StyleSheetDark:
+            self.btn_theme.setText("☀ Light")
+            self.btn_theme.setToolTip("Switch to light theme")
+        else:
+            self.btn_theme.setText("☾ Dark")
+            self.btn_theme.setToolTip("Switch to dark theme")
+
+    def assign_theme_toggle_connect_fn(self, fnc: Callable[[], None]) -> None:
+        self.btn_theme.clicked.connect(fnc)
 
     def selected_control_method(self) -> int:
         return self.method_group.checkedId()
