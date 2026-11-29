@@ -136,6 +136,7 @@ class GUI(QMainWindow):
         self._debug_title.setStyleSheet(theme.DebugTitle.value)
         self._btn_print_info.setStyleSheet(theme.QPushButton.value)
         self._style_debug_entries()
+        self._update_debug_panel()  # recolour the status labels right away
 
         # Simulation tab
         self.sim_toolbar.setStyleSheet(theme.Toolbar.value)
@@ -144,11 +145,39 @@ class GUI(QMainWindow):
         # Statistics tab
         self.system_group.setStyleSheet(theme.QGroupBoxStatistics.value)
         self.robots_group.setStyleSheet(theme.QGroupBoxStatistics.value)
+        for label in self._stats_header_labels:
+            label.setStyleSheet(theme.StatsHeaderLabel.value)
         self.system_time_label.setStyleSheet(theme.TimeLabel(large=True))
-        if self.simulation_start_time is None:
-            # Only the "Not started" state uses the theme colour; the other
-            # states (running / paused / finished) have fixed status colours.
-            self.system_status_label.setStyleSheet(theme.StatusLabel.value)
+        self._style_system_status()
+        for labels in self.agv_time_labels.values():
+            self._style_stats_status(labels["status"])
+            labels["time"].setStyleSheet(self._stats_time_style())
+
+    def _stats_time_style(self) -> str:
+        return f"color: {self.theme.StatsTimeColor.value}; font-size: 14px; font-weight: bold;"
+
+    def _set_stats_status(self, label: QLabel, text: str, color_key: str) -> None:
+        # color_key names a StyleSheet member (e.g. "StatsWaitingColor"). It is
+        # stored on the label so the colour can be refreshed on theme change.
+        label.setText(text)
+        label.setProperty("color_key", color_key)
+        self._style_stats_status(label)
+
+    def _style_stats_status(self, label: QLabel) -> None:
+        color = self.theme[label.property("color_key")].value
+        label.setStyleSheet(f"color: {color}; font-size: 14px;")
+
+    def _set_system_status(self, text: str, color_key: str | None) -> None:
+        # color_key None means "Not started", which uses the StatusLabel style.
+        self.system_status_label.setText(text)
+        self.system_status_label.setProperty("color_key", color_key)
+        self._style_system_status()
+
+    def _style_system_status(self) -> None:
+        if self.system_status_label.property("color_key") is None:
+            self.system_status_label.setStyleSheet(self.theme.StatusLabel.value)
+        else:
+            self._style_stats_status(self.system_status_label)
 
     def _style_debug_entries(self) -> None:
         for entry in self._debug_entries:
@@ -232,8 +261,6 @@ class GUI(QMainWindow):
             ph_lbl      = row("PH",       bl, 5)
             r_lbl       = row("R",        bl, 6)
 
-            # The status label colour is driven by the AGV state in
-            # _update_debug_panel, so it is styled only once here.
             status_lbl.setStyleSheet(self.theme.DebugValueLabel.value)
 
             self._debug_entries_layout.insertWidget(
@@ -256,13 +283,13 @@ class GUI(QMainWindow):
     def _update_debug_panel(self) -> None:
         if not hasattr(self, 'visualizer') or not self.visualizer.supervisor:
             return
-        status_colors = {"running": "#00AAFF", "iddling": "#FFAA00", "finished": "#00CC44"}
+        status_colors = self.theme.DebugStatusColors.value
         for agv in self.visualizer.supervisor.agvs:
             lbls = self.agv_debug_labels.get(agv.id)
             if not lbls:
                 continue
             st = agv.state.status
-            color = status_colors.get(st, "#AAAAAA")
+            color = status_colors.get(st, status_colors["other"])
             lbls["status"].setText(st)
             lbls["status"].setStyleSheet(f"color: {color}; font-size: 10px; background: transparent;")
             lbls["speed"].setText(f"{agv.motion_controller.current_velocity:.3f} / {agv.state.max_v} m/s")
@@ -358,10 +385,11 @@ class GUI(QMainWindow):
         headers_layout.setSpacing(10)
         headers_layout.setContentsMargins(0, 0, 8, 0)  # right margin matches scrollbar width
         headers = ["Robot", "Status", "Time"]
+        self._stats_header_labels = []
         for col, header in enumerate(headers):
             label = QLabel(header)
-            label.setStyleSheet("font-weight: bold; font-size: 14px; color: #CCCCCC;")
             label.setAlignment(Qt.AlignCenter)
+            self._stats_header_labels.append(label)
             headers_layout.addWidget(label, 0, col)
             headers_layout.setColumnStretch(col, 1)
         group_main_layout.addLayout(headers_layout)
@@ -435,13 +463,13 @@ class GUI(QMainWindow):
             name_label.setAlignment(Qt.AlignCenter)
             row_layout.addWidget(name_label, 0, 0)
 
-            status_label = QLabel("Waiting")
-            status_label.setStyleSheet("color: #AAAAAA; font-size: 14px;")
+            status_label = QLabel()
+            self._set_stats_status(status_label, "Waiting", "StatsNotStartedColor")
             status_label.setAlignment(Qt.AlignCenter)
             row_layout.addWidget(status_label, 0, 1)
 
             time_label = QLabel("0.00 s")
-            time_label.setStyleSheet("color: #00FF00; font-size: 14px; font-weight: bold;")
+            time_label.setStyleSheet(self._stats_time_style())
             time_label.setAlignment(Qt.AlignCenter)
             row_layout.addWidget(time_label, 0, 2)
 
@@ -487,8 +515,7 @@ class GUI(QMainWindow):
                 agv_data["finished"] = True
                 agv_data["end"] = current_time
                 agv_data["elapsed"] = agv_data["elapsed"] + (current_time - agv_data["start"]) if agv_data["start"] else 0.0
-                labels["status"].setText("Finished")
-                labels["status"].setStyleSheet("color: #00FF00; font-size: 14px;")
+                self._set_stats_status(labels["status"], "Finished", "StatsTimeColor")
                 labels["time"].setText(f"{agv_data['elapsed']:.2f} s")
                 
             elif not agv_data["finished"]:
@@ -497,11 +524,9 @@ class GUI(QMainWindow):
                     labels["time"].setText(f"{current_elapsed:.2f} s")
                 
                 if agv.state.status == "running":
-                    labels["status"].setText("Running")
-                    labels["status"].setStyleSheet("color: #00AAFF; font-size: 14px;")
+                    self._set_stats_status(labels["status"], "Running", "StatsRunningColor")
                 elif agv.state.status == "iddling":
-                    labels["status"].setText("Waiting")
-                    labels["status"].setStyleSheet("color: #FFAA00; font-size: 14px;")
+                    self._set_stats_status(labels["status"], "Waiting", "StatsWaitingColor")
 
         all_finished = all(
             self.agv_times[agv.id]["finished"] 
@@ -511,14 +536,12 @@ class GUI(QMainWindow):
         
         if all_finished and self.visualizer.supervisor.agvs:
             self._stop_timing()
-            self.system_status_label.setText("Status: All robots finished")
-            self.system_status_label.setStyleSheet("color: #00FF00; font-size: 14px;")
+            self._set_system_status("Status: All robots finished", "StatsTimeColor")
             self._on_pause_clicked()
             self.control_panel.btn_run.setEnabled(False)
-            
+
         else:
-            self.system_status_label.setText("Status: Running")
-            self.system_status_label.setStyleSheet("color: #00AAFF; font-size: 14px;")
+            self._set_system_status("Status: Running", "StatsRunningColor")
 
     def _start_timing(self) -> None:
         current_time = time.time()
@@ -551,8 +574,7 @@ class GUI(QMainWindow):
         self.is_simulation_running = False
         self._time_display_timer.stop()
         
-        self.system_status_label.setText("Status: Paused")
-        self.system_status_label.setStyleSheet("color: #FFAA00; font-size: 14px;")
+        self._set_system_status("Status: Paused", "StatsWaitingColor")
 
     def _reset_timing(self) -> None:
         self.simulation_start_time = None
@@ -562,8 +584,7 @@ class GUI(QMainWindow):
         self._debug_timer.start()
 
         self.system_time_label.setText("Total time: 0.00 s")
-        self.system_status_label.setText("Status: Not started")
-        self.system_status_label.setStyleSheet(self.theme.StatusLabel.value)
+        self._set_system_status("Status: Not started", None)
 
         for agv_id, data in self.agv_times.items():
             data["start"] = None
@@ -573,8 +594,7 @@ class GUI(QMainWindow):
             
             if agv_id in self.agv_time_labels:
                 labels = self.agv_time_labels[agv_id]
-                labels["status"].setText("Waiting")
-                labels["status"].setStyleSheet("color: #AAAAAA; font-size: 14px;")
+                self._set_stats_status(labels["status"], "Waiting", "StatsNotStartedColor")
                 labels["time"].setText("0.00 s")
 
     def _on_control_method_changed(self, method_id: int) -> None:

@@ -49,7 +49,7 @@ class StyleSheetLight(Enum):
         }
 
         QRadioButton:hover {
-            background-color: #2e2e2e;
+            background-color: #f5f5f5;
             border: 1px solid #00cccc;
         }
 
@@ -233,6 +233,14 @@ class StyleSheetLight(Enum):
 
     Toolbar = "background: #f5f5f5; color: #333333;"
 
+    StatsHeaderLabel = "font-weight: bold; font-size: 14px; color: #555555;"
+
+    # Text colours of the time / status labels in the Statistics tab
+    StatsTimeColor = "#008033"        # times and the "Finished" status
+    StatsRunningColor = "#006FA6"
+    StatsWaitingColor = "#A65F00"     # robot waiting during the run, "Paused"
+    StatsNotStartedColor = "#666666"  # "Waiting" before the start
+
     DebugPanel = "background-color: #f0f0f5; border-right: 1px solid #cccccc;"
 
     DebugTitle = "color: #333333; font-weight: bold; font-size: 13px; background: transparent; border: none;"
@@ -240,6 +248,14 @@ class StyleSheetLight(Enum):
     DebugKeyLabel = "color: #888888; font-size: 10px; background: transparent;"
 
     DebugValueLabel = "color: #444444; font-size: 10px; background: transparent;"
+
+    # Status colours in the AGV Debug panel (keys are AGV state.status values)
+    DebugStatusColors = {
+        "running": "#006FA6",
+        "iddling": "#995700",
+        "finished": "#007A30",
+        "other": "#606060",
+    }
 
     DebugGroupBox = lambda color: (
         f"QGroupBox {{ color: {color}; font-weight: bold; font-size: 11px;"
@@ -252,7 +268,7 @@ class StyleSheetLight(Enum):
         QLabel {{
             font-size: {"24px" if large else "14px"};
             font-weight: bold;
-            color: #00FF00;
+            color: #008033;
             padding: 10px;
         }}
     """

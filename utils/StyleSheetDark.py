@@ -233,6 +233,14 @@ class StyleSheetDark(Enum):
 
     Toolbar = "background: #2e2e2e; color: #b1b1b1;"
 
+    StatsHeaderLabel = "font-weight: bold; font-size: 14px; color: #CCCCCC;"
+
+    # Text colours of the time / status labels in the Statistics tab
+    StatsTimeColor = "#00FF00"        # times and the "Finished" status
+    StatsRunningColor = "#00AAFF"
+    StatsWaitingColor = "#FFAA00"     # robot waiting during the run, "Paused"
+    StatsNotStartedColor = "#AAAAAA"  # "Waiting" before the start
+
     DebugPanel = "background-color: #12121E; border-right: 1px solid #2A2A3A;"
 
     DebugTitle = "color: #CCCCCC; font-weight: bold; font-size: 13px; background: transparent; border: none;"
@@ -240,6 +248,14 @@ class StyleSheetDark(Enum):
     DebugKeyLabel = "color: #666666; font-size: 10px; background: transparent;"
 
     DebugValueLabel = "color: #AAAAAA; font-size: 10px; background: transparent;"
+
+    # Status colours in the AGV Debug panel (keys are AGV state.status values)
+    DebugStatusColors = {
+        "running": "#00AAFF",
+        "iddling": "#FFAA00",
+        "finished": "#00CC44",
+        "other": "#AAAAAA",
+    }
 
     DebugGroupBox = lambda color: (
         f"QGroupBox {{ color: {color}; font-weight: bold; font-size: 11px;"
