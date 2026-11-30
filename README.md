@@ -240,7 +240,7 @@ Banker's algorithm ensures safe resource allocation by verifying that granting a
 ```
 mmrs-simulator/
 ├── main.py                      # Entry point
-├── GUI.py                       # Main window
+├── GUI.py                       # Main window (layout, wiring, theme)
 ├── control/
 │   ├── AGV.py                   # Robot model
 │   ├── RobotState.py            # State management
@@ -250,11 +250,18 @@ mmrs-simulator/
 │   ├── Resource.py              # Shared resources
 │   ├── PathGenerator.py # Bézier paths
 │   └── CollisionSectorDetector.py
-├── mpl_widgets/
+├── qt_widgets/
+│   ├── ControlPanel.py          # Right-hand control panel
+│   ├── DebugPanel.py            # "AGV Debug" panel
+│   ├── SimulationTab.py         # Toolbar + visualization
+│   ├── StatisticsTab.py         # System and robot times
+│   ├── ShowElementsController.py # "Show elements" buttons
+│   ├── ScenarioLoader.py        # Loading AGVs (and maps)
 │   └── Visualizer.py            # Visualization
 ├── utils/
 │   ├── YamlAGVLoader.py
-│   └── StyleSheet.py
+│   ├── StyleSheetLight.py
+│   └── StyleSheetDark.py
 ├── agvs_desc/                   # Robot configs
 └── docs/figures/                # Screenshots
 ```

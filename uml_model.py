@@ -9,30 +9,33 @@ skinparam classAttributeIconSize 0
 ' ===================== UI LAYER =====================
 
 class GUI {
+    +theme : StyleSheetLight | StyleSheetDark
     +visualizer : Visualizer
+    +supervisor : StageTransitionControl
+    +scenario_loader : ScenarioLoader
+    +debug_panel : DebugPanel
+    +simulation_tab : SimulationTab
+    +statistics_tab : StatisticsTab
     +control_panel : ControlPanel
-    +yaml_agv_loader : YamlAGVLoader
-    +file_dialog : FileDialog
+    +show_elements : ShowElementsController
     +tabs : QTabWidget
-    +agv_times : dict
-    +agv_time_labels : dict
     --
-    -_create_tabs_content()
-    -_create_time_stats_tab()
-    -_init_robot_time_labels()
-    -_init_debug_labels()
-    -_update_time_display()
-    -_start_timing()
-    -_stop_timing()
+    -_create_tabs()
+    -_create_central_widget()
+    -_connect_control_panel()
+    -_apply_theme()
+    -_on_theme_toggle_clicked()
     -_on_run_clicked()
     -_on_pause_clicked()
     -_on_reset_clicked()
+    -_on_all_robots_finished()
     -_on_control_method_changed(method_id)
-    -_on_load_agvs_and_map(with_map)
+    -_load_scenario(with_map)
 }
 
 class ControlPanel {
     +upper_panel : QFrame
+    +btn_theme : QPushButton
     +btn_run : AnimatedButton
     +btn_pause : AnimatedButton
     +btn_reset : AnimatedButton
@@ -41,12 +44,59 @@ class ControlPanel {
     +btn_load_agv : AnimatedButton
     +method_group : QButtonGroup
     --
+    +apply_theme(theme)
     +selected_control_method() : int
     +assign_btn_connect_fns(fnc_list)
     +assign_control_method_connect_fn(fnc)
+    +assign_theme_toggle_connect_fn(fnc)
 }
 
 class AnimatedButton
+
+class DebugPanel {
+    -_supervisor : StageTransitionControl
+    -_timer : QTimer
+    --
+    +init_robot_entries()
+    +refresh()
+    +print_all_info()
+    +apply_theme(theme)
+}
+
+class StatisticsTab {
+    +all_finished : pyqtSignal
+    -_supervisor : StageTransitionControl
+    -_display_timer : QTimer
+    -_agv_times : dict
+    --
+    +init_robot_rows()
+    +start_timing()
+    +stop_timing()
+    +reset_timing()
+    +apply_theme(theme)
+    -_update_time_display()
+}
+
+class SimulationTab {
+    +visualizer : Visualizer
+    +toolbar : NavigationToolbar2QT
+    --
+    +apply_theme(theme)
+}
+
+class ShowElementsController {
+    +toggle_paths()
+    +toggle_mid_points()
+    +toggle_lines()
+    +toggle_coll_sectors()
+    +show_next_coll_sector()
+    +toggle_all()
+}
+
+class ScenarioLoader {
+    +load(with_map) : bool
+    -_load_map(agvs) : bool
+}
 
 class Visualizer {
     +supervisor : StageTransitionControl
@@ -77,6 +127,10 @@ class YamlAGVLoader {
 
 class FileDialog {
     +get_file(dir_path) : str
+}
+
+class MapLoader {
+    +load_map(file_map) : ndarray
 }
 
 ' ===================== CONTROL LAYER =====================
@@ -253,14 +307,29 @@ class RandomMarkedStatesGenerator {
 QMainWindow <|-- GUI
 FigureCanvas <|-- Visualizer
 QWidget <|-- FileDialog
+QFrame <|-- DebugPanel
+QWidget <|-- StatisticsTab
+QWidget <|-- SimulationTab
 
 ' --- GUI composition (UI layer) ---
 GUI *-- Visualizer
 GUI *-- ControlPanel
-GUI *-- YamlAGVLoader
-GUI *-- FileDialog
+GUI *-- DebugPanel
+GUI *-- SimulationTab
+GUI *-- StatisticsTab
+GUI *-- ShowElementsController
+GUI *-- ScenarioLoader
 
 ControlPanel *-- AnimatedButton
+SimulationTab o-- Visualizer
+ShowElementsController --> ControlPanel
+ShowElementsController --> Visualizer
+ScenarioLoader --> Visualizer
+ScenarioLoader *-- YamlAGVLoader
+ScenarioLoader *-- FileDialog
+ScenarioLoader *-- MapLoader
+DebugPanel --> StageTransitionControl : reads AGV state
+StatisticsTab --> StageTransitionControl : reads AGV state
 
 ' --- Visualizer owns the supervisor ---
 Visualizer *-- StageTransitionControl
