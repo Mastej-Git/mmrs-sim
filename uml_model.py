@@ -137,9 +137,7 @@ class MapLoader {
 
 enum ControlMethod {
     DEFAULT
-    ONLY_OFFLINE
-    ONLY_ONLINE
-    OFFLINE_DYNAMIC
+    DYNAMIC
     NO_COLLISION
 }
 
@@ -149,10 +147,8 @@ class StageTransitionControl {
     +ran_marked_states_gen : RandomMarkedStatesGenerator
     +path_creator : PathGenerator
     +col_det_alg : CollisionSectorDetector
-    +off_path_rec : OfflinePathReconfigurator
     +control_method : ControlMethod
     +collision_count : int
-    +offline_reconfig_count : int
     +dynamic_reconfig_count : int
     --
     +set_control_method(method)
@@ -163,7 +159,6 @@ class StageTransitionControl {
     +merge_agv_sectors()
     +global_merge()
     +build_private_sectors()
-    +apply_offline_reconfiguration()
     +process_agv_step(agv)
     +step_all(dt)
     +all_finished() : bool
@@ -278,17 +273,6 @@ class PathGenerator {
     +bezier_tangent(t, verts) : tuple
 }
 
-class OfflinePathReconfigurator {
-    +_path_creator : PathGenerator
-    --
-    +reconfigure_paths(agvs, ram) : int
-    +assign_priorities(agvs, ram)
-    -_compute_arrival_times(agvs) : dict
-    -_compute_conflicts(agvs, ram, times) : list
-    -_find_detour(agv, curve_idx, t_l, t_u, others)
-    -_resolve_deadlocks(ram, times)
-}
-
 class DynamicPathReconfigurator {
     +length_margin : float
     --
@@ -338,7 +322,6 @@ Visualizer *-- StageTransitionControl
 StageTransitionControl *-- RAM
 StageTransitionControl *-- PathGenerator
 StageTransitionControl *-- CollisionSectorDetector
-StageTransitionControl *-- OfflinePathReconfigurator
 StageTransitionControl *-- DynamicPathReconfigurator
 StageTransitionControl *-- RandomMarkedStatesGenerator
 StageTransitionControl o-- AGV
@@ -360,8 +343,6 @@ RobotMotionControl --> AGV
 
 ' --- Producers / dependencies ---
 CollisionSectorDetector ..> Sector : creates
-OfflinePathReconfigurator *-- PathGenerator
-OfflinePathReconfigurator ..> AGV : detours
 YamlAGVLoader ..> AGV : creates
 PathGenerator ..> AGV : builds path
 

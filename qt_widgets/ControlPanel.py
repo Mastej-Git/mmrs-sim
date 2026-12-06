@@ -121,7 +121,7 @@ class ControlPanel():
         self.method_layout.setContentsMargins(0, 0, 0, 0)
         self.method_layout.setSpacing(6)
 
-        method_labels = ["Default", "Only Offline", "Only Online", "Offline + Dynamic", "No Collision"]
+        method_labels = ["Default", "Dynamic", "No Collision"]
 
         self.method_group = QButtonGroup()
         self.method_group.setExclusive(True)

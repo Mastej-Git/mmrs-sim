@@ -20,6 +20,7 @@ DT = 0.05
 HASH_SEED = "0"
 PROGRESS_EPS = 1e-6
 MAKESPAN_TOLERANCE = 0.01
+MODE_ALIASES = {"ONLY_ONLINE": "DYNAMIC"}
 
 
 def build_supervisor(scenario_path: str, mode: ControlMethod) -> StageTransitionControl:
@@ -119,8 +120,7 @@ def _simulate(sup: StageTransitionControl, mode: ControlMethod, max_time: float,
         "collisions": sup.collision_count,
         "collisions_with_parked": sum("finished" in e["status"] for e in collision_events),
         "collision_events": collision_events,
-        "dynamic_reconfigs": getattr(sup, "dynamic_reconfig_count", 0),
-        "offline_reconfigs": getattr(sup, "offline_reconfig_count", None),
+        "dynamic_reconfigs": sup.dynamic_reconfig_count,
         "leaked_resources": sum(len(v) for v in leaked_by.values()) if check_exclusion else None,
         "leaked_by": leaked_by if check_exclusion else {},
         "double_held_steps": double_held_steps if check_exclusion else None,
@@ -175,7 +175,7 @@ def _fmt(value, spec="") -> str:
 
 def print_table(runs: list[dict], mode_order: list[str]) -> None:
     header = (f"{'scenario':36} {'mode':16} {'outcome':9} {'done':>6} {'makespan':>9} {'flowtime':>9} "
-              f"{'wait':>8} {'coll':>5} {'park':>5} {'byp':>4} {'off':>4} {'leak':>5} {'dbl':>5}")
+              f"{'wait':>8} {'coll':>5} {'park':>5} {'byp':>4} {'leak':>5} {'dbl':>5}")
     print(header)
     print("-" * len(header))
     for r in sorted(runs, key=lambda r: (r["scenario"], mode_order.index(r["mode"]))):
@@ -185,7 +185,7 @@ def print_table(runs: list[dict], mode_order: list[str]) -> None:
         print(f"{r['scenario']:36} {r['mode']:16} {r['outcome']:9} "
               f"{r['finished_robots']:>2}/{r['robots']:<3} "
               f"{_fmt(r['makespan'], '.2f'):>9} {_fmt(r['flowtime'], '.2f'):>9} {r['wait_time']:>8.2f} "
-              f"{r['collisions']:>5} {r['collisions_with_parked']:>5} {r['dynamic_reconfigs']:>4} {_fmt(r['offline_reconfigs']):>4} "
+              f"{r['collisions']:>5} {r['collisions_with_parked']:>5} {r['dynamic_reconfigs']:>4} "
               f"{_fmt(r['leaked_resources']):>5} {_fmt(r['double_held_steps']):>5}")
 
 
@@ -245,7 +245,7 @@ def _verdict(old: dict, new: dict) -> tuple[list[str], int, int]:
 
 
 def print_comparison(old_data: dict, new_runs: list[dict]) -> None:
-    old_runs = {(r["scenario"], r["mode"]): r for r in old_data["runs"]}
+    old_runs = {(r["scenario"], MODE_ALIASES.get(r["mode"], r["mode"])): r for r in old_data["runs"]}
     new_by_key = {(r["scenario"], r["mode"]): r for r in new_runs}
     meta = old_data.get("meta", {})
     print()

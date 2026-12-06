@@ -2,7 +2,6 @@ from control.AGV import AGV
 from control.PathGenerator import PathGenerator
 from control.CollisionSectorDetector import CollisionSectorDetector, Sector
 from control.RandomMarkedStatesGenerator import RandomMarkedStatesGenerator
-from control.OfflinePathReconfigurator import OfflinePathReconfigurator
 from control.DynamicPathReconfigurator import DynamicPathReconfigurator
 from .Resource import Resource
 import copy
@@ -18,10 +17,8 @@ class ControlMethod(Enum):
     The integer values match the radio-button ids in ControlPanel.
     """
     DEFAULT = 0          # resource allocation only, no path reconfiguration
-    ONLY_OFFLINE = 1     # + offline path reconfiguration
-    ONLY_ONLINE = 2      # + online (dynamic) bypass, no offline reconfiguration
-    OFFLINE_DYNAMIC = 3  # + offline reconfiguration and online (dynamic) bypass
-    NO_COLLISION = 4     # no resource logic; robots cruise through private sectors
+    DYNAMIC = 1          # + online (dynamic) bypass
+    NO_COLLISION = 2     # no resource logic; robots cruise through private sectors
 
 class RAM:
 
@@ -51,7 +48,6 @@ class StageTransitionControl:
 
         self.path_creator = PathGenerator()
         self.col_det_alg = CollisionSectorDetector()
-        self.off_path_rec = OfflinePathReconfigurator()
 
         self._bypass_planner = DynamicPathReconfigurator()
         self._current_dt: float = 0.05
@@ -65,9 +61,7 @@ class StageTransitionControl:
         self._collisions_by_pair: dict = {}
         self._summary_printed: bool = False
 
-        # Reconfiguration tracking: offline = curves detoured at setup,
-        # dynamic = bypass arcs activated during the run.
-        self.offline_reconfig_count: int = 0
+        # Dynamic reconfiguration tracking: bypass arcs activated during the run.
         self.dynamic_reconfig_count: int = 0
 
     def set_control_method(self, method: ControlMethod) -> None:
@@ -76,8 +70,7 @@ class StageTransitionControl:
     def prepare_simulation(self) -> None:
         """Build the sector layout for the currently selected control method.
 
-        Called from the load flow after paths are created. Replaces the manual
-        sequence of detection/merge/reconfiguration calls so the chosen
+        Called from the load flow after paths are created. The chosen
         ControlMethod decides which stages actually run.
         """
         if self.control_method == ControlMethod.NO_COLLISION:
@@ -90,10 +83,6 @@ class StageTransitionControl:
         self.global_merge()
         self.build_private_sectors()
         self.get_all_control_points()
-
-        if self.control_method in (ControlMethod.ONLY_OFFLINE,
-                                    ControlMethod.OFFLINE_DYNAMIC):
-            self.apply_offline_reconfiguration()
 
     def _build_collision_free_sectors(self) -> None:
         """Treat every curve as a single private sector with no shared resources.
@@ -209,8 +198,7 @@ class StageTransitionControl:
         if agv.state.status == "iddling" and agv.state.R:
             self._try_acquire_resources(agv)
 
-        if (self.control_method in (ControlMethod.ONLY_ONLINE,
-                                    ControlMethod.OFFLINE_DYNAMIC)
+        if (self.control_method == ControlMethod.DYNAMIC
                 and agv.state.status == "iddling" and agv.state.R):
             self._try_activate_bypass(agv)
 
@@ -627,19 +615,6 @@ class StageTransitionControl:
 
     #     return modified
 
-    def apply_offline_reconfiguration(self):
-        modified = self.off_path_rec.reconfigure_paths(self.agvs, self.ram)
-        self.offline_reconfig_count = int(modified)
-        if modified:
-            for agv in self.agvs:
-                agv.init_path_lengths()
-            self.detec_col_sectors()
-            self.merge_agv_sectors()
-            self.merge_agv_sectors1()
-            self.global_merge()
-            self.build_private_sectors()
-            self.get_all_control_points()
-
     def reset_all(self) -> None:
         for agv in self.agvs:
             agv.reset()
@@ -651,8 +626,6 @@ class StageTransitionControl:
         self._colliding_pairs = set()
         self._collisions_by_pair = {}
         self._summary_printed = False
-        # Dynamic bypasses are cleared by agv.reset(); offline detours stay baked
-        # into the paths, so its count persists until the scenario is reloaded.
         self.dynamic_reconfig_count = 0
 
     def reset_supervisor(self) -> None:
@@ -663,7 +636,6 @@ class StageTransitionControl:
         self._colliding_pairs = set()
         self._collisions_by_pair = {}
         self._summary_printed = False
-        self.offline_reconfig_count = 0
         self.dynamic_reconfig_count = 0
             
     def _break_priority_deadlock(self):
@@ -808,14 +780,13 @@ class StageTransitionControl:
         )
 
     def print_collision_summary(self) -> None:
-        """Print the run's collision and reconfiguration totals (once)."""
+        """Print the run's collision and dynamic reconfiguration totals (once)."""
         if self._summary_printed:
             return
         self._summary_printed = True
 
         print("=" * 48)
         print("Simulation ended")
-        print(f"  offline reconfigurations: {self.offline_reconfig_count}")
         print(f"  dynamic reconfigurations: {self.dynamic_reconfig_count}")
         print(f"  collisions detected:      {self.collision_count}")
         if self.collision_count:
