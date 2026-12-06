@@ -8,4 +8,7 @@ ruff_check:
 ruff_fix:
 	uv run ruff check --fix .
 
-.PHONY: run ruff_check ruff_fix
+benchmark:
+	uv run python3.13 ./benchmark.py --compare benchmark_results/baseline.json
+
+.PHONY: run ruff_check ruff_fix benchmark
