@@ -2,17 +2,14 @@
  "meta": {
   "commit": "5cbcc9d",
   "describe": "fixed-thesis-state-bfgc",
-  "branch": "73-repo-clean-up",
-  "modified": [
-   " M .gitignore",
-   " M Makefile"
-  ],
-  "created": "2026-12-06T17:12:13",
+  "branch": "HEAD",
+  "modified": [],
+  "created": "2026-12-06T18:05:45",
   "dt": 0.05,
   "max_time": 600.0,
   "stall_time": 60.0,
   "hash_seed": "0",
-  "wall_time": 411.2
+  "wall_time": 429.0
  },
  "runs": [
   {
@@ -29,9 +26,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 13.65,
@@ -55,9 +53,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 13.65,
@@ -65,7 +64,7 @@
     "2": 16.15
    },
    "unfinished": [],
-   "wall_time": 0.15
+   "wall_time": 0.28
   },
   {
    "scenario": "simple_deadlock.yaml",
@@ -81,9 +80,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 3,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 17.55,
@@ -107,9 +107,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 3,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 17.55,
@@ -117,7 +118,7 @@
     "2": 15.35
    },
    "unfinished": [],
-   "wall_time": 0.14
+   "wall_time": 0.16
   },
   {
    "scenario": "simple_deadlock.yaml",
@@ -133,9 +134,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 12.15,
@@ -159,15 +161,16 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 108.7
    },
    "unfinished": [],
-   "wall_time": 0.04
+   "wall_time": 0.09
   },
   {
    "scenario": "single_agv.yaml",
@@ -183,9 +186,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 108.7
@@ -207,15 +211,16 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 108.7
    },
    "unfinished": [],
-   "wall_time": 0.04
+   "wall_time": 0.06
   },
   {
    "scenario": "single_agv.yaml",
@@ -231,15 +236,16 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 108.7
    },
    "unfinished": [],
-   "wall_time": 0.04
+   "wall_time": 0.09
   },
   {
    "scenario": "single_agv.yaml",
@@ -255,9 +261,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 108.7
@@ -279,9 +286,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
-   "leaked_resources": 12,
-   "leaked_by": {
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 12,
+   "parked_by": {
     "2": [
      "res_0_1_x_2_4",
      "res_0_1_x_2_5",
@@ -307,7 +315,7 @@
     "5": 21.2
    },
    "unfinished": [],
-   "wall_time": 0.54
+   "wall_time": 0.57
   },
   {
    "scenario": "six_circles.yaml",
@@ -323,9 +331,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 1,
-   "leaked_resources": 12,
-   "leaked_by": {
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 12,
+   "parked_by": {
     "2": [
      "res_0_1_x_2_4",
      "res_0_1_x_2_5",
@@ -351,7 +360,7 @@
     "5": 21.2
    },
    "unfinished": [],
-   "wall_time": 6.56
+   "wall_time": 6.82
   },
   {
    "scenario": "six_circles.yaml",
@@ -367,9 +376,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
-   "leaked_resources": 12,
-   "leaked_by": {
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 12,
+   "parked_by": {
     "2": [
      "res_0_1_x_2_4",
      "res_0_1_x_2_5",
@@ -395,7 +405,7 @@
     "5": 21.2
    },
    "unfinished": [],
-   "wall_time": 0.55
+   "wall_time": 0.6
   },
   {
    "scenario": "six_circles.yaml",
@@ -411,9 +421,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 1,
-   "leaked_resources": 12,
-   "leaked_by": {
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 12,
+   "parked_by": {
     "2": [
      "res_0_1_x_2_4",
      "res_0_1_x_2_5",
@@ -439,7 +450,7 @@
     "5": 21.2
    },
    "unfinished": [],
-   "wall_time": 6.59
+   "wall_time": 6.85
   },
   {
    "scenario": "six_circles.yaml",
@@ -468,9 +479,10 @@
     }
    ],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 31.0,
@@ -497,9 +509,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 18.3,
@@ -524,7 +537,7 @@
     "19": 22.2
    },
    "unfinished": [],
-   "wall_time": 3.5
+   "wall_time": 3.65
   },
   {
    "scenario": "small_croslines.yaml",
@@ -540,9 +553,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 3,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 23.85,
@@ -567,7 +581,7 @@
     "19": 22.2
    },
    "unfinished": [],
-   "wall_time": 20.7
+   "wall_time": 21.73
   },
   {
    "scenario": "small_croslines.yaml",
@@ -583,9 +597,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 8,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 18.3,
@@ -610,7 +625,7 @@
     "19": 19.5
    },
    "unfinished": [],
-   "wall_time": 2.34
+   "wall_time": 2.42
   },
   {
    "scenario": "small_croslines.yaml",
@@ -639,9 +654,10 @@
     }
    ],
    "dynamic_reconfigs": 8,
-   "offline_reconfigs": 3,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 22.05,
@@ -666,7 +682,7 @@
     "19": 19.5
    },
    "unfinished": [],
-   "wall_time": 19.88
+   "wall_time": 21.29
   },
   {
    "scenario": "small_croslines.yaml",
@@ -695,9 +711,10 @@
     }
    ],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 18.3,
@@ -722,7 +739,7 @@
     "19": 18.3
    },
    "unfinished": [],
-   "wall_time": 0.97
+   "wall_time": 1.0
   },
   {
    "scenario": "small_croslines2.yaml",
@@ -738,7 +755,6 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 4,
    "leaked_by": {
     "14": [
@@ -748,6 +764,8 @@
      "res_9_2_x_14_2"
     ]
    },
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 31.45,
@@ -776,7 +794,7 @@
     "23": 42.4
    },
    "unfinished": [],
-   "wall_time": 9.35
+   "wall_time": 9.83
   },
   {
    "scenario": "small_croslines2.yaml",
@@ -792,7 +810,6 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 5,
    "leaked_resources": 4,
    "leaked_by": {
     "14": [
@@ -802,6 +819,8 @@
      "res_9_2_x_14_2"
     ]
    },
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 41.2,
@@ -830,7 +849,7 @@
     "23": 42.4
    },
    "unfinished": [],
-   "wall_time": 47.99
+   "wall_time": 51.47
   },
   {
    "scenario": "small_croslines2.yaml",
@@ -846,7 +865,6 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 4,
    "leaked_by": {
     "14": [
@@ -856,6 +874,8 @@
      "res_9_2_x_14_2"
     ]
    },
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 31.45,
@@ -884,7 +904,7 @@
     "23": 42.4
    },
    "unfinished": [],
-   "wall_time": 9.13
+   "wall_time": 9.97
   },
   {
    "scenario": "small_croslines2.yaml",
@@ -900,9 +920,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 1,
-   "offline_reconfigs": 5,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 41.2,
@@ -931,7 +952,7 @@
     "23": 42.4
    },
    "unfinished": [],
-   "wall_time": 49.23
+   "wall_time": 50.79
   },
   {
    "scenario": "small_croslines2.yaml",
@@ -947,9 +968,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 31.45,
@@ -978,7 +1000,7 @@
     "23": 31.45
    },
    "unfinished": [],
-   "wall_time": 2.36
+   "wall_time": 2.47
   },
   {
    "scenario": "small_croslines3.yaml",
@@ -994,7 +1016,6 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 8,
    "leaked_by": {
     "3": [
@@ -1010,6 +1031,8 @@
      "res_9_1_x_14_1"
     ]
    },
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 31.0,
@@ -1038,7 +1061,7 @@
     "23": 35.35
    },
    "unfinished": [],
-   "wall_time": 8.23
+   "wall_time": 8.58
   },
   {
    "scenario": "small_croslines3.yaml",
@@ -1054,7 +1077,6 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 8,
    "leaked_resources": 4,
    "leaked_by": {
     "14": [
@@ -1064,6 +1086,8 @@
      "res_9_1_x_14_1"
     ]
    },
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 39.7,
@@ -1092,7 +1116,7 @@
     "23": 40.95
    },
    "unfinished": [],
-   "wall_time": 39.69
+   "wall_time": 43.35
   },
   {
    "scenario": "small_croslines3.yaml",
@@ -1108,9 +1132,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 14,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 36.95,
@@ -1197,7 +1222,7 @@
      ]
     }
    ],
-   "wall_time": 9.9
+   "wall_time": 10.31
   },
   {
    "scenario": "small_croslines3.yaml",
@@ -1213,9 +1238,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 16,
-   "offline_reconfigs": 8,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 38.25,
@@ -1302,7 +1328,7 @@
      ]
     }
    ],
-   "wall_time": 42.36
+   "wall_time": 43.81
   },
   {
    "scenario": "small_croslines3.yaml",
@@ -1355,9 +1381,10 @@
     }
    ],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 31.0,
@@ -1386,7 +1413,7 @@
     "23": 31.0
    },
    "unfinished": [],
-   "wall_time": 2.37
+   "wall_time": 2.38
   },
   {
    "scenario": "small_croslines4.yaml",
@@ -1402,7 +1429,6 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 6,
    "leaked_by": {
     "12": [
@@ -1416,6 +1442,8 @@
      "res_9_1_x_18_1"
     ]
    },
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 31.45,
@@ -1448,7 +1476,7 @@
     "27": 42.55
    },
    "unfinished": [],
-   "wall_time": 12.8
+   "wall_time": 14.12
   },
   {
    "scenario": "small_croslines4.yaml",
@@ -1464,7 +1492,6 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 12,
    "leaked_resources": 6,
    "leaked_by": {
     "12": [
@@ -1478,6 +1505,8 @@
      "res_9_1_x_18_1"
     ]
    },
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 43.5,
@@ -1510,7 +1539,7 @@
     "27": 43.5
    },
    "unfinished": [],
-   "wall_time": 72.04
+   "wall_time": 78.61
   },
   {
    "scenario": "small_croslines4.yaml",
@@ -1526,9 +1555,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 20,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 31.45,
@@ -1561,7 +1591,7 @@
     "27": 40.15
    },
    "unfinished": [],
-   "wall_time": 9.87
+   "wall_time": 10.21
   },
   {
    "scenario": "small_croslines4.yaml",
@@ -1577,9 +1607,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 21,
-   "offline_reconfigs": 12,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 42.0,
@@ -1612,7 +1643,7 @@
     "27": 42.0
    },
    "unfinished": [],
-   "wall_time": 71.18
+   "wall_time": 77.64
   },
   {
    "scenario": "small_croslines4.yaml",
@@ -1701,9 +1732,10 @@
     }
    ],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 31.45,
@@ -1736,7 +1768,7 @@
     "27": 31.45
    },
    "unfinished": [],
-   "wall_time": 3.45
+   "wall_time": 3.74
   },
   {
    "scenario": "thesis_experiment_1.yaml",
@@ -1752,9 +1784,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 51.8,
@@ -1762,7 +1795,7 @@
     "2": 46.45
    },
    "unfinished": [],
-   "wall_time": 0.53
+   "wall_time": 0.56
   },
   {
    "scenario": "thesis_experiment_1.yaml",
@@ -1778,9 +1811,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 2,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 49.25,
@@ -1788,7 +1822,7 @@
     "2": 46.95
    },
    "unfinished": [],
-   "wall_time": 1.93
+   "wall_time": 2.05
   },
   {
    "scenario": "thesis_experiment_1.yaml",
@@ -1804,9 +1838,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 2,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 51.45,
@@ -1830,9 +1865,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 1,
-   "offline_reconfigs": 2,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 48.05,
@@ -1893,9 +1929,10 @@
     }
    ],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 47.85,
@@ -1919,7 +1956,6 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 9,
    "leaked_by": {
     "3": [
@@ -1934,6 +1970,8 @@
      "res_3_4_x_4_6"
     ]
    },
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "3": 42.2
@@ -2027,7 +2065,7 @@
      ]
     }
    ],
-   "wall_time": 8.66
+   "wall_time": 9.55
   },
   {
    "scenario": "thesis_experiment_2.yaml",
@@ -2043,7 +2081,6 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 4,
    "leaked_resources": 10,
    "leaked_by": {
     "3": [
@@ -2061,6 +2098,8 @@
      "res_2_0_x_4_0"
     ]
    },
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 81.8,
@@ -2070,7 +2109,7 @@
     "4": 72.9
    },
    "unfinished": [],
-   "wall_time": 11.27
+   "wall_time": 12.11
   },
   {
    "scenario": "thesis_experiment_2.yaml",
@@ -2086,9 +2125,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 3,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 69.0,
@@ -2098,7 +2138,7 @@
     "4": 54.3
    },
    "unfinished": [],
-   "wall_time": 2.96
+   "wall_time": 3.33
   },
   {
    "scenario": "thesis_experiment_2.yaml",
@@ -2114,9 +2154,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 4,
-   "offline_reconfigs": 4,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 71.75,
@@ -2126,7 +2167,7 @@
     "4": 58.9
    },
    "unfinished": [],
-   "wall_time": 9.52
+   "wall_time": 9.74
   },
   {
    "scenario": "thesis_experiment_2.yaml",
@@ -2191,9 +2232,10 @@
     }
    ],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 52.0,
@@ -2203,7 +2245,7 @@
     "4": 46.35
    },
    "unfinished": [],
-   "wall_time": 0.2
+   "wall_time": 0.18
   },
   {
    "scenario": "thesis_experiment_3.yaml",
@@ -2219,7 +2261,6 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 6,
    "leaked_by": {
     "12": [
@@ -2233,6 +2274,8 @@
      "res_9_1_x_18_1"
     ]
    },
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 31.45,
@@ -2265,7 +2308,7 @@
     "27": 42.55
    },
    "unfinished": [],
-   "wall_time": 12.88
+   "wall_time": 13.61
   },
   {
    "scenario": "thesis_experiment_3.yaml",
@@ -2281,7 +2324,6 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 12,
    "leaked_resources": 6,
    "leaked_by": {
     "12": [
@@ -2295,6 +2337,8 @@
      "res_9_1_x_18_1"
     ]
    },
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 43.5,
@@ -2327,7 +2371,7 @@
     "27": 43.5
    },
    "unfinished": [],
-   "wall_time": 72.77
+   "wall_time": 78.51
   },
   {
    "scenario": "thesis_experiment_3.yaml",
@@ -2343,9 +2387,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 20,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 31.45,
@@ -2378,7 +2423,7 @@
     "27": 40.15
    },
    "unfinished": [],
-   "wall_time": 9.79
+   "wall_time": 10.27
   },
   {
    "scenario": "thesis_experiment_3.yaml",
@@ -2394,9 +2439,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 21,
-   "offline_reconfigs": 12,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 42.0,
@@ -2429,7 +2475,7 @@
     "27": 42.0
    },
    "unfinished": [],
-   "wall_time": 72.22
+   "wall_time": 75.89
   },
   {
    "scenario": "thesis_experiment_3.yaml",
@@ -2518,9 +2564,10 @@
     }
    ],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 31.45,
@@ -2553,7 +2600,7 @@
     "27": 31.45
    },
    "unfinished": [],
-   "wall_time": 3.35
+   "wall_time": 3.4
   },
   {
    "scenario": "thesis_experiment_4.yaml",
@@ -2569,7 +2616,6 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 20,
    "leaked_by": {
     "18": [
@@ -2601,6 +2647,8 @@
      "res_24_2_x_35_3"
     ]
    },
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 57.0,
@@ -2655,7 +2703,7 @@
     "49": 68.05
    },
    "unfinished": [],
-   "wall_time": 68.41
+   "wall_time": 75.86
   },
   {
    "scenario": "thesis_experiment_4.yaml",
@@ -2671,7 +2719,6 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 24,
    "leaked_resources": 20,
    "leaked_by": {
     "18": [
@@ -2703,6 +2750,8 @@
      "res_24_2_x_35_3"
     ]
    },
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 71.65,
@@ -2757,7 +2806,7 @@
     "49": 76.5
    },
    "unfinished": [],
-   "wall_time": 411.18
+   "wall_time": 428.95
   },
   {
    "scenario": "thesis_experiment_4.yaml",
@@ -2822,9 +2871,10 @@
     }
    ],
    "dynamic_reconfigs": 37,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 58.75,
@@ -2879,7 +2929,7 @@
     "49": 66.1
    },
    "unfinished": [],
-   "wall_time": 55.2
+   "wall_time": 63.36
   },
   {
    "scenario": "thesis_experiment_4.yaml",
@@ -2920,9 +2970,10 @@
     }
    ],
    "dynamic_reconfigs": 40,
-   "offline_reconfigs": 24,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 71.65,
@@ -2977,7 +3028,7 @@
     "49": 74.7
    },
    "unfinished": [],
-   "wall_time": 404.68
+   "wall_time": 418.72
   },
   {
    "scenario": "thesis_experiment_4.yaml",
@@ -3390,9 +3441,10 @@
     }
    ],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 57.0,
@@ -3447,7 +3499,7 @@
     "49": 57.0
    },
    "unfinished": [],
-   "wall_time": 19.02
+   "wall_time": 19.47
   },
   {
    "scenario": "thesis_experiment_5.yaml",
@@ -3463,9 +3515,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 29.0,
@@ -3478,7 +3531,7 @@
     "7": 66.25
    },
    "unfinished": [],
-   "wall_time": 2.31
+   "wall_time": 2.68
   },
   {
    "scenario": "thesis_experiment_5.yaml",
@@ -3494,9 +3547,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 29.0,
@@ -3509,7 +3563,7 @@
     "7": 66.25
    },
    "unfinished": [],
-   "wall_time": 2.8
+   "wall_time": 3.25
   },
   {
    "scenario": "thesis_experiment_5.yaml",
@@ -3525,9 +3579,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 7,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 28.9,
@@ -3540,7 +3595,7 @@
     "7": 45.1
    },
    "unfinished": [],
-   "wall_time": 1.49
+   "wall_time": 1.66
   },
   {
    "scenario": "thesis_experiment_5.yaml",
@@ -3556,9 +3611,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 7,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 28.9,
@@ -3571,7 +3627,7 @@
     "7": 45.1
    },
    "unfinished": [],
-   "wall_time": 1.93
+   "wall_time": 2.12
   },
   {
    "scenario": "thesis_experiment_5.yaml",
@@ -3924,9 +3980,10 @@
     }
    ],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 28.9,
@@ -3939,7 +3996,7 @@
     "7": 29.2
    },
    "unfinished": [],
-   "wall_time": 0.27
+   "wall_time": 0.29
   },
   {
    "scenario": "thesis_experiment_6.yaml",
@@ -3955,9 +4012,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 64.85,
@@ -3968,7 +4026,7 @@
     "5": 34.9
    },
    "unfinished": [],
-   "wall_time": 12.67
+   "wall_time": 13.75
   },
   {
    "scenario": "thesis_experiment_6.yaml",
@@ -3984,9 +4042,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 64.85,
@@ -3997,7 +4056,7 @@
     "5": 34.9
    },
    "unfinished": [],
-   "wall_time": 15.47
+   "wall_time": 15.98
   },
   {
    "scenario": "thesis_experiment_6.yaml",
@@ -4013,9 +4072,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 64.85,
@@ -4026,7 +4086,7 @@
     "5": 34.9
    },
    "unfinished": [],
-   "wall_time": 11.41
+   "wall_time": 14.52
   },
   {
    "scenario": "thesis_experiment_6.yaml",
@@ -4042,9 +4102,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 64.85,
@@ -4055,7 +4116,7 @@
     "5": 34.9
    },
    "unfinished": [],
-   "wall_time": 13.49
+   "wall_time": 15.23
   },
   {
    "scenario": "thesis_experiment_6.yaml",
@@ -4336,9 +4397,10 @@
     }
    ],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 41.95,
@@ -4349,7 +4411,7 @@
     "5": 34.9
    },
    "unfinished": [],
-   "wall_time": 0.21
+   "wall_time": 0.22
   },
   {
    "scenario": "three_agvs.yaml",
@@ -4365,9 +4427,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
-   "leaked_resources": 12,
-   "leaked_by": {
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 12,
+   "parked_by": {
     "2": [
      "res_0_2_x_2_5",
      "res_0_2_x_2_6",
@@ -4390,7 +4453,7 @@
     "2": 22.8
    },
    "unfinished": [],
-   "wall_time": 0.22
+   "wall_time": 0.25
   },
   {
    "scenario": "three_agvs.yaml",
@@ -4406,9 +4469,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
-   "leaked_resources": 12,
-   "leaked_by": {
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 12,
+   "parked_by": {
     "2": [
      "res_0_2_x_2_5",
      "res_0_2_x_2_6",
@@ -4431,7 +4495,7 @@
     "2": 22.8
    },
    "unfinished": [],
-   "wall_time": 2.79
+   "wall_time": 2.89
   },
   {
    "scenario": "three_agvs.yaml",
@@ -4447,9 +4511,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
-   "leaked_resources": 12,
-   "leaked_by": {
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 12,
+   "parked_by": {
     "2": [
      "res_0_2_x_2_5",
      "res_0_2_x_2_6",
@@ -4488,9 +4553,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
-   "leaked_resources": 12,
-   "leaked_by": {
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 12,
+   "parked_by": {
     "2": [
      "res_0_2_x_2_5",
      "res_0_2_x_2_6",
@@ -4513,7 +4579,7 @@
     "2": 22.8
    },
    "unfinished": [],
-   "wall_time": 2.67
+   "wall_time": 2.99
   },
   {
    "scenario": "three_agvs.yaml",
@@ -4542,9 +4608,10 @@
     }
    ],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 27.7,
@@ -4568,9 +4635,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 19.1,
@@ -4578,7 +4646,7 @@
     "2": 33.5
    },
    "unfinished": [],
-   "wall_time": 0.25
+   "wall_time": 0.27
   },
   {
    "scenario": "three_agvs_star.yaml",
@@ -4594,9 +4662,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 19.1,
@@ -4604,7 +4673,7 @@
     "2": 33.5
    },
    "unfinished": [],
-   "wall_time": 1.35
+   "wall_time": 1.37
   },
   {
    "scenario": "three_agvs_star.yaml",
@@ -4620,9 +4689,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 1,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 19.1,
@@ -4630,7 +4700,7 @@
     "2": 25.15
    },
    "unfinished": [],
-   "wall_time": 0.19
+   "wall_time": 0.21
   },
   {
    "scenario": "three_agvs_star.yaml",
@@ -4646,9 +4716,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 1,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 19.1,
@@ -4656,7 +4727,7 @@
     "2": 25.15
    },
    "unfinished": [],
-   "wall_time": 1.25
+   "wall_time": 1.35
   },
   {
    "scenario": "three_agvs_star.yaml",
@@ -4697,9 +4768,10 @@
     }
    ],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 18.95,
@@ -4707,7 +4779,7 @@
     "2": 22.2
    },
    "unfinished": [],
-   "wall_time": 0.04
+   "wall_time": 0.03
   },
   {
    "scenario": "three_circles.yaml",
@@ -4723,9 +4795,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
-   "leaked_resources": 12,
-   "leaked_by": {
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 12,
+   "parked_by": {
     "2": [
      "res_0_1_x_2_4",
      "res_0_1_x_2_5",
@@ -4748,7 +4821,7 @@
     "2": 20.2
    },
    "unfinished": [],
-   "wall_time": 0.2
+   "wall_time": 0.21
   },
   {
    "scenario": "three_circles.yaml",
@@ -4764,9 +4837,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
-   "leaked_resources": 12,
-   "leaked_by": {
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 12,
+   "parked_by": {
     "2": [
      "res_0_1_x_2_4",
      "res_0_1_x_2_5",
@@ -4789,7 +4863,7 @@
     "2": 20.2
    },
    "unfinished": [],
-   "wall_time": 1.05
+   "wall_time": 1.19
   },
   {
    "scenario": "three_circles.yaml",
@@ -4805,9 +4879,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
-   "leaked_resources": 12,
-   "leaked_by": {
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 12,
+   "parked_by": {
     "2": [
      "res_0_1_x_2_4",
      "res_0_1_x_2_5",
@@ -4830,7 +4905,7 @@
     "2": 20.2
    },
    "unfinished": [],
-   "wall_time": 0.2
+   "wall_time": 0.22
   },
   {
    "scenario": "three_circles.yaml",
@@ -4846,9 +4921,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
-   "leaked_resources": 12,
-   "leaked_by": {
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 12,
+   "parked_by": {
     "2": [
      "res_0_1_x_2_4",
      "res_0_1_x_2_5",
@@ -4871,7 +4947,7 @@
     "2": 20.2
    },
    "unfinished": [],
-   "wall_time": 1.04
+   "wall_time": 1.08
   },
   {
    "scenario": "three_circles.yaml",
@@ -4900,9 +4976,10 @@
     }
    ],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 31.0,
@@ -4926,16 +5003,17 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 25.65,
     "1": 28.95
    },
    "unfinished": [],
-   "wall_time": 0.05
+   "wall_time": 0.06
   },
   {
    "scenario": "three_robots_close_paths copy.yaml",
@@ -4951,9 +5029,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 25.65,
@@ -4976,9 +5055,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 25.65,
@@ -5001,16 +5081,17 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 25.65,
     "1": 28.95
    },
    "unfinished": [],
-   "wall_time": 0.31
+   "wall_time": 0.32
   },
   {
    "scenario": "three_robots_close_paths copy.yaml",
@@ -5039,9 +5120,10 @@
     }
    ],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 25.25,
@@ -5064,9 +5146,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 28.95,
@@ -5089,16 +5172,17 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 28.95,
     "1": 23.9
    },
    "unfinished": [],
-   "wall_time": 0.65
+   "wall_time": 0.73
   },
   {
    "scenario": "three_robots_close_paths.yaml",
@@ -5114,16 +5198,17 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 28.95,
     "1": 23.9
    },
    "unfinished": [],
-   "wall_time": 0.07
+   "wall_time": 0.06
   },
   {
    "scenario": "three_robots_close_paths.yaml",
@@ -5139,16 +5224,17 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 28.95,
     "1": 23.9
    },
    "unfinished": [],
-   "wall_time": 0.72
+   "wall_time": 0.76
   },
   {
    "scenario": "three_robots_close_paths.yaml",
@@ -5189,9 +5275,10 @@
     }
    ],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 23.7,
@@ -5214,9 +5301,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 71.65,
@@ -5224,7 +5312,7 @@
     "2": 57.6
    },
    "unfinished": [],
-   "wall_time": 1.12
+   "wall_time": 1.24
   },
   {
    "scenario": "twisted_path_1.yaml",
@@ -5240,9 +5328,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 2,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 54.5,
@@ -5250,7 +5339,7 @@
     "2": 52.95
    },
    "unfinished": [],
-   "wall_time": 2.91
+   "wall_time": 3.08
   },
   {
    "scenario": "twisted_path_1.yaml",
@@ -5266,9 +5355,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 3,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 55.75,
@@ -5292,9 +5382,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 2,
-   "offline_reconfigs": 2,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 55.95,
@@ -5302,7 +5393,7 @@
     "2": 48.6
    },
    "unfinished": [],
-   "wall_time": 2.84
+   "wall_time": 3.33
   },
   {
    "scenario": "twisted_path_1.yaml",
@@ -5318,9 +5409,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 53.25,
@@ -5328,7 +5420,7 @@
     "2": 41.35
    },
    "unfinished": [],
-   "wall_time": 0.07
+   "wall_time": 0.08
   },
   {
    "scenario": "twisted_path_1_new.yaml",
@@ -5344,9 +5436,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 51.8,
@@ -5354,7 +5447,7 @@
     "2": 46.45
    },
    "unfinished": [],
-   "wall_time": 0.51
+   "wall_time": 0.56
   },
   {
    "scenario": "twisted_path_1_new.yaml",
@@ -5370,9 +5463,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 2,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 49.25,
@@ -5380,7 +5474,7 @@
     "2": 46.95
    },
    "unfinished": [],
-   "wall_time": 1.9
+   "wall_time": 2.05
   },
   {
    "scenario": "twisted_path_1_new.yaml",
@@ -5396,9 +5490,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 2,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 51.45,
@@ -5406,7 +5501,7 @@
     "2": 42.5
    },
    "unfinished": [],
-   "wall_time": 0.49
+   "wall_time": 0.54
   },
   {
    "scenario": "twisted_path_1_new.yaml",
@@ -5422,9 +5517,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 1,
-   "offline_reconfigs": 2,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 48.05,
@@ -5432,7 +5528,7 @@
     "2": 43.25
    },
    "unfinished": [],
-   "wall_time": 1.84
+   "wall_time": 1.85
   },
   {
    "scenario": "twisted_path_1_new.yaml",
@@ -5485,9 +5581,10 @@
     }
    ],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 47.85,
@@ -5524,9 +5621,10 @@
     }
    ],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 116.3,
@@ -5536,7 +5634,7 @@
     "4": 90.35
    },
    "unfinished": [],
-   "wall_time": 4.73
+   "wall_time": 5.55
   },
   {
    "scenario": "twisted_path_2.yaml",
@@ -5565,9 +5663,10 @@
     }
    ],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 116.3,
@@ -5577,7 +5676,7 @@
     "4": 90.35
    },
    "unfinished": [],
-   "wall_time": 18.87
+   "wall_time": 19.97
   },
   {
    "scenario": "twisted_path_2.yaml",
@@ -5593,9 +5692,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 3,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 112.7,
@@ -5605,7 +5705,7 @@
     "4": 86.75
    },
    "unfinished": [],
-   "wall_time": 4.83
+   "wall_time": 5.54
   },
   {
    "scenario": "twisted_path_2.yaml",
@@ -5621,9 +5721,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 3,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 112.7,
@@ -5633,7 +5734,7 @@
     "4": 86.75
    },
    "unfinished": [],
-   "wall_time": 19.27
+   "wall_time": 20.28
   },
   {
    "scenario": "twisted_path_2.yaml",
@@ -5710,9 +5811,10 @@
     }
    ],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 52.4,
@@ -5722,7 +5824,7 @@
     "4": 41.3
    },
    "unfinished": [],
-   "wall_time": 0.17
+   "wall_time": 0.2
   },
   {
    "scenario": "twisted_single.yaml",
@@ -5738,9 +5840,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 93.8
@@ -5762,9 +5865,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 93.8
@@ -5786,15 +5890,16 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 93.8
    },
    "unfinished": [],
-   "wall_time": 0.03
+   "wall_time": 0.07
   },
   {
    "scenario": "twisted_single.yaml",
@@ -5810,9 +5915,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 93.8
@@ -5834,15 +5940,16 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 93.8
    },
    "unfinished": [],
-   "wall_time": 0.02
+   "wall_time": 0.04
   },
   {
    "scenario": "two_circles.yaml",
@@ -5858,16 +5965,17 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 31.0,
     "1": 20.05
    },
    "unfinished": [],
-   "wall_time": 0.07
+   "wall_time": 0.08
   },
   {
    "scenario": "two_circles.yaml",
@@ -5883,16 +5991,17 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 31.0,
     "1": 20.05
    },
    "unfinished": [],
-   "wall_time": 0.31
+   "wall_time": 0.33
   },
   {
    "scenario": "two_circles.yaml",
@@ -5908,9 +6017,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 31.0,
@@ -5933,16 +6043,17 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 31.0,
     "1": 20.05
    },
    "unfinished": [],
-   "wall_time": 0.3
+   "wall_time": 0.33
   },
   {
    "scenario": "two_circles.yaml",
@@ -5958,9 +6069,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 31.0,
@@ -5983,16 +6095,17 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 30.8,
     "1": 35.85
    },
    "unfinished": [],
-   "wall_time": 0.1
+   "wall_time": 0.14
   },
   {
    "scenario": "two_parabolas.yaml",
@@ -6008,16 +6121,17 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 30.8,
     "1": 35.85
    },
    "unfinished": [],
-   "wall_time": 0.65
+   "wall_time": 0.72
   },
   {
    "scenario": "two_parabolas.yaml",
@@ -6033,9 +6147,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 30.8,
@@ -6058,16 +6173,17 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 30.8,
     "1": 35.85
    },
    "unfinished": [],
-   "wall_time": 0.65
+   "wall_time": 1.18
   },
   {
    "scenario": "two_parabolas.yaml",
@@ -6083,9 +6199,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 30.45,
@@ -6108,16 +6225,17 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 433.25,
     "1": 430.3
    },
    "unfinished": [],
-   "wall_time": 2.25
+   "wall_time": 3.02
   },
   {
    "scenario": "two_parabolas_2.yaml",
@@ -6133,16 +6251,17 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 1,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 15.6,
     "1": 26.0
    },
    "unfinished": [],
-   "wall_time": 0.08
+   "wall_time": 0.12
   },
   {
    "scenario": "two_parabolas_2.yaml",
@@ -6158,9 +6277,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 189,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {},
    "unfinished": [
@@ -6187,7 +6307,7 @@
      ]
     }
    ],
-   "wall_time": 1.05
+   "wall_time": 1.06
   },
   {
    "scenario": "two_parabolas_2.yaml",
@@ -6203,16 +6323,17 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 1,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 15.6,
     "1": 26.0
    },
    "unfinished": [],
-   "wall_time": 0.07
+   "wall_time": 0.17
   },
   {
    "scenario": "two_parabolas_2.yaml",
@@ -6228,16 +6349,17 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 25.05,
     "1": 26.0
    },
    "unfinished": [],
-   "wall_time": 0.02
+   "wall_time": 0.04
   },
   {
    "scenario": "two_parabolas_proper_uerror_1.yaml",
@@ -6266,16 +6388,17 @@
     }
    ],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 233.45,
     "1": 232.35
    },
    "unfinished": [],
-   "wall_time": 1.13
+   "wall_time": 1.22
   },
   {
    "scenario": "two_parabolas_proper_uerror_1.yaml",
@@ -6291,16 +6414,17 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 1,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 17.1,
     "1": 21.4
    },
    "unfinished": [],
-   "wall_time": 0.05
+   "wall_time": 0.11
   },
   {
    "scenario": "two_parabolas_proper_uerror_1.yaml",
@@ -6316,16 +6440,17 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 3,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 57.7,
     "1": 47.4
    },
    "unfinished": [],
-   "wall_time": 0.15
+   "wall_time": 0.32
   },
   {
    "scenario": "two_parabolas_proper_uerror_1.yaml",
@@ -6341,9 +6466,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 1,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 17.1,
@@ -6366,9 +6492,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 32.65,
@@ -6391,16 +6518,17 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 23.35,
     "1": 16.3
    },
    "unfinished": [],
-   "wall_time": 0.05
+   "wall_time": 0.1
   },
   {
    "scenario": "two_parabolas_uerror.yaml",
@@ -6416,16 +6544,17 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 1,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 27.05,
     "1": 16.3
    },
    "unfinished": [],
-   "wall_time": 0.16
+   "wall_time": 0.34
   },
   {
    "scenario": "two_parabolas_uerror.yaml",
@@ -6441,9 +6570,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 23.35,
@@ -6466,16 +6596,17 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 1,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 27.05,
     "1": 16.3
    },
    "unfinished": [],
-   "wall_time": 0.16
+   "wall_time": 0.17
   },
   {
    "scenario": "two_parabolas_uerror.yaml",
@@ -6491,9 +6622,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 23.35,
@@ -6541,16 +6673,17 @@
     }
    ],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 30.8,
     "1": 39.5
    },
    "unfinished": [],
-   "wall_time": 0.2
+   "wall_time": 0.22
   },
   {
    "scenario": "two_parabolas_uerror_2.yaml",
@@ -6591,16 +6724,17 @@
     }
    ],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 30.8,
     "1": 39.5
    },
    "unfinished": [],
-   "wall_time": 0.52
+   "wall_time": 0.67
   },
   {
    "scenario": "two_parabolas_uerror_2.yaml",
@@ -6641,16 +6775,17 @@
     }
    ],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 30.8,
     "1": 39.5
    },
    "unfinished": [],
-   "wall_time": 0.19
+   "wall_time": 0.26
   },
   {
    "scenario": "two_parabolas_uerror_2.yaml",
@@ -6691,16 +6826,17 @@
     }
    ],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 30.8,
     "1": 39.5
    },
    "unfinished": [],
-   "wall_time": 0.5
+   "wall_time": 0.62
   },
   {
    "scenario": "two_parabolas_uerror_2.yaml",
@@ -6753,9 +6889,10 @@
     }
    ],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 30.75,
@@ -6778,9 +6915,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 30.55,
@@ -6803,16 +6941,17 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 1,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 39.75,
     "1": 31.4
    },
    "unfinished": [],
-   "wall_time": 0.32
+   "wall_time": 0.37
   },
   {
    "scenario": "two_parabolas_uerror_3.yaml",
@@ -6828,16 +6967,17 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 30.55,
     "1": 31.6
    },
    "unfinished": [],
-   "wall_time": 0.08
+   "wall_time": 0.09
   },
   {
    "scenario": "two_parabolas_uerror_3.yaml",
@@ -6853,16 +6993,17 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 1,
    "leaked_resources": 0,
    "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
     "0": 39.75,
     "1": 31.4
    },
    "unfinished": [],
-   "wall_time": 0.36
+   "wall_time": 0.39
   },
   {
    "scenario": "two_parabolas_uerror_3.yaml",
@@ -6878,9 +7019,10 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "offline_reconfigs": 0,
    "leaked_resources": null,
    "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
     "0": 30.2,

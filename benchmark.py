@@ -42,6 +42,17 @@ def _has_double_held_resource(sup: StageTransitionControl) -> bool:
     return False
 
 
+def _parking_resources(agv) -> set:
+    """Resources of the conflict sectors that contain the robot's final position."""
+    last = len(agv.path) - 1
+    return {
+        res_id
+        for sector in agv.path_sectors.get(last, [])
+        if not sector.is_private and sector.t_u[0] >= 1.0 - 1e-9
+        for res_id in sector.resource_ids
+    }
+
+
 def _simulate(sup: StageTransitionControl, mode: ControlMethod, max_time: float, stall_time: float) -> dict:
     max_steps = int(round(max_time / DT))
     stall_steps = int(round(stall_time / DT))
@@ -103,11 +114,17 @@ def _simulate(sup: StageTransitionControl, mode: ControlMethod, max_time: float,
 
     finish_times = {str(agv_id): round(s * DT, 2) for agv_id, s in sorted(finish_step.items())}
     finished = outcome == "finished"
-    leaked_by = {
-        str(agv.id): sorted(agv.state.PH)
-        for agv in sup.agvs
-        if agv.state.status == "finished" and agv.state.PH
-    }
+    leaked_by, parked_by = {}, {}
+    for agv in sup.agvs:
+        if agv.state.status != "finished" or not agv.state.PH:
+            continue
+        parking = _parking_resources(agv)
+        leaked = sorted(r for r in agv.state.PH if r not in parking)
+        parked = sorted(r for r in agv.state.PH if r in parking)
+        if leaked:
+            leaked_by[str(agv.id)] = leaked
+        if parked:
+            parked_by[str(agv.id)] = parked
 
     return {
         "outcome": outcome,
@@ -123,6 +140,8 @@ def _simulate(sup: StageTransitionControl, mode: ControlMethod, max_time: float,
         "dynamic_reconfigs": sup.dynamic_reconfig_count,
         "leaked_resources": sum(len(v) for v in leaked_by.values()) if check_exclusion else None,
         "leaked_by": leaked_by if check_exclusion else {},
+        "parked_resources": sum(len(v) for v in parked_by.values()) if check_exclusion else None,
+        "parked_by": parked_by if check_exclusion else {},
         "double_held_steps": double_held_steps if check_exclusion else None,
         "finish_times": finish_times,
         "unfinished": [
@@ -175,7 +194,7 @@ def _fmt(value, spec="") -> str:
 
 def print_table(runs: list[dict], mode_order: list[str]) -> None:
     header = (f"{'scenario':36} {'mode':16} {'outcome':9} {'done':>6} {'makespan':>9} {'flowtime':>9} "
-              f"{'wait':>8} {'coll':>5} {'park':>5} {'byp':>4} {'leak':>5} {'dbl':>5}")
+              f"{'wait':>8} {'coll':>5} {'c-pk':>5} {'byp':>4} {'leak':>5} {'park':>5} {'dbl':>5}")
     print(header)
     print("-" * len(header))
     for r in sorted(runs, key=lambda r: (r["scenario"], mode_order.index(r["mode"]))):
@@ -186,7 +205,8 @@ def print_table(runs: list[dict], mode_order: list[str]) -> None:
               f"{r['finished_robots']:>2}/{r['robots']:<3} "
               f"{_fmt(r['makespan'], '.2f'):>9} {_fmt(r['flowtime'], '.2f'):>9} {r['wait_time']:>8.2f} "
               f"{r['collisions']:>5} {r['collisions_with_parked']:>5} {r['dynamic_reconfigs']:>4} "
-              f"{_fmt(r['leaked_resources']):>5} {_fmt(r['double_held_steps']):>5}")
+              f"{_fmt(r['leaked_resources']):>5} {_fmt(r.get('parked_resources')):>5} "
+              f"{_fmt(r['double_held_steps']):>5}")
 
 
 def print_summary(runs: list[dict], mode_order: list[str]) -> None:

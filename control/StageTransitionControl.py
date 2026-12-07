@@ -83,6 +83,7 @@ class StageTransitionControl:
         self.global_merge()
         self.build_private_sectors()
         self.get_all_control_points()
+        self.build_release_schedule()
 
     def _build_collision_free_sectors(self) -> None:
         """Treat every curve as a single private sector with no shared resources.
@@ -121,7 +122,7 @@ class StageTransitionControl:
                         agv2.radius, agv1.radius, emergency_factor=1.1
                     )
 
-                    for s1, s2 in zip(s1_list, s2_list):
+                    for s1, s2 in zip(s1_list, s2_list, strict=True):
                         for rid in s1.resource_ids:
                             self.ram.register_collision_pair(rid, agv1.id, agv2.id)
                         agv1.add_sector_to_curve(i, s1)
@@ -150,6 +151,8 @@ class StageTransitionControl:
             self._update_bypass(agv)
             return
 
+        self._release_passed_resources(agv)
+
         if agv.state.current_t >= 1.0 - 1e-9 and agv.state.status != "finished":
             next_curve_idx = agv.state.current_curve_idx + 1
             if next_curve_idx < len(agv.path):
@@ -171,7 +174,6 @@ class StageTransitionControl:
 
         if agv.state.is_inside_owned_sector(current_sectors):
             agv.state.status = "running"
-            self._check_release(agv, current_sectors)
 
         is_inside, sector = agv.state.is_inside_any_sector(current_sectors)
         if is_inside and not all(r in agv.state.PH for r in sector.resource_ids):
@@ -179,13 +181,9 @@ class StageTransitionControl:
             self._request_resources(agv, sector.resource_ids)
             return
 
-        event, data = agv.state.check_for_events(current_sectors, agv.path_sectors, len(agv.path))
+        event, data = agv.state.check_for_events(current_sectors)
 
-        if event == "EVENT_RELEASE":
-            self._release_resources(agv, data)
-            agv.state.status = "running"
-
-        elif event == "EVENT_GET_ACCESS":
+        if event == "EVENT_GET_ACCESS":
             self._request_resources(agv, data)
 
         elif event == "EVENT_BRAKE":
@@ -233,10 +231,29 @@ class StageTransitionControl:
                 agv.state.PH.discard(res_id)
                 agv.state.R.discard(res_id)
 
-    def _check_release(self, agv, current_sectors):
-        event, data = agv.state.check_for_events(current_sectors, agv.path_sectors, len(agv.path))
-        if event == "EVENT_RELEASE":
-            self._release_resources(agv, data)
+    def _release_passed_resources(self, agv):
+        s = agv.get_s()
+        passed = [r for r in agv.state.PH if s >= agv.resource_exit_s.get(r, float("inf"))]
+        if passed:
+            self._release_resources(agv, passed)
+
+    # Resources are released this fraction of the curve before the sector end
+    RELEASE_TOLERANCE_T = 0.001
+
+    def build_release_schedule(self) -> None:
+        """Global coordinate s after which each resource on an AGV path is released.
+
+        A resource stays held until the robot leaves the last sector containing it,
+        including chains of sectors merged across curve boundaries.
+        """
+        for agv in self.agvs:
+            agv.resource_exit_s = {}
+            for curve_idx, sectors in agv.path_sectors.items():
+                length = agv.coord.lengths[curve_idx]
+                for sector in sectors:
+                    exit_s = agv.coord.s(curve_idx, sector.t_u[0]) - self.RELEASE_TOLERANCE_T * length
+                    for res_id in sector.resource_ids:
+                        agv.resource_exit_s[res_id] = max(exit_s, agv.resource_exit_s.get(res_id, exit_s))
 
     def _bezier_tangent(self, verts, t: float) -> np.ndarray:
         p0, p1, p2 = map(np.array, verts)
@@ -491,10 +508,9 @@ class StageTransitionControl:
             n = len(agv.path)
             mutations = []
 
-            for i in range(n):
-                next_i = (i + 1) % n
-                if next_i == i:
-                    continue
+            # Paths are open: the last curve is not joined back to the first one
+            for i in range(n - 1):
+                next_i = i + 1
                 if i not in agv.path_sectors or next_i not in agv.path_sectors:
                     continue
 

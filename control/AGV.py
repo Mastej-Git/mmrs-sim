@@ -2,6 +2,7 @@ import matplotlib.patches as patches
 from control.RobotState import RobotState
 from control.StagePassControl import StagePassControl
 from control.RobotMotionControl import RobotMotionControl
+from control.PathCoordinate import PathCoordinate
 import numpy as np
 
 
@@ -29,6 +30,9 @@ class AGV:
         self.path = []
         self.path_sectors = {}
         self.path_lengths = []
+        self.coord = PathCoordinate([])
+        # Global coordinate s past which a held resource is no longer needed
+        self.resource_exit_s: dict[str, float] = {}
 
         self.state = RobotState(agv_id, radius, max_v, max_a)
         self.stage_pass = StagePassControl(self)
@@ -58,6 +62,10 @@ class AGV:
         for curve_verts in self.path:
             length = self.calculate_bezier_length(curve_verts)
             self.path_lengths.append(length)
+        self.coord = PathCoordinate(self.path_lengths)
+
+    def get_s(self) -> float:
+        return self.coord.s(self.state.current_curve_idx, self.state.current_t)
     
     def add_sector_to_curve(self, curve_idx, sector):
         if curve_idx not in self.path_sectors:

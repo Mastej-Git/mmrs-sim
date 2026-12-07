@@ -159,11 +159,13 @@ class StageTransitionControl {
     +merge_agv_sectors()
     +global_merge()
     +build_private_sectors()
+    +build_release_schedule()
     +process_agv_step(agv)
     +step_all(dt)
     +all_finished() : bool
     +reset_all()
     +reset_supervisor()
+    -_release_passed_resources(agv)
     -_try_activate_bypass(agv)
     -_check_virtual_collisions()
     -_check_physical_collisions()
@@ -200,6 +202,8 @@ class AGV {
     +path : list
     +path_sectors : dict<int, list<Sector>>
     +path_lengths : list
+    +coord : PathCoordinate
+    +resource_exit_s : dict<id, float>
     +state : RobotState
     +stage_pass : StagePassControl
     +motion_controller : RobotMotionControl
@@ -207,6 +211,7 @@ class AGV {
     +bypass_curve : list
     --
     +init_path_lengths()
+    +get_s() : float
     +add_sector_to_curve(curve_idx, sector)
     +get_current_curve_sectors()
     +get_render_pos() : ndarray
@@ -228,7 +233,7 @@ class RobotState {
     +needs_resources() : list
     +is_inside_owned_sector(sectors) : bool
     +is_inside_any_sector(sectors) : tuple
-    +check_for_events(...) : tuple
+    +check_for_events(sectors) : tuple
     +in_private_sector(sectors) : bool
     +reset()
 }
@@ -256,13 +261,26 @@ class Sector {
     +t_u : tuple
     +resource_ids : list
     +is_private : bool
+    +parts : list
     +t_query : float
     +t_critical : float
 }
 
+class PathCoordinate {
+    +lengths : list
+    +offsets : list
+    +total : float
+    --
+    +s(curve_idx, t) : float
+    +locate(s) : tuple
+}
+
 class CollisionSectorDetector {
     +process_curve_pair_multi(...) : tuple
+    +get_resource_key(agv1, c1, agv2, c2, cluster) : str
     +merge_sectors(sectors, gap_tolerance) : list
+    -_cluster_boxes(...) : list
+    -_merge_overlapping_boxes(boxes) : list
     +get_bezier_aabb(verts, padding) : tuple
     +find_roots_quartic(point, verts, R) : list
     +expand_sector_around_minimum_fast(...) : tuple
@@ -335,6 +353,7 @@ RAM o-- Sector
 AGV *-- RobotState
 AGV *-- StagePassControl
 AGV *-- RobotMotionControl
+AGV *-- PathCoordinate
 AGV o-- Sector
 
 ' --- Controllers reference their AGV ---

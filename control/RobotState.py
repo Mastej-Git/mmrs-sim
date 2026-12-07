@@ -49,26 +49,12 @@ class RobotState:
                 return True, sector
         return False, None
 
-    def check_for_events(self, sectors_on_curve, all_path_sectors, num_total_curves):
+    def check_for_events(self, sectors_on_curve):
         events = []
 
         for sector in sectors_on_curve:
             if sector.is_private:
                 continue
-            if self.current_t >= sector.t_u[0] - 0.001:
-                is_continued = False
-                if sector.t_u[0] >= 0.999:
-                    next_idx = (self.current_curve_idx + 1) % num_total_curves
-                    next_sectors = all_path_sectors.get(next_idx, [])
-                    for s_next in next_sectors:
-                        if s_next.t_l[0] <= 0.001 and set(s_next.resource_ids) == set(sector.resource_ids):
-                            is_continued = True
-                            break
-
-                if not is_continued:
-                    resources_to_release = [r for r in sector.resource_ids if r in self.PH]
-                    if resources_to_release:
-                        events.append(("EVENT_RELEASE", resources_to_release, sector.t_u[0]))
 
             if self.current_t >= sector.t_query and self.current_t < sector.t_l[0]:
                 resources_needed = [r for r in sector.resource_ids if r not in self.PH]
@@ -79,7 +65,7 @@ class RobotState:
                 if not all(res in self.PH for res in sector.resource_ids):
                     events.append(("EVENT_BRAKE", sector.resource_ids, sector.t_critical))
 
-        for event_type in ["EVENT_RELEASE", "EVENT_GET_ACCESS", "EVENT_BRAKE"]:
+        for event_type in ["EVENT_GET_ACCESS", "EVENT_BRAKE"]:
             for event in events:
                 if event[0] == event_type:
                     return event[0], event[1]
@@ -89,8 +75,7 @@ class RobotState:
     def get_sectors_until_next_private(self, all_path_sectors, num_total_curves):
         needed_sectors = []
 
-        for i in range(num_total_curves):
-            curve_idx = (self.current_curve_idx + i) % num_total_curves
+        for curve_idx in range(self.current_curve_idx, num_total_curves):
             sorted_sectors = sorted(
                 all_path_sectors.get(curve_idx, []),
                 key=lambda s: s.t_l[0]
@@ -98,7 +83,7 @@ class RobotState:
 
             found_private = False
             for sector in sorted_sectors:
-                if i == 0 and sector.t_u[0] <= self.current_t:
+                if curve_idx == self.current_curve_idx and sector.t_u[0] <= self.current_t:
                     continue  # already behind us
 
                 if sector.is_private:
