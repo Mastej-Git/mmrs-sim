@@ -10,7 +10,7 @@ from control.CollisionSectorDetector import Sector
 from control.MMRSNet import MMRSNet
 from control.NetSupervisor import NetSupervisor
 from control.StageTransitionControl import ControlMethod
-from tests.test_mmrs_net import crossing, robot, sector_spans
+from tests.test_mmrs_net import crossing, reuse, robot, sector_spans
 from tests.test_sector_layout import make_agv, prepared_supervisor
 
 
@@ -93,15 +93,29 @@ class NetSupervisorTest(unittest.TestCase):
         self.assertEqual(robots[2].state.PH, {"r"})
         self.assertEqual(list(supervisor.requests), [1])
 
-    def test_banker_check_avoids_the_hold_and_wait_deadlock(self):
+    def test_a_pending_request_does_not_hold_back_the_releases_the_robot_passes(self):
         robots = [FakeRobot(0), FakeRobot(1)]
         supervisor = NetSupervisor(crossing(lookahead=2.5), robots)
+        supervisor.update()
+        for r in robots:
+            r.s = 2.5
+        supervisor.update()
+        self.assertEqual(set(supervisor.requests), {0, 1})
+        robots[0].s = 3.0
+        supervisor.update()
+        self.assertEqual(robots[0].state.PH, set())
+        self.assertEqual(robots[1].state.PH, {"r1", "r2"})
+        self.assertTrue(drive(supervisor, robots))
+
+    def test_banker_check_avoids_the_hold_and_wait_deadlock(self):
+        robots = [FakeRobot(0), FakeRobot(1)]
+        supervisor = NetSupervisor(reuse(lookahead=1.0), robots)
         self.assertTrue(drive(supervisor, robots))
         self.assertGreater(supervisor.safety_denials, 0)
 
-    def test_without_the_banker_check_the_crossing_deadlocks(self):
+    def test_without_the_banker_check_the_robots_deadlock(self):
         robots = [FakeRobot(0), FakeRobot(1)]
-        supervisor = NetSupervisor(crossing(lookahead=2.5), robots)
+        supervisor = NetSupervisor(reuse(lookahead=1.0), robots)
         with mock.patch.object(MMRSNet, "sequential_order", return_value=[]):
             self.assertFalse(drive(supervisor, robots))
         self.assertEqual(supervisor.net.enabled_transitions(), [])
@@ -129,7 +143,7 @@ class NetSupervisorTest(unittest.TestCase):
         supervisor.reset()
         self.assertEqual(supervisor.net.marking, start)
         self.assertEqual(supervisor.requests, {})
-        self.assertEqual(set(supervisor.index.values()), {0})
+        self.assertEqual({stage.index for stage in supervisor.stages.values()}, {0})
 
 
 class HorizonMotionTest(unittest.TestCase):
@@ -175,15 +189,17 @@ class SimulationSafetyTest(unittest.TestCase):
     SCENARIOS = ["two_parabolas_2.yaml", "three_circles.yaml", "twisted_path_1.yaml", "thesis_experiment_2.yaml",
                  "twisted_path_2.yaml"]
 
-    def check_run(self, name, gradual_release, max_steps=6000):
-        """Robots never pass the horizon, hold every sector they are in (original sectors with
-        gradual release, merged ones without), never share a resource, stay safe and finish."""
+    def check_run(self, name, gradual_release=True, group_acquisition=True, max_steps=6000):
+        """Robots never pass the horizon, hold every sector they are in (whole merged ones when
+        blocks are entered and released at once), never share a resource, never wait while
+        holding one, stay safe and finish."""
         with contextlib.redirect_stdout(io.StringIO()):
             sup = prepared_supervisor(name)
-            sup.gradual_release = gradual_release
+            sup.gradual_release, sup.group_acquisition = gradual_release, group_acquisition
             sup.build_mmrs_net()
         sup.set_control_method(ControlMethod.DEFAULT)
-        zones = {agv.id: sector_spans(agv, merged=not gradual_release) for agv in sup.agvs}
+        merged = not gradual_release and not group_acquisition
+        zones = {agv.id: sector_spans(agv, merged) for agv in sup.agvs}
         for _ in range(max_steps):
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore", RuntimeWarning)
@@ -192,6 +208,8 @@ class SimulationSafetyTest(unittest.TestCase):
             for agv in sup.agvs:
                 s = agv.get_s()
                 self.assertLessEqual(s, agv.horizon_s + 1e-9, name)
+                if agv.state.status == "iddling":
+                    self.assertEqual(agv.state.PH, set(), name)
                 for res_id in agv.state.PH:
                     self.assertNotIn(res_id, owners, name)
                     owners[res_id] = agv.id
@@ -205,13 +223,13 @@ class SimulationSafetyTest(unittest.TestCase):
         self.assertEqual(sup.collision_count, 0, name)
         self.assertEqual(sup.mmrs_net.net.marking, sup.mmrs_net.final_marking, name)
 
-    def test_gradual_release_is_safe(self):
+    def test_default_configuration_is_safe(self):
         for name in self.SCENARIOS:
-            self.check_run(name, gradual_release=True)
+            self.check_run(name)
 
-    def test_block_release_is_safe(self):
+    def test_whole_blocks_are_safe(self):
         for name in self.SCENARIOS[:3]:
-            self.check_run(name, gradual_release=False)
+            self.check_run(name, gradual_release=False, group_acquisition=False)
 
     def test_invalid_scenario_is_not_simulated(self):
         with contextlib.redirect_stdout(io.StringIO()):

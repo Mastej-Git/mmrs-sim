@@ -154,6 +154,7 @@ class StageTransitionControl {
     +feasibility : FeasibilityReport
     +net_supervisor : NetSupervisor
     +gradual_release : bool
+    +group_acquisition : bool
     --
     +set_control_method(method)
     +load_agvs(loaded_agvs)
@@ -363,7 +364,7 @@ class MMRSNet {
     +resources : list<str>
     +final_marking : Marking
     --
-    +{static} from_agvs(agvs, acquire_lookahead, gradual_release) : MMRSNet
+    +{static} from_agvs(agvs, acquire_lookahead, gradual_release, group_acquisition) : MMRSNet
     +stage_index(robot_id, marking) : int
     +stage(robot_id, marking) : Stage
     +stage_at(robot_id, s) : Stage
@@ -381,7 +382,7 @@ class MMRSNet {
 class NetSupervisor {
     +mmrs : MMRSNet
     +agvs : dict<robot_id, AGV>
-    +index : dict<robot_id, int>
+    +stages : dict<robot_id, Stage>
     +requests : dict<robot_id, Request>
     +safety_denials : int
     --
@@ -395,17 +396,31 @@ class NetSupervisor {
 
 class Request {
     +robot_id : int
-    +transition : str
     +checked_version : int
 }
 
 class RobotRoute {
     +robot_id : int
     +blocks : list<Block>
+    +acquisitions : list<RouteEvent>
+    +releases : list<RouteEvent>
     +stages : list<Stage>
-    +transitions : list<str>
+    +targets : dict<transition, Stage>
     +suffix_need : list<frozenset>
     +final_stage : Stage
+    +transitions : list<str>
+    --
+    +horizon(stage) : float
+    +release_closure(stage) : (list<str>, Stage)
+    +path(stage) : list<str>
+    +stage_at(s) : Stage
+}
+
+class RouteEvent {
+    +s : float
+    +kind : str
+    +resources : set
+    +ref_s : float
 }
 
 class Block {
@@ -421,9 +436,11 @@ class Stage {
     +robot_id : int
     +index : int
     +place : str
-    +s_start : float
-    +s_end : float
+    +acquired : int
+    +released : int
     +resources : frozenset
+    +acquire : str
+    +release : str
 }
 
 class FeasibilityReport {
@@ -514,6 +531,7 @@ MMRSNet ..> FeasibilityReport : creates
 MMRSNet ..> AGV : reads sectors
 RobotRoute *-- Block
 RobotRoute *-- Stage
+RobotRoute *-- RouteEvent
 
 @enduml
 """

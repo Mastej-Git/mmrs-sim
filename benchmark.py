@@ -23,10 +23,12 @@ MAKESPAN_TOLERANCE = 0.01
 MODE_ALIASES = {"ONLY_ONLINE": "DYNAMIC"}
 
 
-def build_supervisor(scenario_path: str, mode: ControlMethod, gradual_release: bool = True) -> StageTransitionControl:
+def build_supervisor(scenario_path: str, mode: ControlMethod, **options) -> StageTransitionControl:
+    """options set supervisor attributes before the layout is prepared, e.g. gradual_release=False."""
     sup = StageTransitionControl()
     sup.set_control_method(mode)
-    sup.gradual_release = gradual_release
+    for name, value in options.items():
+        setattr(sup, name, value)
     sup.load_agvs(YamlAGVLoader().load_agvs_yaml(scenario_path))
     sup.trigger_path_creation()
     sup.prepare_simulation()
@@ -163,14 +165,14 @@ def _simulate(sup: StageTransitionControl, mode: ControlMethod, max_time: float,
     }
 
 
-def run_one(scenario_path: str, mode_name: str, max_time: float, stall_time: float, gradual_release: bool) -> dict:
+def run_one(scenario_path: str, mode_name: str, max_time: float, stall_time: float, options: dict) -> dict:
     result = {"scenario": os.path.basename(scenario_path), "mode": mode_name}
     wall_start = time.perf_counter()
     try:
         with warnings.catch_warnings(), contextlib.redirect_stdout(io.StringIO()):
             warnings.simplefilter("ignore", RuntimeWarning)
             mode = ControlMethod[mode_name]
-            sup = build_supervisor(scenario_path, mode, gradual_release)
+            sup = build_supervisor(scenario_path, mode, **options)
             # Missing in code older than the MMRS net, e.g. when rebuilding the baseline
             feasibility = getattr(sup, "feasibility", None)
             if feasibility is not None:
@@ -309,6 +311,8 @@ def main() -> None:
                              "(default: 60)")
     parser.add_argument("--block-release", action="store_true",
                         help="keep the resources of a merged block until its exit instead of releasing them gradually")
+    parser.add_argument("--block-acquisition", action="store_true",
+                        help="enter whole merged blocks instead of groups of touching original sectors")
     parser.add_argument("--jobs", type=int, default=os.cpu_count())
     parser.add_argument("--out", default=os.path.join(ROOT, "benchmark_results", "latest.json"))
     parser.add_argument("--compare", metavar="JSON", help="earlier results file to compare against")
@@ -318,11 +322,12 @@ def main() -> None:
     tasks = [(s, m) for s in scenarios for m in args.modes]
     tasks.sort(key=lambda task: os.path.getsize(task[0]), reverse=True)
 
+    options = {"gradual_release": not args.block_release, "group_acquisition": not args.block_acquisition}
     git_info = _git_info()
     runs = []
     started = time.perf_counter()
     with ProcessPoolExecutor(max_workers=args.jobs) as pool:
-        futures = [pool.submit(run_one, s, m, args.max_time, args.stall_time, not args.block_release) for s, m in tasks]
+        futures = [pool.submit(run_one, s, m, args.max_time, args.stall_time, options) for s, m in tasks]
         for i, future in enumerate(as_completed(futures), 1):
             r = future.result()
             runs.append(r)
@@ -335,7 +340,7 @@ def main() -> None:
         "dt": DT,
         "max_time": args.max_time,
         "stall_time": args.stall_time,
-        "gradual_release": not args.block_release,
+        **options,
         "hash_seed": os.environ.get("PYTHONHASHSEED"),
         "wall_time": round(time.perf_counter() - started, 1),
     }

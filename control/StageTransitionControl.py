@@ -72,6 +72,9 @@ class StageTransitionControl:
         # Release each resource of a merged block once its original sector is passed,
         # not at the block exit; read when the net is built
         self.gradual_release: bool = True
+        # Enter each group of touching original sectors on its own, not the whole merged
+        # block that also spans short gaps and curve joints; read when the net is built
+        self.group_acquisition: bool = True
 
     def set_control_method(self, method: ControlMethod) -> None:
         self.control_method = method
@@ -99,7 +102,8 @@ class StageTransitionControl:
         self.build_mmrs_net()
 
     def build_mmrs_net(self) -> None:
-        self.mmrs_net = MMRSNet.from_agvs(self.agvs, gradual_release=self.gradual_release)
+        self.mmrs_net = MMRSNet.from_agvs(self.agvs, gradual_release=self.gradual_release,
+                                          group_acquisition=self.group_acquisition)
         self.feasibility = self.mmrs_net.check_feasibility()
         if not self.feasibility.feasible:
             print(f"[MMRS net] {self.feasibility.verdict}: {self.feasibility.reason}")
