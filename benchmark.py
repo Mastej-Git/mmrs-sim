@@ -168,6 +168,10 @@ def run_one(scenario_path: str, mode_name: str, max_time: float, stall_time: flo
             warnings.simplefilter("ignore", RuntimeWarning)
             mode = ControlMethod[mode_name]
             sup = build_supervisor(scenario_path, mode)
+            # Missing in code older than the MMRS net, e.g. when rebuilding the baseline
+            feasibility = getattr(sup, "feasibility", None)
+            if feasibility is not None:
+                result.update(net_feasibility=feasibility.verdict, net_reason=feasibility.reason)
             result.update(_simulate(sup, mode, max_time, stall_time))
     except Exception as e:
         result.update(outcome="error", error=f"{type(e).__name__}: {e}")
@@ -194,7 +198,7 @@ def _fmt(value, spec="") -> str:
 
 def print_table(runs: list[dict], mode_order: list[str]) -> None:
     header = (f"{'scenario':36} {'mode':16} {'outcome':9} {'done':>6} {'makespan':>9} {'flowtime':>9} "
-              f"{'wait':>8} {'coll':>5} {'c-pk':>5} {'byp':>4} {'leak':>5} {'park':>5} {'dbl':>5}")
+              f"{'wait':>8} {'coll':>5} {'c-pk':>5} {'byp':>4} {'leak':>5} {'park':>5} {'dbl':>5} {'net':>10}")
     print(header)
     print("-" * len(header))
     for r in sorted(runs, key=lambda r: (r["scenario"], mode_order.index(r["mode"]))):
@@ -206,7 +210,7 @@ def print_table(runs: list[dict], mode_order: list[str]) -> None:
               f"{_fmt(r['makespan'], '.2f'):>9} {_fmt(r['flowtime'], '.2f'):>9} {r['wait_time']:>8.2f} "
               f"{r['collisions']:>5} {r['collisions_with_parked']:>5} {r['dynamic_reconfigs']:>4} "
               f"{_fmt(r['leaked_resources']):>5} {_fmt(r.get('parked_resources')):>5} "
-              f"{_fmt(r['double_held_steps']):>5}")
+              f"{_fmt(r['double_held_steps']):>5} {_fmt(r.get('net_feasibility')):>10}")
 
 
 def print_summary(runs: list[dict], mode_order: list[str]) -> None:

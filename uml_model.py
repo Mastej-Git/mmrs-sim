@@ -150,6 +150,8 @@ class StageTransitionControl {
     +control_method : ControlMethod
     +collision_count : int
     +dynamic_reconfig_count : int
+    +mmrs_net : MMRSNet
+    +feasibility : FeasibilityReport
     --
     +set_control_method(method)
     +load_agvs(loaded_agvs)
@@ -160,6 +162,7 @@ class StageTransitionControl {
     +global_merge()
     +build_private_sectors()
     +build_release_schedule()
+    +build_mmrs_net()
     +process_agv_step(agv)
     +step_all(dt)
     +all_finished() : bool
@@ -349,6 +352,62 @@ class Marking {
     +add(delta) : Marking
 }
 
+' ===================== MMRS NET =====================
+
+class MMRSNet {
+    +net : PetriNet
+    +routes : dict<robot_id, RobotRoute>
+    +resources : list<str>
+    +final_marking : Marking
+    --
+    +{static} from_agvs(agvs, acquire_lookahead) : MMRSNet
+    +stage_index(robot_id, marking) : int
+    +stage(robot_id, marking) : Stage
+    +stage_at(robot_id, s) : Stage
+    +held_resources(robot_id, marking) : frozenset
+    +mutual_exclusion_invariants() : dict
+    +robot_invariants() : dict
+    +invariant_violations(marking) : list
+    +endpoint_violations() : list
+    +sequential_order(marking) : list
+    +order_sequence(order, marking) : list
+    +find_completion(marking, max_states) : list
+    +check_feasibility() : FeasibilityReport
+}
+
+class RobotRoute {
+    +robot_id : int
+    +blocks : list<Block>
+    +stages : list<Stage>
+    +transitions : list<str>
+    +suffix_need : list<frozenset>
+    +final_stage : Stage
+}
+
+class Block {
+    +s_l : float
+    +s_u : float
+    +resources : frozenset
+    +parts : tuple
+}
+
+class Stage {
+    +robot_id : int
+    +index : int
+    +place : str
+    +s_start : float
+    +s_end : float
+    +resources : frozenset
+}
+
+class FeasibilityReport {
+    +verdict : str
+    +reason : str
+    +order : tuple
+    +sequence : tuple
+    +feasible : bool
+}
+
 ' ===================== RELATIONSHIPS =====================
 
 ' --- Qt base classes (inheritance: BASE <|-- DERIVED) ---
@@ -415,6 +474,16 @@ PathGenerator ..> AGV : builds path
 PetriNet *-- Place
 PetriNet *-- Transition
 PetriNet o-- Marking
+
+' --- MMRS net ---
+StageTransitionControl *-- MMRSNet
+StageTransitionControl o-- FeasibilityReport
+MMRSNet *-- PetriNet
+MMRSNet *-- RobotRoute
+MMRSNet ..> FeasibilityReport : creates
+MMRSNet ..> AGV : reads sectors
+RobotRoute *-- Block
+RobotRoute *-- Stage
 
 @enduml
 """

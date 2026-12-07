@@ -1,0 +1,222 @@
+import contextlib
+import glob
+import io
+import os
+import unittest
+from types import SimpleNamespace
+
+from control.CollisionSectorDetector import Sector
+from control.MMRSNet import ACQUIRE, RELEASE, MMRSNet, path_blocks
+from control.PathCoordinate import PathCoordinate
+from control.petri_nets.Marking import Marking
+from tests.test_sector_layout import ROOT, prepared_supervisor
+
+
+def robot(robot_id, zones, lengths=(10.0,), max_v=1.0, max_a=1.0):
+    """Stand-in AGV; zones are (curve_idx, s_l, s_u, resources) with s measured on that curve."""
+    path_sectors = {}
+    for curve_idx, s_l, s_u, resources in zones:
+        length = lengths[curve_idx]
+        sector = Sector((s_l / length, curve_idx), (s_u / length, curve_idx), list(resources))
+        path_sectors.setdefault(curve_idx, []).append(sector)
+    return SimpleNamespace(id=robot_id, path_sectors=path_sectors, coord=PathCoordinate(list(lengths)),
+                           state=SimpleNamespace(max_v=max_v, max_a=max_a))
+
+
+def crossing(lookahead):
+    """Robot 0 passes zone r1 then r2, robot 1 passes r2 then r1."""
+    a = robot(0, [(0, 2, 3, ["r1"]), (0, 5, 6, ["r2"])])
+    b = robot(1, [(0, 2, 3, ["r2"]), (0, 5, 6, ["r1"])])
+    return MMRSNet.from_agvs([a, b], acquire_lookahead=lookahead)
+
+
+def stage_resources(mmrs, robot_id):
+    return [set(stage.resources) for stage in mmrs.routes[robot_id].stages]
+
+
+def kinds(mmrs, robot_id):
+    return [mmrs.net.transitions[name].data["kind"] for name in mmrs.routes[robot_id].transitions]
+
+
+def replay(mmrs, sequence, marking=None):
+    m = mmrs.net.marking if marking is None else marking
+    for name in sequence:
+        m = mmrs.net.fire(name, m)
+    return m
+
+
+class RouteConstructionTest(unittest.TestCase):
+
+    def test_touching_sectors_form_one_block_across_curves(self):
+        agv = robot(0, [(0, 4, 5, ["r1"]), (1, 0, 1, ["r1", "r2"]), (1, 3, 4, ["r3"])], lengths=(5.0, 5.0))
+        blocks = path_blocks(agv)
+        self.assertEqual([(b.s_l, b.s_u, set(b.resources)) for b in blocks],
+                         [(4.0, 6.0, {"r1", "r2"}), (8.0, 9.0, {"r3"})])
+        self.assertEqual(len(blocks[0].parts), 2)
+
+    def test_long_lookahead_holds_one_zone_while_waiting_for_the_next(self):
+        mmrs = crossing(lookahead=2.5)
+        self.assertEqual(stage_resources(mmrs, 0), [set(), {"r1"}, {"r1", "r2"}, {"r2"}, set()])
+        self.assertEqual(kinds(mmrs, 0), [ACQUIRE, ACQUIRE, RELEASE, RELEASE])
+        second = mmrs.net.transitions[mmrs.routes[0].transitions[1]].data
+        self.assertEqual((second["s"], second["entry_s"]), (2.5, 5.0))
+
+    def test_without_lookahead_zones_are_never_held_together(self):
+        mmrs = crossing(lookahead=0.0)
+        self.assertEqual(stage_resources(mmrs, 0), [set(), {"r1"}, set(), {"r2"}, set()])
+        self.assertEqual(mmrs.net.dead_markings(), [mmrs.final_marking])
+
+    def test_releases_come_before_acquisitions_at_the_same_position(self):
+        agv = robot(0, [(0, 2, 3, ["r1"]), (0, 5, 6, ["r2"])])
+        mmrs = MMRSNet.from_agvs([agv], acquire_lookahead=2.0)
+        self.assertEqual(kinds(mmrs, 0), [ACQUIRE, RELEASE, ACQUIRE, RELEASE])
+
+    def test_resource_used_again_soon_is_kept(self):
+        agv = robot(0, [(0, 2, 3, ["r"]), (0, 4, 5, ["r"])])
+        kept = MMRSNet.from_agvs([agv], acquire_lookahead=1.5)
+        self.assertEqual(stage_resources(kept, 0), [set(), {"r"}, set()])
+        released = MMRSNet.from_agvs([agv], acquire_lookahead=0.5)
+        self.assertEqual(stage_resources(released, 0), [set(), {"r"}, set(), {"r"}, set()])
+
+    def test_zone_at_the_start_is_held_and_zone_at_the_end_is_parked(self):
+        agv = robot(0, [(0, 0, 1, ["start"]), (0, 9, 10, ["end"])])
+        mmrs = MMRSNet.from_agvs([agv])
+        self.assertEqual(stage_resources(mmrs, 0)[0], {"start"})
+        self.assertEqual(mmrs.routes[0].final_stage.resources, {"end"})
+        self.assertEqual(mmrs.net.marking["start"], 0)
+        self.assertEqual(kinds(mmrs, 0), [RELEASE, ACQUIRE])
+        self.assertEqual(mmrs.final_marking, Marking({"agv0_s2": 1, "start": 1}))
+
+    def test_stage_at_position(self):
+        mmrs = crossing(lookahead=0.0)
+        self.assertEqual(mmrs.stage_at(0, 1.0).index, 0)
+        self.assertEqual(mmrs.stage_at(0, 2.5).resources, {"r1"})
+        self.assertEqual(mmrs.stage_at(0, 4.0).resources, set())
+        self.assertEqual(mmrs.stage_at(0, 10.0).index, 4)
+
+
+class SyntheticFeasibilityTest(unittest.TestCase):
+
+    def test_hold_and_wait_crossing_has_a_deadlock(self):
+        mmrs = crossing(lookahead=2.5)
+        deadlock = Marking({"agv0_s1": 1, "agv1_s1": 1})
+        self.assertCountEqual(mmrs.net.dead_markings(), [deadlock, mmrs.final_marking])
+        self.assertIsNone(mmrs.sequential_order(deadlock))
+        self.assertIsNone(mmrs.find_completion(deadlock))
+
+        report = mmrs.check_feasibility()
+        self.assertTrue(report.feasible)
+        self.assertEqual(replay(mmrs, report.sequence), mmrs.final_marking)
+
+    def test_paths_must_start_and_end_in_private_sectors(self):
+        starts_in_zone = MMRSNet.from_agvs([robot(0, [(0, 0, 1, ["r"])]), robot(1, [(0, 3, 4, ["r"])])])
+        report = starts_in_zone.check_feasibility()
+        self.assertEqual(report.verdict, "invalid")
+        self.assertIn("robot 0 starts", report.reason)
+
+        ends_in_zone = MMRSNet.from_agvs([robot(0, [(0, 3, 4, ["r"])]), robot(1, [(0, 8, 10, ["r"])])])
+        self.assertEqual(ends_in_zone.endpoint_violations(), ["robot 1 ends in a collision zone"])
+
+    def test_robots_start_with_free_resources_and_can_go_one_by_one(self):
+        report = crossing(lookahead=2.5).check_feasibility()
+        self.assertEqual(report.order, (0, 1))
+
+    def test_releases_ahead_are_passed_before_the_order_is_chosen(self):
+        # Each robot is inside its first zone, which the other one needs next
+        mmrs = crossing(lookahead=0.0)
+        marking = Marking({"agv0_s1": 1, "agv1_s1": 1})
+        order = mmrs.sequential_order(marking)
+        self.assertIsNotNone(order)
+        self.assertEqual(replay(mmrs, mmrs.order_sequence(order, marking), marking), mmrs.final_marking)
+
+
+class ScenarioNetTest(unittest.TestCase):
+
+    SCENARIOS = ["two_parabolas_2.yaml", "three_robots_close_paths.yaml", "twisted_path_1.yaml",
+                 "six_circles.yaml", "three_circles.yaml", "three_agvs.yaml", "twisted_path_2.yaml"]
+    # Scenarios known to break the rule that paths start and end in private sectors
+    INVALID = {"two_parabolas_uerror_2.yaml": "robot 0 starts"}
+
+    @classmethod
+    def setUpClass(cls):
+        with contextlib.redirect_stdout(io.StringIO()):
+            cls.supervisors = {name: prepared_supervisor(name) for name in cls.SCENARIOS + list(cls.INVALID)}
+
+    def nets(self):
+        for name in self.SCENARIOS:
+            yield name, self.supervisors[name].mmrs_net
+
+    def test_invariants_are_p_invariants_and_hold_initially(self):
+        for name, mmrs in self.nets():
+            for weights in [*mmrs.mutual_exclusion_invariants().values(), *mmrs.robot_invariants().values()]:
+                self.assertTrue(mmrs.net.is_p_invariant(weights), name)
+            self.assertEqual(mmrs.invariant_violations(), [], name)
+
+    def test_transitions_form_one_chain_per_robot(self):
+        for name, mmrs in self.nets():
+            for robot_id, route in mmrs.routes.items():
+                for k, transition_name in enumerate(route.transitions):
+                    t = mmrs.net.transitions[transition_name]
+                    current, following = route.stages[k].place, route.stages[k + 1].place
+                    moved = t.data["resources"]
+                    self.assertTrue(moved, name)
+                    if t.data["kind"] == ACQUIRE:
+                        self.assertEqual(t.inputs, {current: 1, **{r: 1 for r in moved}}, name)
+                        self.assertEqual(t.outputs, {following: 1}, name)
+                    else:
+                        self.assertEqual(t.inputs, {current: 1}, name)
+                        self.assertEqual(t.outputs, {following: 1, **{r: 1 for r in moved}}, name)
+
+    def test_stages_hold_the_resources_of_every_sector_the_robot_is_in(self):
+        for name, mmrs in self.nets():
+            for agv in self.supervisors[name].agvs:
+                for curve_idx, sectors in agv.path_sectors.items():
+                    for sector in sectors:
+                        if sector.is_private:
+                            continue
+                        s_l = agv.coord.s(curve_idx, sector.t_l[0])
+                        s_u = agv.coord.s(curve_idx, sector.t_u[0])
+                        for fraction in (0.01, 0.25, 0.5, 0.75, 0.99):
+                            s = s_l + fraction * (s_u - s_l)
+                            held = mmrs.stage_at(agv.id, s).resources
+                            self.assertTrue(set(sector.resource_ids) <= held, f"{name} agv{agv.id} s={s:.3f}")
+
+    def test_feasibility_witness_reaches_the_final_marking(self):
+        for name, mmrs in self.nets():
+            report = self.supervisors[name].feasibility
+            self.assertEqual(report.verdict, "feasible", name)
+            self.assertEqual(replay(mmrs, report.sequence), mmrs.final_marking, name)
+
+    def test_scenarios_breaking_the_endpoint_rule_are_invalid(self):
+        for name, message in self.INVALID.items():
+            report = self.supervisors[name].feasibility
+            self.assertEqual(report.verdict, "invalid", name)
+            self.assertIn(message, report.reason, name)
+
+    def test_searches_agree_with_the_generic_reachability_analysis(self):
+        cases = [("crossing", crossing(lookahead=2.5))]
+        cases += [(name, self.supervisors[name].mmrs_net) for name in ("two_parabolas_2.yaml", "three_circles.yaml")]
+        for name, mmrs in cases:
+            final = mmrs.final_marking
+            graph = mmrs.net.reachability_graph()
+            for marking in graph:
+                exact = mmrs.net.find_firing_sequence(final, marking) is not None
+                self.assertEqual(mmrs.find_completion(marking) is not None, exact, name)
+                order = mmrs.sequential_order(marking)
+                if order is not None:
+                    self.assertEqual(replay(mmrs, mmrs.order_sequence(order, marking), marking), final, name)
+
+
+class ScenarioCatalogueTest(unittest.TestCase):
+
+    def test_every_other_scenario_starts_and_ends_in_private_sectors(self):
+        for path in sorted(glob.glob(os.path.join(ROOT, "agvs_desc", "*.yaml"))):
+            name = os.path.basename(path)
+            if name in ScenarioNetTest.INVALID:
+                continue
+            with self.subTest(name), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(prepared_supervisor(name).mmrs_net.endpoint_violations(), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

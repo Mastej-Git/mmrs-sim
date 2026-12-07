@@ -4,12 +4,12 @@
   "describe": "fixed-thesis-state-bfgc",
   "branch": "HEAD",
   "modified": [],
-  "created": "2026-12-06T18:05:45",
+  "created": "2026-12-07T15:49:27",
   "dt": 0.05,
   "max_time": 600.0,
   "stall_time": 60.0,
   "hash_seed": "0",
-  "wall_time": 429.0
+  "wall_time": 425.4
  },
  "runs": [
   {
@@ -64,7 +64,7 @@
     "2": 16.15
    },
    "unfinished": [],
-   "wall_time": 0.28
+   "wall_time": 0.15
   },
   {
    "scenario": "simple_deadlock.yaml",
@@ -91,7 +91,7 @@
     "2": 15.35
    },
    "unfinished": [],
-   "wall_time": 0.08
+   "wall_time": 0.07
   },
   {
    "scenario": "simple_deadlock.yaml",
@@ -118,7 +118,7 @@
     "2": 15.35
    },
    "unfinished": [],
-   "wall_time": 0.16
+   "wall_time": 0.15
   },
   {
    "scenario": "simple_deadlock.yaml",
@@ -170,7 +170,7 @@
     "0": 108.7
    },
    "unfinished": [],
-   "wall_time": 0.09
+   "wall_time": 0.04
   },
   {
    "scenario": "single_agv.yaml",
@@ -220,7 +220,7 @@
     "0": 108.7
    },
    "unfinished": [],
-   "wall_time": 0.06
+   "wall_time": 0.04
   },
   {
    "scenario": "single_agv.yaml",
@@ -245,7 +245,7 @@
     "0": 108.7
    },
    "unfinished": [],
-   "wall_time": 0.09
+   "wall_time": 0.04
   },
   {
    "scenario": "single_agv.yaml",
@@ -276,181 +276,165 @@
    "scenario": "six_circles.yaml",
    "mode": "DEFAULT",
    "outcome": "finished",
-   "steps": 673,
-   "makespan": 33.65,
-   "flowtime": 123.65,
+   "steps": 789,
+   "makespan": 39.45,
+   "flowtime": 129.3,
    "finished_robots": 6,
    "robots": 6,
-   "wait_time": 12.8,
+   "wait_time": 18.5,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 12,
-   "parked_by": {
-    "2": [
+   "leaked_resources": 8,
+   "leaked_by": {
+    "0": [
+     "res_0_1_x_1_2",
+     "res_0_1_x_1_3",
+     "res_0_1_x_2_2",
+     "res_0_1_x_2_3",
      "res_0_1_x_2_4",
      "res_0_1_x_2_5",
-     "res_0_1_x_2_6",
-     "res_0_1_x_2_7",
-     "res_0_2_x_2_4",
-     "res_0_2_x_2_5",
-     "res_1_2_x_2_0",
-     "res_1_2_x_2_6",
-     "res_1_2_x_2_7",
-     "res_1_3_x_2_5",
-     "res_1_3_x_2_6",
-     "res_1_3_x_2_7"
+     "res_0_2_x_2_2",
+     "res_0_2_x_2_3"
     ]
    },
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 33.65,
-    "1": 22.0,
-    "2": 20.2,
+    "0": 39.45,
+    "1": 28.75,
+    "2": 13.3,
     "3": 13.3,
     "4": 13.3,
     "5": 21.2
    },
    "unfinished": [],
-   "wall_time": 0.57
+   "wall_time": 0.65
   },
   {
    "scenario": "six_circles.yaml",
    "mode": "ONLY_OFFLINE",
    "outcome": "finished",
-   "steps": 725,
-   "makespan": 36.25,
-   "flowtime": 126.25,
+   "steps": 841,
+   "makespan": 42.05,
+   "flowtime": 131.9,
    "finished_robots": 6,
    "robots": 6,
-   "wait_time": 12.8,
+   "wait_time": 18.5,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 12,
-   "parked_by": {
-    "2": [
+   "leaked_resources": 8,
+   "leaked_by": {
+    "0": [
+     "res_0_1_x_1_2",
+     "res_0_1_x_1_3",
+     "res_0_1_x_2_2",
+     "res_0_1_x_2_3",
      "res_0_1_x_2_4",
      "res_0_1_x_2_5",
-     "res_0_1_x_2_6",
-     "res_0_1_x_2_7",
-     "res_0_2_x_2_4",
-     "res_0_2_x_2_5",
-     "res_1_2_x_2_0",
-     "res_1_2_x_2_6",
-     "res_1_2_x_2_7",
-     "res_1_3_x_2_5",
-     "res_1_3_x_2_6",
-     "res_1_3_x_2_7"
+     "res_0_2_x_2_2",
+     "res_0_2_x_2_3"
     ]
    },
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 36.25,
-    "1": 22.0,
-    "2": 20.2,
+    "0": 42.05,
+    "1": 28.75,
+    "2": 13.3,
     "3": 13.3,
     "4": 13.3,
     "5": 21.2
    },
    "unfinished": [],
-   "wall_time": 6.82
+   "wall_time": 6.67
   },
   {
    "scenario": "six_circles.yaml",
    "mode": "ONLY_ONLINE",
    "outcome": "finished",
-   "steps": 673,
-   "makespan": 33.65,
-   "flowtime": 123.65,
+   "steps": 789,
+   "makespan": 39.45,
+   "flowtime": 129.3,
    "finished_robots": 6,
    "robots": 6,
-   "wait_time": 12.8,
+   "wait_time": 18.5,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 12,
-   "parked_by": {
-    "2": [
+   "leaked_resources": 8,
+   "leaked_by": {
+    "0": [
+     "res_0_1_x_1_2",
+     "res_0_1_x_1_3",
+     "res_0_1_x_2_2",
+     "res_0_1_x_2_3",
      "res_0_1_x_2_4",
      "res_0_1_x_2_5",
-     "res_0_1_x_2_6",
-     "res_0_1_x_2_7",
-     "res_0_2_x_2_4",
-     "res_0_2_x_2_5",
-     "res_1_2_x_2_0",
-     "res_1_2_x_2_6",
-     "res_1_2_x_2_7",
-     "res_1_3_x_2_5",
-     "res_1_3_x_2_6",
-     "res_1_3_x_2_7"
+     "res_0_2_x_2_2",
+     "res_0_2_x_2_3"
     ]
    },
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 33.65,
-    "1": 22.0,
-    "2": 20.2,
+    "0": 39.45,
+    "1": 28.75,
+    "2": 13.3,
     "3": 13.3,
     "4": 13.3,
     "5": 21.2
    },
    "unfinished": [],
-   "wall_time": 0.6
+   "wall_time": 0.65
   },
   {
    "scenario": "six_circles.yaml",
    "mode": "OFFLINE_DYNAMIC",
    "outcome": "finished",
-   "steps": 725,
-   "makespan": 36.25,
-   "flowtime": 126.25,
+   "steps": 841,
+   "makespan": 42.05,
+   "flowtime": 131.9,
    "finished_robots": 6,
    "robots": 6,
-   "wait_time": 12.8,
+   "wait_time": 18.5,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 12,
-   "parked_by": {
-    "2": [
+   "leaked_resources": 8,
+   "leaked_by": {
+    "0": [
+     "res_0_1_x_1_2",
+     "res_0_1_x_1_3",
+     "res_0_1_x_2_2",
+     "res_0_1_x_2_3",
      "res_0_1_x_2_4",
      "res_0_1_x_2_5",
-     "res_0_1_x_2_6",
-     "res_0_1_x_2_7",
-     "res_0_2_x_2_4",
-     "res_0_2_x_2_5",
-     "res_1_2_x_2_0",
-     "res_1_2_x_2_6",
-     "res_1_2_x_2_7",
-     "res_1_3_x_2_5",
-     "res_1_3_x_2_6",
-     "res_1_3_x_2_7"
+     "res_0_2_x_2_2",
+     "res_0_2_x_2_3"
     ]
    },
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 36.25,
-    "1": 22.0,
-    "2": 20.2,
+    "0": 42.05,
+    "1": 28.75,
+    "2": 13.3,
     "3": 13.3,
     "4": 13.3,
     "5": 21.2
    },
    "unfinished": [],
-   "wall_time": 6.85
+   "wall_time": 6.74
   },
   {
    "scenario": "six_circles.yaml",
@@ -462,12 +446,24 @@
    "finished_robots": 6,
    "robots": 6,
    "wait_time": 0.0,
-   "collisions": 1,
+   "collisions": 2,
    "collisions_with_parked": 0,
    "collision_events": [
     {
-     "time": 7.3,
+     "time": 6.4,
      "pair": "0-2",
+     "status": [
+      "running",
+      "running"
+     ],
+     "bypass": [
+      false,
+      false
+     ]
+    },
+    {
+     "time": 7.15,
+     "pair": "1-2",
      "status": [
       "running",
       "running"
@@ -537,7 +533,7 @@
     "19": 22.2
    },
    "unfinished": [],
-   "wall_time": 3.65
+   "wall_time": 3.57
   },
   {
    "scenario": "small_croslines.yaml",
@@ -581,7 +577,7 @@
     "19": 22.2
    },
    "unfinished": [],
-   "wall_time": 21.73
+   "wall_time": 20.8
   },
   {
    "scenario": "small_croslines.yaml",
@@ -625,7 +621,7 @@
     "19": 19.5
    },
    "unfinished": [],
-   "wall_time": 2.42
+   "wall_time": 2.36
   },
   {
    "scenario": "small_croslines.yaml",
@@ -682,7 +678,7 @@
     "19": 19.5
    },
    "unfinished": [],
-   "wall_time": 21.29
+   "wall_time": 20.15
   },
   {
    "scenario": "small_croslines.yaml",
@@ -739,7 +735,7 @@
     "19": 18.3
    },
    "unfinished": [],
-   "wall_time": 1.0
+   "wall_time": 1.02
   },
   {
    "scenario": "small_croslines2.yaml",
@@ -794,7 +790,7 @@
     "23": 42.4
    },
    "unfinished": [],
-   "wall_time": 9.83
+   "wall_time": 9.44
   },
   {
    "scenario": "small_croslines2.yaml",
@@ -849,7 +845,7 @@
     "23": 42.4
    },
    "unfinished": [],
-   "wall_time": 51.47
+   "wall_time": 50.24
   },
   {
    "scenario": "small_croslines2.yaml",
@@ -904,7 +900,7 @@
     "23": 42.4
    },
    "unfinished": [],
-   "wall_time": 9.97
+   "wall_time": 9.23
   },
   {
    "scenario": "small_croslines2.yaml",
@@ -952,7 +948,7 @@
     "23": 42.4
    },
    "unfinished": [],
-   "wall_time": 50.79
+   "wall_time": 49.22
   },
   {
    "scenario": "small_croslines2.yaml",
@@ -1000,7 +996,7 @@
     "23": 31.45
    },
    "unfinished": [],
-   "wall_time": 2.47
+   "wall_time": 2.42
   },
   {
    "scenario": "small_croslines3.yaml",
@@ -1061,7 +1057,7 @@
     "23": 35.35
    },
    "unfinished": [],
-   "wall_time": 8.58
+   "wall_time": 8.17
   },
   {
    "scenario": "small_croslines3.yaml",
@@ -1116,7 +1112,7 @@
     "23": 40.95
    },
    "unfinished": [],
-   "wall_time": 43.35
+   "wall_time": 40.38
   },
   {
    "scenario": "small_croslines3.yaml",
@@ -1222,7 +1218,7 @@
      ]
     }
    ],
-   "wall_time": 10.31
+   "wall_time": 9.92
   },
   {
    "scenario": "small_croslines3.yaml",
@@ -1328,7 +1324,7 @@
      ]
     }
    ],
-   "wall_time": 43.81
+   "wall_time": 41.64
   },
   {
    "scenario": "small_croslines3.yaml",
@@ -1413,7 +1409,7 @@
     "23": 31.0
    },
    "unfinished": [],
-   "wall_time": 2.38
+   "wall_time": 2.41
   },
   {
    "scenario": "small_croslines4.yaml",
@@ -1476,7 +1472,7 @@
     "27": 42.55
    },
    "unfinished": [],
-   "wall_time": 14.12
+   "wall_time": 13.22
   },
   {
    "scenario": "small_croslines4.yaml",
@@ -1539,7 +1535,7 @@
     "27": 43.5
    },
    "unfinished": [],
-   "wall_time": 78.61
+   "wall_time": 73.63
   },
   {
    "scenario": "small_croslines4.yaml",
@@ -1591,7 +1587,7 @@
     "27": 40.15
    },
    "unfinished": [],
-   "wall_time": 10.21
+   "wall_time": 9.62
   },
   {
    "scenario": "small_croslines4.yaml",
@@ -1643,7 +1639,7 @@
     "27": 42.0
    },
    "unfinished": [],
-   "wall_time": 77.64
+   "wall_time": 73.11
   },
   {
    "scenario": "small_croslines4.yaml",
@@ -1768,7 +1764,7 @@
     "27": 31.45
    },
    "unfinished": [],
-   "wall_time": 3.74
+   "wall_time": 3.49
   },
   {
    "scenario": "thesis_experiment_1.yaml",
@@ -1822,7 +1818,7 @@
     "2": 46.95
    },
    "unfinished": [],
-   "wall_time": 2.05
+   "wall_time": 1.93
   },
   {
    "scenario": "thesis_experiment_1.yaml",
@@ -1849,7 +1845,7 @@
     "2": 42.5
    },
    "unfinished": [],
-   "wall_time": 0.5
+   "wall_time": 0.51
   },
   {
    "scenario": "thesis_experiment_1.yaml",
@@ -1876,7 +1872,7 @@
     "2": 43.25
    },
    "unfinished": [],
-   "wall_time": 1.9
+   "wall_time": 1.99
   },
   {
    "scenario": "thesis_experiment_1.yaml",
@@ -2065,7 +2061,7 @@
      ]
     }
    ],
-   "wall_time": 9.55
+   "wall_time": 9.09
   },
   {
    "scenario": "thesis_experiment_2.yaml",
@@ -2109,7 +2105,7 @@
     "4": 72.9
    },
    "unfinished": [],
-   "wall_time": 12.11
+   "wall_time": 11.12
   },
   {
    "scenario": "thesis_experiment_2.yaml",
@@ -2138,7 +2134,7 @@
     "4": 54.3
    },
    "unfinished": [],
-   "wall_time": 3.33
+   "wall_time": 3.03
   },
   {
    "scenario": "thesis_experiment_2.yaml",
@@ -2167,7 +2163,7 @@
     "4": 58.9
    },
    "unfinished": [],
-   "wall_time": 9.74
+   "wall_time": 9.01
   },
   {
    "scenario": "thesis_experiment_2.yaml",
@@ -2245,7 +2241,7 @@
     "4": 46.35
    },
    "unfinished": [],
-   "wall_time": 0.18
+   "wall_time": 0.19
   },
   {
    "scenario": "thesis_experiment_3.yaml",
@@ -2308,7 +2304,7 @@
     "27": 42.55
    },
    "unfinished": [],
-   "wall_time": 13.61
+   "wall_time": 13.03
   },
   {
    "scenario": "thesis_experiment_3.yaml",
@@ -2371,7 +2367,7 @@
     "27": 43.5
    },
    "unfinished": [],
-   "wall_time": 78.51
+   "wall_time": 73.42
   },
   {
    "scenario": "thesis_experiment_3.yaml",
@@ -2423,7 +2419,7 @@
     "27": 40.15
    },
    "unfinished": [],
-   "wall_time": 10.27
+   "wall_time": 9.79
   },
   {
    "scenario": "thesis_experiment_3.yaml",
@@ -2475,7 +2471,7 @@
     "27": 42.0
    },
    "unfinished": [],
-   "wall_time": 75.89
+   "wall_time": 73.71
   },
   {
    "scenario": "thesis_experiment_3.yaml",
@@ -2600,7 +2596,7 @@
     "27": 31.45
    },
    "unfinished": [],
-   "wall_time": 3.4
+   "wall_time": 3.6
   },
   {
    "scenario": "thesis_experiment_4.yaml",
@@ -2703,7 +2699,7 @@
     "49": 68.05
    },
    "unfinished": [],
-   "wall_time": 75.86
+   "wall_time": 68.94
   },
   {
    "scenario": "thesis_experiment_4.yaml",
@@ -2806,7 +2802,7 @@
     "49": 76.5
    },
    "unfinished": [],
-   "wall_time": 428.95
+   "wall_time": 425.4
   },
   {
    "scenario": "thesis_experiment_4.yaml",
@@ -2929,7 +2925,7 @@
     "49": 66.1
    },
    "unfinished": [],
-   "wall_time": 63.36
+   "wall_time": 56.14
   },
   {
    "scenario": "thesis_experiment_4.yaml",
@@ -3028,7 +3024,7 @@
     "49": 74.7
    },
    "unfinished": [],
-   "wall_time": 418.72
+   "wall_time": 417.04
   },
   {
    "scenario": "thesis_experiment_4.yaml",
@@ -3499,7 +3495,7 @@
     "49": 57.0
    },
    "unfinished": [],
-   "wall_time": 19.47
+   "wall_time": 19.51
   },
   {
    "scenario": "thesis_experiment_5.yaml",
@@ -3531,7 +3527,7 @@
     "7": 66.25
    },
    "unfinished": [],
-   "wall_time": 2.68
+   "wall_time": 2.34
   },
   {
    "scenario": "thesis_experiment_5.yaml",
@@ -3563,7 +3559,7 @@
     "7": 66.25
    },
    "unfinished": [],
-   "wall_time": 3.25
+   "wall_time": 2.87
   },
   {
    "scenario": "thesis_experiment_5.yaml",
@@ -3595,7 +3591,7 @@
     "7": 45.1
    },
    "unfinished": [],
-   "wall_time": 1.66
+   "wall_time": 1.57
   },
   {
    "scenario": "thesis_experiment_5.yaml",
@@ -3627,7 +3623,7 @@
     "7": 45.1
    },
    "unfinished": [],
-   "wall_time": 2.12
+   "wall_time": 1.98
   },
   {
    "scenario": "thesis_experiment_5.yaml",
@@ -3996,7 +3992,7 @@
     "7": 29.2
    },
    "unfinished": [],
-   "wall_time": 0.29
+   "wall_time": 0.27
   },
   {
    "scenario": "thesis_experiment_6.yaml",
@@ -4026,7 +4022,7 @@
     "5": 34.9
    },
    "unfinished": [],
-   "wall_time": 13.75
+   "wall_time": 13.07
   },
   {
    "scenario": "thesis_experiment_6.yaml",
@@ -4056,7 +4052,7 @@
     "5": 34.9
    },
    "unfinished": [],
-   "wall_time": 15.98
+   "wall_time": 14.39
   },
   {
    "scenario": "thesis_experiment_6.yaml",
@@ -4086,7 +4082,7 @@
     "5": 34.9
    },
    "unfinished": [],
-   "wall_time": 14.52
+   "wall_time": 12.79
   },
   {
    "scenario": "thesis_experiment_6.yaml",
@@ -4116,7 +4112,7 @@
     "5": 34.9
    },
    "unfinished": [],
-   "wall_time": 15.23
+   "wall_time": 13.55
   },
   {
    "scenario": "thesis_experiment_6.yaml",
@@ -4411,175 +4407,115 @@
     "5": 34.9
    },
    "unfinished": [],
-   "wall_time": 0.22
+   "wall_time": 0.21
   },
   {
    "scenario": "three_agvs.yaml",
    "mode": "DEFAULT",
    "outcome": "finished",
-   "steps": 658,
-   "makespan": 32.9,
-   "flowtime": 72.25,
+   "steps": 666,
+   "makespan": 33.3,
+   "flowtime": 74.1,
    "finished_robots": 3,
    "robots": 3,
-   "wait_time": 13.0,
+   "wait_time": 16.55,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
-   "parked_resources": 12,
-   "parked_by": {
-    "2": [
-     "res_0_2_x_2_5",
-     "res_0_2_x_2_6",
-     "res_0_2_x_2_7",
-     "res_0_2_x_2_8",
-     "res_0_3_x_2_5",
-     "res_0_3_x_2_6",
-     "res_0_3_x_2_7",
-     "res_1_3_x_2_8",
-     "res_1_4_x_2_7",
-     "res_1_4_x_2_8",
-     "res_1_5_x_2_7",
-     "res_1_5_x_2_8"
-    ]
-   },
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 32.9,
-    "1": 16.55,
-    "2": 22.8
+    "0": 33.3,
+    "1": 29.1,
+    "2": 11.7
+   },
+   "unfinished": [],
+   "wall_time": 0.24
+  },
+  {
+   "scenario": "three_agvs.yaml",
+   "mode": "ONLY_OFFLINE",
+   "outcome": "finished",
+   "steps": 666,
+   "makespan": 33.3,
+   "flowtime": 74.1,
+   "finished_robots": 3,
+   "robots": 3,
+   "wait_time": 16.55,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 33.3,
+    "1": 29.1,
+    "2": 11.7
+   },
+   "unfinished": [],
+   "wall_time": 3.19
+  },
+  {
+   "scenario": "three_agvs.yaml",
+   "mode": "ONLY_ONLINE",
+   "outcome": "finished",
+   "steps": 666,
+   "makespan": 33.3,
+   "flowtime": 74.1,
+   "finished_robots": 3,
+   "robots": 3,
+   "wait_time": 16.55,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 33.3,
+    "1": 29.1,
+    "2": 11.7
    },
    "unfinished": [],
    "wall_time": 0.25
   },
   {
    "scenario": "three_agvs.yaml",
-   "mode": "ONLY_OFFLINE",
-   "outcome": "finished",
-   "steps": 658,
-   "makespan": 32.9,
-   "flowtime": 72.25,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 13.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 12,
-   "parked_by": {
-    "2": [
-     "res_0_2_x_2_5",
-     "res_0_2_x_2_6",
-     "res_0_2_x_2_7",
-     "res_0_2_x_2_8",
-     "res_0_3_x_2_5",
-     "res_0_3_x_2_6",
-     "res_0_3_x_2_7",
-     "res_1_3_x_2_8",
-     "res_1_4_x_2_7",
-     "res_1_4_x_2_8",
-     "res_1_5_x_2_7",
-     "res_1_5_x_2_8"
-    ]
-   },
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 32.9,
-    "1": 16.55,
-    "2": 22.8
-   },
-   "unfinished": [],
-   "wall_time": 2.89
-  },
-  {
-   "scenario": "three_agvs.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "finished",
-   "steps": 658,
-   "makespan": 32.9,
-   "flowtime": 72.25,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 13.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 12,
-   "parked_by": {
-    "2": [
-     "res_0_2_x_2_5",
-     "res_0_2_x_2_6",
-     "res_0_2_x_2_7",
-     "res_0_2_x_2_8",
-     "res_0_3_x_2_5",
-     "res_0_3_x_2_6",
-     "res_0_3_x_2_7",
-     "res_1_3_x_2_8",
-     "res_1_4_x_2_7",
-     "res_1_4_x_2_8",
-     "res_1_5_x_2_7",
-     "res_1_5_x_2_8"
-    ]
-   },
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 32.9,
-    "1": 16.55,
-    "2": 22.8
-   },
-   "unfinished": [],
-   "wall_time": 0.23
-  },
-  {
-   "scenario": "three_agvs.yaml",
    "mode": "OFFLINE_DYNAMIC",
    "outcome": "finished",
-   "steps": 658,
-   "makespan": 32.9,
-   "flowtime": 72.25,
+   "steps": 666,
+   "makespan": 33.3,
+   "flowtime": 74.1,
    "finished_robots": 3,
    "robots": 3,
-   "wait_time": 13.0,
+   "wait_time": 16.55,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
-   "parked_resources": 12,
-   "parked_by": {
-    "2": [
-     "res_0_2_x_2_5",
-     "res_0_2_x_2_6",
-     "res_0_2_x_2_7",
-     "res_0_2_x_2_8",
-     "res_0_3_x_2_5",
-     "res_0_3_x_2_6",
-     "res_0_3_x_2_7",
-     "res_1_3_x_2_8",
-     "res_1_4_x_2_7",
-     "res_1_4_x_2_8",
-     "res_1_5_x_2_7",
-     "res_1_5_x_2_8"
-    ]
-   },
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 32.9,
-    "1": 16.55,
-    "2": 22.8
+    "0": 33.3,
+    "1": 29.1,
+    "2": 11.7
    },
    "unfinished": [],
-   "wall_time": 2.99
+   "wall_time": 2.97
   },
   {
    "scenario": "three_agvs.yaml",
@@ -4587,16 +4523,28 @@
    "outcome": "finished",
    "steps": 554,
    "makespan": 27.7,
-   "flowtime": 57.85,
+   "flowtime": 55.9,
    "finished_robots": 3,
    "robots": 3,
    "wait_time": 0.0,
-   "collisions": 1,
+   "collisions": 2,
    "collisions_with_parked": 0,
    "collision_events": [
     {
-     "time": 8.8,
+     "time": 7.3,
      "pair": "0-2",
+     "status": [
+      "running",
+      "running"
+     ],
+     "bypass": [
+      false,
+      false
+     ]
+    },
+    {
+     "time": 7.7,
+     "pair": "1-2",
      "status": [
       "running",
       "running"
@@ -4616,7 +4564,7 @@
    "finish_times": {
     "0": 27.7,
     "1": 16.5,
-    "2": 13.65
+    "2": 11.7
    },
    "unfinished": [],
    "wall_time": 0.04
@@ -4646,7 +4594,7 @@
     "2": 33.5
    },
    "unfinished": [],
-   "wall_time": 0.27
+   "wall_time": 0.25
   },
   {
    "scenario": "three_agvs_star.yaml",
@@ -4673,7 +4621,7 @@
     "2": 33.5
    },
    "unfinished": [],
-   "wall_time": 1.37
+   "wall_time": 1.28
   },
   {
    "scenario": "three_agvs_star.yaml",
@@ -4700,7 +4648,7 @@
     "2": 25.15
    },
    "unfinished": [],
-   "wall_time": 0.21
+   "wall_time": 0.2
   },
   {
    "scenario": "three_agvs_star.yaml",
@@ -4727,7 +4675,7 @@
     "2": 25.15
    },
    "unfinished": [],
-   "wall_time": 1.35
+   "wall_time": 1.32
   },
   {
    "scenario": "three_agvs_star.yaml",
@@ -4785,169 +4733,109 @@
    "scenario": "three_circles.yaml",
    "mode": "DEFAULT",
    "outcome": "finished",
-   "steps": 620,
-   "makespan": 31.0,
-   "flowtime": 73.2,
+   "steps": 754,
+   "makespan": 37.7,
+   "flowtime": 79.75,
    "finished_robots": 3,
    "robots": 3,
-   "wait_time": 10.5,
+   "wait_time": 17.2,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
-   "parked_resources": 12,
-   "parked_by": {
-    "2": [
-     "res_0_1_x_2_4",
-     "res_0_1_x_2_5",
-     "res_0_1_x_2_6",
-     "res_0_1_x_2_7",
-     "res_0_2_x_2_4",
-     "res_0_2_x_2_5",
-     "res_1_2_x_2_0",
-     "res_1_2_x_2_6",
-     "res_1_2_x_2_7",
-     "res_1_3_x_2_5",
-     "res_1_3_x_2_6",
-     "res_1_3_x_2_7"
-    ]
-   },
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 31.0,
-    "1": 22.0,
-    "2": 20.2
+    "0": 37.7,
+    "1": 28.75,
+    "2": 13.3
    },
    "unfinished": [],
-   "wall_time": 0.21
+   "wall_time": 0.25
   },
   {
    "scenario": "three_circles.yaml",
    "mode": "ONLY_OFFLINE",
    "outcome": "finished",
-   "steps": 620,
-   "makespan": 31.0,
-   "flowtime": 73.2,
+   "steps": 754,
+   "makespan": 37.7,
+   "flowtime": 79.75,
    "finished_robots": 3,
    "robots": 3,
-   "wait_time": 10.5,
+   "wait_time": 17.2,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
-   "parked_resources": 12,
-   "parked_by": {
-    "2": [
-     "res_0_1_x_2_4",
-     "res_0_1_x_2_5",
-     "res_0_1_x_2_6",
-     "res_0_1_x_2_7",
-     "res_0_2_x_2_4",
-     "res_0_2_x_2_5",
-     "res_1_2_x_2_0",
-     "res_1_2_x_2_6",
-     "res_1_2_x_2_7",
-     "res_1_3_x_2_5",
-     "res_1_3_x_2_6",
-     "res_1_3_x_2_7"
-    ]
-   },
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 31.0,
-    "1": 22.0,
-    "2": 20.2
+    "0": 37.7,
+    "1": 28.75,
+    "2": 13.3
    },
    "unfinished": [],
-   "wall_time": 1.19
+   "wall_time": 1.07
   },
   {
    "scenario": "three_circles.yaml",
    "mode": "ONLY_ONLINE",
    "outcome": "finished",
-   "steps": 620,
-   "makespan": 31.0,
-   "flowtime": 73.2,
+   "steps": 754,
+   "makespan": 37.7,
+   "flowtime": 79.75,
    "finished_robots": 3,
    "robots": 3,
-   "wait_time": 10.5,
+   "wait_time": 17.2,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
-   "parked_resources": 12,
-   "parked_by": {
-    "2": [
-     "res_0_1_x_2_4",
-     "res_0_1_x_2_5",
-     "res_0_1_x_2_6",
-     "res_0_1_x_2_7",
-     "res_0_2_x_2_4",
-     "res_0_2_x_2_5",
-     "res_1_2_x_2_0",
-     "res_1_2_x_2_6",
-     "res_1_2_x_2_7",
-     "res_1_3_x_2_5",
-     "res_1_3_x_2_6",
-     "res_1_3_x_2_7"
-    ]
-   },
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 31.0,
-    "1": 22.0,
-    "2": 20.2
+    "0": 37.7,
+    "1": 28.75,
+    "2": 13.3
    },
    "unfinished": [],
-   "wall_time": 0.22
+   "wall_time": 0.25
   },
   {
    "scenario": "three_circles.yaml",
    "mode": "OFFLINE_DYNAMIC",
    "outcome": "finished",
-   "steps": 620,
-   "makespan": 31.0,
-   "flowtime": 73.2,
+   "steps": 754,
+   "makespan": 37.7,
+   "flowtime": 79.75,
    "finished_robots": 3,
    "robots": 3,
-   "wait_time": 10.5,
+   "wait_time": 17.2,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
-   "parked_resources": 12,
-   "parked_by": {
-    "2": [
-     "res_0_1_x_2_4",
-     "res_0_1_x_2_5",
-     "res_0_1_x_2_6",
-     "res_0_1_x_2_7",
-     "res_0_2_x_2_4",
-     "res_0_2_x_2_5",
-     "res_1_2_x_2_0",
-     "res_1_2_x_2_6",
-     "res_1_2_x_2_7",
-     "res_1_3_x_2_5",
-     "res_1_3_x_2_6",
-     "res_1_3_x_2_7"
-    ]
-   },
+   "parked_resources": 0,
+   "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 31.0,
-    "1": 22.0,
-    "2": 20.2
+    "0": 37.7,
+    "1": 28.75,
+    "2": 13.3
    },
    "unfinished": [],
-   "wall_time": 1.08
+   "wall_time": 1.05
   },
   {
    "scenario": "three_circles.yaml",
@@ -4959,12 +4847,24 @@
    "finished_robots": 3,
    "robots": 3,
    "wait_time": 0.0,
-   "collisions": 1,
+   "collisions": 2,
    "collisions_with_parked": 0,
    "collision_events": [
     {
-     "time": 7.3,
+     "time": 6.4,
      "pair": "0-2",
+     "status": [
+      "running",
+      "running"
+     ],
+     "bypass": [
+      false,
+      false
+     ]
+    },
+    {
+     "time": 7.15,
+     "pair": "1-2",
      "status": [
       "running",
       "running"
@@ -4987,7 +4887,7 @@
     "2": 13.3
    },
    "unfinished": [],
-   "wall_time": 0.05
+   "wall_time": 0.04
   },
   {
    "scenario": "three_robots_close_paths copy.yaml",
@@ -5039,7 +4939,7 @@
     "1": 28.95
    },
    "unfinished": [],
-   "wall_time": 0.32
+   "wall_time": 0.35
   },
   {
    "scenario": "three_robots_close_paths copy.yaml",
@@ -5091,7 +4991,7 @@
     "1": 28.95
    },
    "unfinished": [],
-   "wall_time": 0.32
+   "wall_time": 0.34
   },
   {
    "scenario": "three_robots_close_paths copy.yaml",
@@ -5156,7 +5056,7 @@
     "1": 23.9
    },
    "unfinished": [],
-   "wall_time": 0.07
+   "wall_time": 0.06
   },
   {
    "scenario": "three_robots_close_paths.yaml",
@@ -5182,7 +5082,7 @@
     "1": 23.9
    },
    "unfinished": [],
-   "wall_time": 0.73
+   "wall_time": 0.65
   },
   {
    "scenario": "three_robots_close_paths.yaml",
@@ -5208,7 +5108,7 @@
     "1": 23.9
    },
    "unfinished": [],
-   "wall_time": 0.06
+   "wall_time": 0.07
   },
   {
    "scenario": "three_robots_close_paths.yaml",
@@ -5234,7 +5134,7 @@
     "1": 23.9
    },
    "unfinished": [],
-   "wall_time": 0.76
+   "wall_time": 0.7
   },
   {
    "scenario": "three_robots_close_paths.yaml",
@@ -5312,7 +5212,7 @@
     "2": 57.6
    },
    "unfinished": [],
-   "wall_time": 1.24
+   "wall_time": 1.14
   },
   {
    "scenario": "twisted_path_1.yaml",
@@ -5339,7 +5239,7 @@
     "2": 52.95
    },
    "unfinished": [],
-   "wall_time": 3.08
+   "wall_time": 2.93
   },
   {
    "scenario": "twisted_path_1.yaml",
@@ -5366,7 +5266,7 @@
     "2": 51.1
    },
    "unfinished": [],
-   "wall_time": 0.78
+   "wall_time": 0.77
   },
   {
    "scenario": "twisted_path_1.yaml",
@@ -5393,7 +5293,7 @@
     "2": 48.6
    },
    "unfinished": [],
-   "wall_time": 3.33
+   "wall_time": 2.96
   },
   {
    "scenario": "twisted_path_1.yaml",
@@ -5447,7 +5347,7 @@
     "2": 46.45
    },
    "unfinished": [],
-   "wall_time": 0.56
+   "wall_time": 0.54
   },
   {
    "scenario": "twisted_path_1_new.yaml",
@@ -5474,7 +5374,7 @@
     "2": 46.95
    },
    "unfinished": [],
-   "wall_time": 2.05
+   "wall_time": 1.91
   },
   {
    "scenario": "twisted_path_1_new.yaml",
@@ -5501,7 +5401,7 @@
     "2": 42.5
    },
    "unfinished": [],
-   "wall_time": 0.54
+   "wall_time": 0.48
   },
   {
    "scenario": "twisted_path_1_new.yaml",
@@ -5528,7 +5428,7 @@
     "2": 43.25
    },
    "unfinished": [],
-   "wall_time": 1.85
+   "wall_time": 1.87
   },
   {
    "scenario": "twisted_path_1_new.yaml",
@@ -5598,28 +5498,15 @@
    "scenario": "twisted_path_2.yaml",
    "mode": "DEFAULT",
    "outcome": "finished",
-   "steps": 2326,
-   "makespan": 116.3,
-   "flowtime": 359.9,
+   "steps": 2348,
+   "makespan": 117.4,
+   "flowtime": 361.85,
    "finished_robots": 5,
    "robots": 5,
-   "wait_time": 139.15,
-   "collisions": 1,
-   "collisions_with_parked": 1,
-   "collision_events": [
-    {
-     "time": 64.3,
-     "pair": "3-4",
-     "status": [
-      "finished",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    }
-   ],
+   "wait_time": 139.95,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
    "dynamic_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
@@ -5627,41 +5514,28 @@
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 116.3,
+    "0": 117.4,
     "1": 46.5,
     "2": 45.45,
-    "3": 61.3,
-    "4": 90.35
+    "3": 62.35,
+    "4": 90.15
    },
    "unfinished": [],
-   "wall_time": 5.55
+   "wall_time": 5.05
   },
   {
    "scenario": "twisted_path_2.yaml",
    "mode": "ONLY_OFFLINE",
    "outcome": "finished",
-   "steps": 2326,
-   "makespan": 116.3,
-   "flowtime": 359.9,
+   "steps": 2348,
+   "makespan": 117.4,
+   "flowtime": 361.85,
    "finished_robots": 5,
    "robots": 5,
-   "wait_time": 139.15,
-   "collisions": 1,
-   "collisions_with_parked": 1,
-   "collision_events": [
-    {
-     "time": 64.3,
-     "pair": "3-4",
-     "status": [
-      "finished",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    }
-   ],
+   "wait_time": 139.95,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
    "dynamic_reconfigs": 0,
    "leaked_resources": 0,
    "leaked_by": {},
@@ -5669,25 +5543,25 @@
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 116.3,
+    "0": 117.4,
     "1": 46.5,
     "2": 45.45,
-    "3": 61.3,
-    "4": 90.35
+    "3": 62.35,
+    "4": 90.15
    },
    "unfinished": [],
-   "wall_time": 19.97
+   "wall_time": 19.42
   },
   {
    "scenario": "twisted_path_2.yaml",
    "mode": "ONLY_ONLINE",
    "outcome": "finished",
-   "steps": 2254,
-   "makespan": 112.7,
-   "flowtime": 355.1,
+   "steps": 2252,
+   "makespan": 112.6,
+   "flowtime": 356.0,
    "finished_robots": 5,
    "robots": 5,
-   "wait_time": 148.0,
+   "wait_time": 147.65,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
@@ -5698,25 +5572,25 @@
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 112.7,
-    "1": 49.0,
+    "0": 112.6,
+    "1": 48.95,
     "2": 45.45,
-    "3": 61.2,
-    "4": 86.75
+    "3": 62.35,
+    "4": 86.65
    },
    "unfinished": [],
-   "wall_time": 5.54
+   "wall_time": 5.12
   },
   {
    "scenario": "twisted_path_2.yaml",
    "mode": "OFFLINE_DYNAMIC",
    "outcome": "finished",
-   "steps": 2254,
-   "makespan": 112.7,
-   "flowtime": 355.1,
+   "steps": 2252,
+   "makespan": 112.6,
+   "flowtime": 356.0,
    "finished_robots": 5,
    "robots": 5,
-   "wait_time": 148.0,
+   "wait_time": 147.65,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
@@ -5727,14 +5601,14 @@
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 112.7,
-    "1": 49.0,
+    "0": 112.6,
+    "1": 48.95,
     "2": 45.45,
-    "3": 61.2,
-    "4": 86.75
+    "3": 62.35,
+    "4": 86.65
    },
    "unfinished": [],
-   "wall_time": 20.28
+   "wall_time": 19.52
   },
   {
    "scenario": "twisted_path_2.yaml",
@@ -5742,12 +5616,12 @@
    "outcome": "finished",
    "steps": 1048,
    "makespan": 52.4,
-   "flowtime": 209.3,
+   "flowtime": 210.45,
    "finished_robots": 5,
    "robots": 5,
    "wait_time": 0.0,
-   "collisions": 5,
-   "collisions_with_parked": 1,
+   "collisions": 4,
+   "collisions_with_parked": 0,
    "collision_events": [
     {
      "time": 7.1,
@@ -5796,18 +5670,6 @@
       false,
       false
      ]
-    },
-    {
-     "time": 43.9,
-     "pair": "1-3",
-     "status": [
-      "running",
-      "finished"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
     }
    ],
    "dynamic_reconfigs": 0,
@@ -5820,11 +5682,11 @@
     "0": 52.4,
     "1": 46.35,
     "2": 38.65,
-    "3": 30.6,
+    "3": 31.75,
     "4": 41.3
    },
    "unfinished": [],
-   "wall_time": 0.2
+   "wall_time": 0.17
   },
   {
    "scenario": "twisted_single.yaml",
@@ -5899,7 +5761,7 @@
     "0": 93.8
    },
    "unfinished": [],
-   "wall_time": 0.07
+   "wall_time": 0.03
   },
   {
    "scenario": "twisted_single.yaml",
@@ -5949,7 +5811,7 @@
     "0": 93.8
    },
    "unfinished": [],
-   "wall_time": 0.04
+   "wall_time": 0.02
   },
   {
    "scenario": "two_circles.yaml",
@@ -5975,7 +5837,7 @@
     "1": 20.05
    },
    "unfinished": [],
-   "wall_time": 0.08
+   "wall_time": 0.07
   },
   {
    "scenario": "two_circles.yaml",
@@ -6001,7 +5863,7 @@
     "1": 20.05
    },
    "unfinished": [],
-   "wall_time": 0.33
+   "wall_time": 0.3
   },
   {
    "scenario": "two_circles.yaml",
@@ -6053,7 +5915,7 @@
     "1": 20.05
    },
    "unfinished": [],
-   "wall_time": 0.33
+   "wall_time": 0.31
   },
   {
    "scenario": "two_circles.yaml",
@@ -6105,7 +5967,7 @@
     "1": 35.85
    },
    "unfinished": [],
-   "wall_time": 0.14
+   "wall_time": 0.09
   },
   {
    "scenario": "two_parabolas.yaml",
@@ -6131,7 +5993,7 @@
     "1": 35.85
    },
    "unfinished": [],
-   "wall_time": 0.72
+   "wall_time": 0.64
   },
   {
    "scenario": "two_parabolas.yaml",
@@ -6157,7 +6019,7 @@
     "1": 35.85
    },
    "unfinished": [],
-   "wall_time": 0.1
+   "wall_time": 0.11
   },
   {
    "scenario": "two_parabolas.yaml",
@@ -6183,7 +6045,7 @@
     "1": 35.85
    },
    "unfinished": [],
-   "wall_time": 1.18
+   "wall_time": 0.61
   },
   {
    "scenario": "two_parabolas.yaml",
@@ -6235,7 +6097,7 @@
     "1": 430.3
    },
    "unfinished": [],
-   "wall_time": 3.02
+   "wall_time": 2.05
   },
   {
    "scenario": "two_parabolas_2.yaml",
@@ -6261,7 +6123,7 @@
     "1": 26.0
    },
    "unfinished": [],
-   "wall_time": 0.12
+   "wall_time": 0.07
   },
   {
    "scenario": "two_parabolas_2.yaml",
@@ -6333,7 +6195,7 @@
     "1": 26.0
    },
    "unfinished": [],
-   "wall_time": 0.17
+   "wall_time": 0.08
   },
   {
    "scenario": "two_parabolas_2.yaml",
@@ -6359,7 +6221,7 @@
     "1": 26.0
    },
    "unfinished": [],
-   "wall_time": 0.04
+   "wall_time": 0.02
   },
   {
    "scenario": "two_parabolas_proper_uerror_1.yaml",
@@ -6398,7 +6260,7 @@
     "1": 232.35
    },
    "unfinished": [],
-   "wall_time": 1.22
+   "wall_time": 0.95
   },
   {
    "scenario": "two_parabolas_proper_uerror_1.yaml",
@@ -6424,7 +6286,7 @@
     "1": 21.4
    },
    "unfinished": [],
-   "wall_time": 0.11
+   "wall_time": 0.05
   },
   {
    "scenario": "two_parabolas_proper_uerror_1.yaml",
@@ -6450,7 +6312,7 @@
     "1": 47.4
    },
    "unfinished": [],
-   "wall_time": 0.32
+   "wall_time": 0.15
   },
   {
    "scenario": "two_parabolas_proper_uerror_1.yaml",
@@ -6528,7 +6390,7 @@
     "1": 16.3
    },
    "unfinished": [],
-   "wall_time": 0.1
+   "wall_time": 0.05
   },
   {
    "scenario": "two_parabolas_uerror.yaml",
@@ -6554,7 +6416,7 @@
     "1": 16.3
    },
    "unfinished": [],
-   "wall_time": 0.34
+   "wall_time": 0.17
   },
   {
    "scenario": "two_parabolas_uerror.yaml",
@@ -6683,7 +6545,7 @@
     "1": 39.5
    },
    "unfinished": [],
-   "wall_time": 0.22
+   "wall_time": 0.21
   },
   {
    "scenario": "two_parabolas_uerror_2.yaml",
@@ -6734,7 +6596,7 @@
     "1": 39.5
    },
    "unfinished": [],
-   "wall_time": 0.67
+   "wall_time": 0.5
   },
   {
    "scenario": "two_parabolas_uerror_2.yaml",
@@ -6785,7 +6647,7 @@
     "1": 39.5
    },
    "unfinished": [],
-   "wall_time": 0.26
+   "wall_time": 0.21
   },
   {
    "scenario": "two_parabolas_uerror_2.yaml",
@@ -6836,7 +6698,7 @@
     "1": 39.5
    },
    "unfinished": [],
-   "wall_time": 0.62
+   "wall_time": 0.51
   },
   {
    "scenario": "two_parabolas_uerror_2.yaml",
@@ -6925,7 +6787,7 @@
     "1": 31.6
    },
    "unfinished": [],
-   "wall_time": 0.08
+   "wall_time": 0.07
   },
   {
    "scenario": "two_parabolas_uerror_3.yaml",
@@ -6951,7 +6813,7 @@
     "1": 31.4
    },
    "unfinished": [],
-   "wall_time": 0.37
+   "wall_time": 0.34
   },
   {
    "scenario": "two_parabolas_uerror_3.yaml",
@@ -6977,7 +6839,7 @@
     "1": 31.6
    },
    "unfinished": [],
-   "wall_time": 0.09
+   "wall_time": 0.07
   },
   {
    "scenario": "two_parabolas_uerror_3.yaml",
@@ -7003,7 +6865,7 @@
     "1": 31.4
    },
    "unfinished": [],
-   "wall_time": 0.39
+   "wall_time": 0.33
   },
   {
    "scenario": "two_parabolas_uerror_3.yaml",

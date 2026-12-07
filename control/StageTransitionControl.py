@@ -3,6 +3,7 @@ from control.PathGenerator import PathGenerator
 from control.CollisionSectorDetector import CollisionSectorDetector, Sector
 from control.RandomMarkedStatesGenerator import RandomMarkedStatesGenerator
 from control.DynamicPathReconfigurator import DynamicPathReconfigurator
+from control.MMRSNet import FeasibilityReport, MMRSNet
 from .Resource import Resource
 import copy
 import numpy as np
@@ -64,6 +65,9 @@ class StageTransitionControl:
         # Dynamic reconfiguration tracking: bypass arcs activated during the run.
         self.dynamic_reconfig_count: int = 0
 
+        self.mmrs_net: MMRSNet | None = None
+        self.feasibility: FeasibilityReport | None = None
+
     def set_control_method(self, method: ControlMethod) -> None:
         self.control_method = method
 
@@ -73,6 +77,8 @@ class StageTransitionControl:
         Called from the load flow after paths are created. The chosen
         ControlMethod decides which stages actually run.
         """
+        self.mmrs_net = None
+        self.feasibility = None
         if self.control_method == ControlMethod.NO_COLLISION:
             self._build_collision_free_sectors()
             return
@@ -84,6 +90,13 @@ class StageTransitionControl:
         self.build_private_sectors()
         self.get_all_control_points()
         self.build_release_schedule()
+        self.build_mmrs_net()
+
+    def build_mmrs_net(self) -> None:
+        self.mmrs_net = MMRSNet.from_agvs(self.agvs)
+        self.feasibility = self.mmrs_net.check_feasibility()
+        if not self.feasibility.feasible:
+            print(f"[MMRS net] {self.feasibility.verdict}: {self.feasibility.reason}")
 
     def _build_collision_free_sectors(self) -> None:
         """Treat every curve as a single private sector with no shared resources.
@@ -648,6 +661,8 @@ class StageTransitionControl:
         self.agvs = []
         self.col_sectors = []
         self.ram = RAM()
+        self.mmrs_net = None
+        self.feasibility = None
         self.collision_count = 0
         self._colliding_pairs = set()
         self._collisions_by_pair = {}
