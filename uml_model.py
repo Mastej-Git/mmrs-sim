@@ -282,8 +282,6 @@ class CollisionSectorDetector {
     -_cluster_boxes(...) : list
     -_merge_overlapping_boxes(boxes) : list
     +get_bezier_aabb(verts, padding) : tuple
-    +find_roots_quartic(point, verts, R) : list
-    +expand_sector_around_minimum_fast(...) : tuple
 }
 
 class PathGenerator {
@@ -301,6 +299,54 @@ class DynamicPathReconfigurator {
 class RandomMarkedStatesGenerator {
     +generate_multiple_paths(num_paths, voronoi, distance_field) : list
     +generate_random_marked_states(voronoi, distance_field, ...) : list
+}
+
+' ===================== PETRI NET CORE =====================
+
+class PetriNet {
+    +name : str
+    +places : dict<str, Place>
+    +transitions : dict<str, Transition>
+    +marking : Marking
+    --
+    +add_place(name, tokens, capacity, ...) : Place
+    +add_transition(name, inputs, outputs, ...) : Transition
+    +remove_place(name)
+    +remove_transition(name)
+    +set_marking(tokens)
+    +is_enabled(name, marking) : bool
+    +enabled_transitions(marking) : list
+    +fire(name, marking) : Marking
+    +fire_transition(name)
+    +reverse_fire(name, marking) : Marking
+    +reverse_fire_transition(name)
+    +incidence_matrix() : tuple
+    +is_p_invariant(weights) : bool
+    +weighted_sum(weights, marking) : int
+    +reachability_graph(marking, max_states) : dict
+    +find_firing_sequence(target, marking, max_states) : list
+    +dead_markings(marking, max_states) : list
+    +copy() : PetriNet
+}
+
+class Place {
+    +name : str
+    +capacity : int
+    +description : str
+    +data : dict
+}
+
+class Transition {
+    +name : str
+    +inputs : dict<str, int>
+    +outputs : dict<str, int>
+    +description : str
+    +data : dict
+    +effect : dict<str, int>
+}
+
+class Marking {
+    +add(delta) : Marking
 }
 
 ' ===================== RELATIONSHIPS =====================
@@ -364,6 +410,11 @@ RobotMotionControl --> AGV
 CollisionSectorDetector ..> Sector : creates
 YamlAGVLoader ..> AGV : creates
 PathGenerator ..> AGV : builds path
+
+' --- Petri net core ---
+PetriNet *-- Place
+PetriNet *-- Transition
+PetriNet o-- Marking
 
 @enduml
 """

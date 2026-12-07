@@ -16,7 +16,6 @@ from qt_widgets.DebugPanel import DebugPanel
 from qt_widgets.IllustrationTab import IllustrationTab
 from qt_widgets.PathStepsTab import PathStepsTab
 from qt_widgets.ScenarioLoader import ScenarioLoader
-from qt_widgets.SectorBoundaryTab import SectorBoundaryTab
 from qt_widgets.ShowElementsController import ShowElementsController
 from qt_widgets.SimulationTab import SimulationTab
 from qt_widgets.StatisticsTab import StatisticsTab
@@ -59,13 +58,11 @@ class GUI(QMainWindow):
         self.tabs.addTab(self.statistics_tab, "Statistics")
 
         self.tab3, self.bezier_editor = self._wrap_in_tab(BezierTab)
-        self.tab4, self.sector_boundary_tab = self._wrap_in_tab(SectorBoundaryTab)
         self.tab5, self.path_steps_tab = self._wrap_in_tab(PathStepsTab)
         self.tab6, self.illustration_tab = self._wrap_in_tab(IllustrationTab)
         # self.tab6, self.de_casteljau_tab = self._wrap_in_tab(DeCasteljauTab)
 
         # self.tabs.addTab(self.tab3, "Bezier Editor")
-        # self.tabs.addTab(self.tab4, "Sector Boundary")
         # self.tabs.addTab(self.tab5, "Path Steps")
         # self.tabs.addTab(self.tab6, "Illustrations")
 
