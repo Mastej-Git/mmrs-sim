@@ -4,6 +4,7 @@ from control.CollisionSectorDetector import CollisionSectorDetector, Sector
 from control.RandomMarkedStatesGenerator import RandomMarkedStatesGenerator
 from control.DynamicPathReconfigurator import DynamicPathReconfigurator
 from control.MMRSNet import FeasibilityReport, MMRSNet
+from control.NetSupervisor import NetSupervisor
 from .Resource import Resource
 import copy
 import numpy as np
@@ -17,8 +18,8 @@ class ControlMethod(Enum):
 
     The integer values match the radio-button ids in ControlPanel.
     """
-    DEFAULT = 0          # resource allocation only, no path reconfiguration
-    DYNAMIC = 1          # + online (dynamic) bypass
+    DEFAULT = 0          # Petri net supervisor, no path reconfiguration
+    DYNAMIC = 1          # R/PH resource allocation + online (dynamic) bypass
     NO_COLLISION = 2     # no resource logic; robots cruise through private sectors
 
 class RAM:
@@ -67,6 +68,7 @@ class StageTransitionControl:
 
         self.mmrs_net: MMRSNet | None = None
         self.feasibility: FeasibilityReport | None = None
+        self.net_supervisor: NetSupervisor | None = None
 
     def set_control_method(self, method: ControlMethod) -> None:
         self.control_method = method
@@ -79,6 +81,7 @@ class StageTransitionControl:
         """
         self.mmrs_net = None
         self.feasibility = None
+        self.net_supervisor = None
         if self.control_method == ControlMethod.NO_COLLISION:
             self._build_collision_free_sectors()
             return
@@ -97,6 +100,9 @@ class StageTransitionControl:
         self.feasibility = self.mmrs_net.check_feasibility()
         if not self.feasibility.feasible:
             print(f"[MMRS net] {self.feasibility.verdict}: {self.feasibility.reason}")
+        # Invalid scenarios are not simulated by the net supervisor
+        if self.feasibility.verdict != "invalid":
+            self.net_supervisor = NetSupervisor(self.mmrs_net, self.agvs)
 
     def _build_collision_free_sectors(self) -> None:
         """Treat every curve as a single private sector with no shared resources.
@@ -647,6 +653,8 @@ class StageTransitionControl:
     def reset_all(self) -> None:
         for agv in self.agvs:
             agv.reset()
+        if self.net_supervisor is not None:
+            self.net_supervisor.reset()
 
         for res_obj in self.ram.global_resources.values():
             res_obj.priority_list = []
@@ -663,6 +671,7 @@ class StageTransitionControl:
         self.ram = RAM()
         self.mmrs_net = None
         self.feasibility = None
+        self.net_supervisor = None
         self.collision_count = 0
         self._colliding_pairs = set()
         self._collisions_by_pair = {}
@@ -828,6 +837,14 @@ class StageTransitionControl:
 
     def step_all(self, dt):
         self._current_dt = dt
+        if self.control_method == ControlMethod.DEFAULT:
+            if self.net_supervisor is not None:
+                self.net_supervisor.update()
+                for agv in self.agvs:
+                    agv.step(dt)
+                self._check_physical_collisions()
+            return
+
         for agv in self.agvs:
             if agv.state.status != "finished":
                 self.process_agv_step(agv)

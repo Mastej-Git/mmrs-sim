@@ -152,6 +152,7 @@ class StageTransitionControl {
     +dynamic_reconfig_count : int
     +mmrs_net : MMRSNet
     +feasibility : FeasibilityReport
+    +net_supervisor : NetSupervisor
     --
     +set_control_method(method)
     +load_agvs(loaded_agvs)
@@ -207,6 +208,7 @@ class AGV {
     +path_lengths : list
     +coord : PathCoordinate
     +resource_exit_s : dict<id, float>
+    +horizon_s : float
     +state : RobotState
     +stage_pass : StagePassControl
     +motion_controller : RobotMotionControl
@@ -375,6 +377,27 @@ class MMRSNet {
     +check_feasibility() : FeasibilityReport
 }
 
+class NetSupervisor {
+    +mmrs : MMRSNet
+    +agvs : dict<robot_id, AGV>
+    +index : dict<robot_id, int>
+    +requests : dict<robot_id, Request>
+    +safety_denials : int
+    --
+    +update()
+    +horizon(robot_id) : float
+    +reset()
+    -_advance(robot_id)
+    -_grant_requests()
+    -_apply(robot_id, agv)
+}
+
+class Request {
+    +robot_id : int
+    +transition : str
+    +checked_version : int
+}
+
 class RobotRoute {
     +robot_id : int
     +blocks : list<Block>
@@ -477,6 +500,10 @@ PetriNet o-- Marking
 
 ' --- MMRS net ---
 StageTransitionControl *-- MMRSNet
+StageTransitionControl *-- NetSupervisor
+NetSupervisor --> MMRSNet : fires transitions
+NetSupervisor --> AGV : sets PH, R, horizon_s, status
+NetSupervisor *-- Request
 StageTransitionControl o-- FeasibilityReport
 MMRSNet *-- PetriNet
 MMRSNet *-- RobotRoute

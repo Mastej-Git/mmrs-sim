@@ -1,3 +1,5 @@
+import math
+
 import numpy as np
 
 class StagePassControl:
@@ -13,6 +15,8 @@ class StagePassControl:
         conflict sector whose resources have not yet been granted (PH).
         If the robot is already past t_critical without the resources, the
         setpoint is forced to 0 (the supervisor must stop it).
+      - Horizon-aware (net supervisor): instead of the sector braking, brake to 0
+        at the permitted horizon robot.horizon_s.
     """
 
     def __init__(self, robot):
@@ -50,6 +54,14 @@ class StagePassControl:
         # Trapezoidal profile: max speed constrained by braking distance to end
         max_speed_to_brake = np.sqrt(max(0.0, end_speed ** 2 + 2 * max_a * remaining_dist))
         target_speed = min(max_speed_to_brake, max_v)
+
+        horizon = self.robot.horizon_s
+        if horizon is not None:
+            near_end = is_last_curve and current_t > 0.9
+            if target_speed > 0 and not near_end:
+                target_speed = max(target_speed, min_speed)
+            room = max(0.0, horizon - self.robot.get_s())
+            return min(target_speed, math.sqrt(2 * max_a * room))
 
         # Sector-aware braking: slow to 0 at t_critical of unacquired sectors
         current_sectors = self.robot.path_sectors.get(current_curve_idx, [])

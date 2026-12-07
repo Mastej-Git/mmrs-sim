@@ -33,6 +33,8 @@ class AGV:
         self.coord = PathCoordinate([])
         # Global coordinate s past which a held resource is no longer needed
         self.resource_exit_s: dict[str, float] = {}
+        # Furthest s the net supervisor permits; None when another supervisor drives the robot
+        self.horizon_s: float | None = None
 
         self.state = RobotState(agv_id, radius, max_v, max_a)
         self.stage_pass = StagePassControl(self)
@@ -172,10 +174,16 @@ class AGV:
 
         v_target = self.stage_pass.get_setpoint()
         v_actual = self.motion_controller.compute_velocity(v_target, dt)
-        
+        distance = v_actual * dt
+        if self.horizon_s is not None:
+            room = max(0.0, self.horizon_s - self.get_s())
+            if distance >= room:
+                distance = room
+                self.motion_controller.current_velocity = 0.0
+
         L = self.get_current_curve_length(self.state.current_curve_idx)
         if L > 0:
-            delta_t = (v_actual * dt) / L
+            delta_t = distance / L
         else:
             delta_t = 0.0
 
@@ -214,6 +222,7 @@ class AGV:
         self.state.PH = set()
         self.motion_controller.reset()
         self.stage_pass.reset()
+        self.horizon_s = None
         self.bypass_active = False
         self.bypass_reconnect = False
         self.bypass_virtual_stopped = False

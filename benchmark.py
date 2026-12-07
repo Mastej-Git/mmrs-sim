@@ -138,6 +138,8 @@ def _simulate(sup: StageTransitionControl, mode: ControlMethod, max_time: float,
         "collisions_with_parked": sum("finished" in e["status"] for e in collision_events),
         "collision_events": collision_events,
         "dynamic_reconfigs": sup.dynamic_reconfig_count,
+        "safety_denials": sup.net_supervisor.safety_denials
+        if mode == ControlMethod.DEFAULT and getattr(sup, "net_supervisor", None) else None,
         "leaked_resources": sum(len(v) for v in leaked_by.values()) if check_exclusion else None,
         "leaked_by": leaked_by if check_exclusion else {},
         "parked_resources": sum(len(v) for v in parked_by.values()) if check_exclusion else None,
