@@ -18,6 +18,18 @@ class Block:
     resources: frozenset
     parts: tuple = ()
 
+    def exits(self, gradual: bool) -> dict:
+        """Per resource: where the robot stops needing it. The block end or, with gradual
+        release, the end of the last original (unmerged) sector of the block using it."""
+        exits = dict.fromkeys(self.resources, self.s_u)
+        if gradual:
+            last = {}
+            for _, s_u, ids in self.parts:
+                for res_id in ids:
+                    last[res_id] = max(last.get(res_id, s_u), s_u)
+            exits.update(last)
+        return exits
+
 
 @dataclass(frozen=True)
 class Stage:
@@ -90,18 +102,22 @@ def path_blocks(agv) -> list[Block]:
     return blocks
 
 
-def route_events(blocks: list[Block], lookahead: float, total: float) -> tuple[frozenset, list[_Event]]:
+def route_events(blocks: list[Block], lookahead: float, total: float,
+                 gradual_release: bool = True) -> tuple[frozenset, list[_Event]]:
     """Resources held at the start and the ordered acquire/release events along the path.
 
-    A block is acquired lookahead before its entry and released at its exit. A block
-    containing the start is held from the beginning; one reaching the path end is never
-    released. A resource whose next use is acquired before its previous release is kept.
+    A block is acquired whole lookahead before its entry. Its resources are released at
+    its exit, or with gradual release each one past the last original sector using it.
+    A block containing the start is held from the beginning; a resource needed up to the
+    path end is never released. A resource whose next use is acquired before its previous
+    release is kept.
     """
     spans = {}
     for block in blocks:
         acquire = None if block.s_l <= POSITION_EPS else max(0.0, block.s_l - lookahead)
-        release = None if block.s_u >= total - POSITION_EPS else block.s_u
+        exits = block.exits(gradual_release)
         for res_id in block.resources:
+            release = None if exits[res_id] >= total - POSITION_EPS else exits[res_id]
             resource_spans = spans.setdefault(res_id, [])
             if resource_spans and (resource_spans[-1][2] is None or (acquire or 0.0) <= resource_spans[-1][2]):
                 if resource_spans[-1][2] is not None:
@@ -146,14 +162,14 @@ class MMRSNet:
         self.routes = routes
 
     @classmethod
-    def from_agvs(cls, agvs, acquire_lookahead: float | None = None) -> "MMRSNet":
+    def from_agvs(cls, agvs, acquire_lookahead: float | None = None, gradual_release: bool = True) -> "MMRSNet":
         """Build the net from prepared sectors; lookahead defaults to each robot's braking distance."""
         plans = []
         held_at_start = set()
         for agv in agvs:
             lookahead = braking_distance(agv) if acquire_lookahead is None else acquire_lookahead
             blocks = path_blocks(agv)
-            initial, events = route_events(blocks, lookahead, agv.coord.total)
+            initial, events = route_events(blocks, lookahead, agv.coord.total, gradual_release)
             plans.append((agv.id, blocks, initial, events, agv.coord.total))
             held_at_start |= initial
 

@@ -5,7 +5,7 @@ import os
 import unittest
 from types import SimpleNamespace
 
-from control.CollisionSectorDetector import Sector
+from control.CollisionSectorDetector import CollisionSectorDetector, Sector
 from control.MMRSNet import ACQUIRE, RELEASE, MMRSNet, path_blocks
 from control.PathCoordinate import PathCoordinate
 from control.petri_nets.Marking import Marking
@@ -21,6 +21,18 @@ def robot(robot_id, zones, lengths=(10.0,), max_v=1.0, max_a=1.0):
         path_sectors.setdefault(curve_idx, []).append(sector)
     return SimpleNamespace(id=robot_id, path_sectors=path_sectors, coord=PathCoordinate(list(lengths)),
                            state=SimpleNamespace(max_v=max_v, max_a=max_a))
+
+
+def sector_spans(agv, merged):
+    """(s_l, s_u, resources) of the robot's collision sectors, merged or the original ones inside them."""
+    spans = []
+    for curve_idx, sectors in agv.path_sectors.items():
+        for sector in sectors:
+            if sector.is_private:
+                continue
+            pieces = [(sector.t_l[0], sector.t_u[0], sector.resource_ids)] if merged else sector.parts
+            spans += [(agv.coord.s(curve_idx, t_l), agv.coord.s(curve_idx, t_u), set(ids)) for t_l, t_u, ids in pieces]
+    return spans
 
 
 def crossing(lookahead):
@@ -77,6 +89,30 @@ class RouteConstructionTest(unittest.TestCase):
         self.assertEqual(stage_resources(kept, 0), [set(), {"r"}, set()])
         released = MMRSNet.from_agvs([agv], acquire_lookahead=0.5)
         self.assertEqual(stage_resources(released, 0), [set(), {"r"}, set(), {"r"}, set()])
+
+    def test_gradual_release_frees_each_original_sector_once_passed(self):
+        agv = robot(0, [])
+        agv.path_sectors = {0: CollisionSectorDetector().merge_sectors(
+            [Sector((0.2, 0), (0.5, 0), ["a"]), Sector((0.3, 0), (0.6, 0), ["b"])])}
+        gradual = MMRSNet.from_agvs([agv], acquire_lookahead=0.0)
+        self.assertEqual(stage_resources(gradual, 0), [set(), {"a", "b"}, {"b"}, set()])
+        self.assertEqual([gradual.net.transitions[t].data["s"] for t in gradual.routes[0].transitions], [2.0, 5.0, 6.0])
+        block = MMRSNet.from_agvs([agv], acquire_lookahead=0.0, gradual_release=False)
+        self.assertEqual(stage_resources(block, 0), [set(), {"a", "b"}, set()])
+
+    def test_gradual_release_follows_the_original_sectors_across_curves(self):
+        # global_merge stretches both sectors to the curve boundary and gives them all resources
+        agv = robot(0, [], lengths=(5.0, 5.0))
+        agv.path_sectors = {0: [Sector((0.6, 0), (1.0, 0), ["a", "b"], parts=[(0.6, 0.8, ["a"])])],
+                            1: [Sector((0.0, 1), (0.4, 1), ["a", "b"], parts=[(0.1, 0.4, ["b"])])]}
+        mmrs = MMRSNet.from_agvs([agv], acquire_lookahead=0.0)
+        self.assertEqual(stage_resources(mmrs, 0), [set(), {"a", "b"}, {"b"}, set()])
+        self.assertEqual(mmrs.stage_at(0, 4.5).resources, {"b"})
+
+    def test_gradual_release_keeps_a_resource_until_its_last_original_sector(self):
+        agv = robot(0, [(0, 2, 4, ["a", "b"]), (0, 4, 6, ["b"])])
+        mmrs = MMRSNet.from_agvs([agv], acquire_lookahead=0.0)
+        self.assertEqual(stage_resources(mmrs, 0), [set(), {"a", "b"}, {"b"}, set()])
 
     def test_zone_at_the_start_is_held_and_zone_at_the_end_is_parked(self):
         agv = robot(0, [(0, 0, 1, ["start"]), (0, 9, 10, ["end"])])
@@ -168,18 +204,17 @@ class ScenarioNetTest(unittest.TestCase):
                         self.assertEqual(t.outputs, {following: 1, **{r: 1 for r in moved}}, name)
 
     def test_stages_hold_the_resources_of_every_sector_the_robot_is_in(self):
+        """Original sectors with gradual release, whole merged sectors without it."""
         for name, mmrs in self.nets():
-            for agv in self.supervisors[name].agvs:
-                for curve_idx, sectors in agv.path_sectors.items():
-                    for sector in sectors:
-                        if sector.is_private:
-                            continue
-                        s_l = agv.coord.s(curve_idx, sector.t_l[0])
-                        s_u = agv.coord.s(curve_idx, sector.t_u[0])
+            agvs = self.supervisors[name].agvs
+            block_release = MMRSNet.from_agvs(agvs, gradual_release=False)
+            for agv in agvs:
+                for net, merged in ((mmrs, False), (block_release, True)):
+                    for s_l, s_u, resources in sector_spans(agv, merged):
                         for fraction in (0.01, 0.25, 0.5, 0.75, 0.99):
                             s = s_l + fraction * (s_u - s_l)
-                            held = mmrs.stage_at(agv.id, s).resources
-                            self.assertTrue(set(sector.resource_ids) <= held, f"{name} agv{agv.id} s={s:.3f}")
+                            held = net.stage_at(agv.id, s).resources
+                            self.assertTrue(resources <= held, f"{name} agv{agv.id} merged={merged} s={s:.3f}")
 
     def test_feasibility_witness_reaches_the_final_marking(self):
         for name, mmrs in self.nets():

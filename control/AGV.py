@@ -198,8 +198,9 @@ class AGV:
                 self.t = 1.0
                 self.state.status = "finished"
             else:
-                # Block transition if next curve opens with unowned collision sectors
-                blocked = any(
+                # Block transition if next curve opens with unowned collision sectors;
+                # under the net supervisor the horizon already limits the motion
+                blocked = self.horizon_s is None and any(
                     not s.is_private and s.t_l[0] <= 1e-9
                     and not all(r in self.state.PH for r in s.resource_ids)
                     for s in self.path_sectors.get(next_curve_idx, [])

@@ -6,10 +6,11 @@ import warnings
 from types import SimpleNamespace
 from unittest import mock
 
+from control.CollisionSectorDetector import Sector
 from control.MMRSNet import MMRSNet
 from control.NetSupervisor import NetSupervisor
 from control.StageTransitionControl import ControlMethod
-from tests.test_mmrs_net import crossing, robot
+from tests.test_mmrs_net import crossing, robot, sector_spans
 from tests.test_sector_layout import make_agv, prepared_supervisor
 
 
@@ -105,6 +106,21 @@ class NetSupervisorTest(unittest.TestCase):
             self.assertFalse(drive(supervisor, robots))
         self.assertEqual(supervisor.net.enabled_transitions(), [])
 
+    def test_gradual_release_lets_a_waiting_robot_in_before_the_block_is_left(self):
+        for gradual, expected in ((True, {"a"}), (False, set())):
+            first = robot(0, [(0, 2, 4, ["a"]), (0, 4, 6, ["b"])])
+            second = robot(1, [(0, 2, 3, ["a"])])
+            mmrs = MMRSNet.from_agvs([first, second], acquire_lookahead=0.0, gradual_release=gradual)
+            a, b = FakeRobot(0), FakeRobot(1)
+            supervisor = NetSupervisor(mmrs, [a, b])
+            a.s = 2.0
+            supervisor.update()
+            b.s = 2.0
+            supervisor.update()
+            a.s = 4.0
+            supervisor.update()
+            self.assertEqual(b.state.PH, expected, f"gradual={gradual}")
+
     def test_reset_restores_the_initial_state(self):
         robots = [FakeRobot(0), FakeRobot(1)]
         supervisor = NetSupervisor(crossing(lookahead=2.5), robots)
@@ -143,43 +159,59 @@ class HorizonMotionTest(unittest.TestCase):
         jumps = [a - b for a, b in zip(speeds, speeds[1:])]
         self.assertLess(max(jumps), 1.5 * 0.05 + 0.2)
 
+    def test_released_resources_do_not_block_the_next_curve(self):
+        agv = make_agv([[(0.0, 0.0), (2.5, 0.0), (5.0, 0.0)], [(5.0, 0.0), (7.5, 0.0), (10.0, 0.0)]])
+        # Merged sector across the curve boundary; "a" was released after its original sector
+        agv.path_sectors = {1: [Sector((0.0, 1), (0.5, 1), ["a", "b"])]}
+        agv.state.PH = {"b"}
+        agv.horizon_s = 10.0
+        for _ in range(400):
+            agv.step(0.05)
+        self.assertEqual(agv.state.status, "finished")
+
 
 class SimulationSafetyTest(unittest.TestCase):
 
-    SCENARIOS = ["two_parabolas_2.yaml", "three_circles.yaml", "twisted_path_1.yaml", "thesis_experiment_2.yaml"]
+    SCENARIOS = ["two_parabolas_2.yaml", "three_circles.yaml", "twisted_path_1.yaml", "thesis_experiment_2.yaml",
+                 "twisted_path_2.yaml"]
 
-    def simulate(self, name, max_steps=6000):
+    def check_run(self, name, gradual_release, max_steps=6000):
+        """Robots never pass the horizon, hold every sector they are in (original sectors with
+        gradual release, merged ones without), never share a resource, stay safe and finish."""
         with contextlib.redirect_stdout(io.StringIO()):
             sup = prepared_supervisor(name)
+            sup.gradual_release = gradual_release
+            sup.build_mmrs_net()
         sup.set_control_method(ControlMethod.DEFAULT)
-        zones = {agv.id: [(agv.coord.s(c, s.t_l[0]), agv.coord.s(c, s.t_u[0]), set(s.resource_ids))
-                          for c, sectors in agv.path_sectors.items() for s in sectors if not s.is_private]
-                 for agv in sup.agvs}
+        zones = {agv.id: sector_spans(agv, merged=not gradual_release) for agv in sup.agvs}
         for _ in range(max_steps):
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore", RuntimeWarning)
                 sup.step_all(0.05)
-            yield sup, zones
+            owners = {}
+            for agv in sup.agvs:
+                s = agv.get_s()
+                self.assertLessEqual(s, agv.horizon_s + 1e-9, name)
+                for res_id in agv.state.PH:
+                    self.assertNotIn(res_id, owners, name)
+                    owners[res_id] = agv.id
+                for s_l, s_u, resources in zones[agv.id]:
+                    if s_l + 1e-9 < s < s_u - 1e-9:
+                        self.assertTrue(resources <= agv.state.PH, f"{name} agv{agv.id} s={s:.3f}")
+            self.assertIsNotNone(sup.mmrs_net.sequential_order(), name)
             if sup.all_finished():
-                return
+                break
+        self.assertTrue(sup.all_finished(), name)
+        self.assertEqual(sup.collision_count, 0, name)
+        self.assertEqual(sup.mmrs_net.net.marking, sup.mmrs_net.final_marking, name)
 
-    def test_robots_hold_their_zones_never_pass_the_horizon_and_finish(self):
+    def test_gradual_release_is_safe(self):
         for name in self.SCENARIOS:
-            for sup, zones in self.simulate(name):
-                owners = {}
-                for agv in sup.agvs:
-                    s = agv.get_s()
-                    self.assertLessEqual(s, agv.horizon_s + 1e-9, name)
-                    for res_id in agv.state.PH:
-                        self.assertNotIn(res_id, owners, name)
-                        owners[res_id] = agv.id
-                    for s_l, s_u, resources in zones[agv.id]:
-                        if s_l + 1e-9 < s < s_u - 1e-9:
-                            self.assertTrue(resources <= agv.state.PH, f"{name} agv{agv.id} s={s:.3f}")
-                self.assertIsNotNone(sup.mmrs_net.sequential_order(), name)
-            self.assertTrue(sup.all_finished(), name)
-            self.assertEqual(sup.collision_count, 0, name)
-            self.assertEqual(sup.mmrs_net.net.marking, sup.mmrs_net.final_marking, name)
+            self.check_run(name, gradual_release=True)
+
+    def test_block_release_is_safe(self):
+        for name in self.SCENARIOS[:3]:
+            self.check_run(name, gradual_release=False)
 
     def test_invalid_scenario_is_not_simulated(self):
         with contextlib.redirect_stdout(io.StringIO()):

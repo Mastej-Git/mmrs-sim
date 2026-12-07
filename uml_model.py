@@ -153,6 +153,7 @@ class StageTransitionControl {
     +mmrs_net : MMRSNet
     +feasibility : FeasibilityReport
     +net_supervisor : NetSupervisor
+    +gradual_release : bool
     --
     +set_control_method(method)
     +load_agvs(loaded_agvs)
@@ -362,7 +363,7 @@ class MMRSNet {
     +resources : list<str>
     +final_marking : Marking
     --
-    +{static} from_agvs(agvs, acquire_lookahead) : MMRSNet
+    +{static} from_agvs(agvs, acquire_lookahead, gradual_release) : MMRSNet
     +stage_index(robot_id, marking) : int
     +stage(robot_id, marking) : Stage
     +stage_at(robot_id, s) : Stage
@@ -412,6 +413,8 @@ class Block {
     +s_u : float
     +resources : frozenset
     +parts : tuple
+    --
+    +exits(gradual) : dict<resource_id, float>
 }
 
 class Stage {

@@ -69,6 +69,9 @@ class StageTransitionControl:
         self.mmrs_net: MMRSNet | None = None
         self.feasibility: FeasibilityReport | None = None
         self.net_supervisor: NetSupervisor | None = None
+        # Release each resource of a merged block once its original sector is passed,
+        # not at the block exit; read when the net is built
+        self.gradual_release: bool = True
 
     def set_control_method(self, method: ControlMethod) -> None:
         self.control_method = method
@@ -96,7 +99,7 @@ class StageTransitionControl:
         self.build_mmrs_net()
 
     def build_mmrs_net(self) -> None:
-        self.mmrs_net = MMRSNet.from_agvs(self.agvs)
+        self.mmrs_net = MMRSNet.from_agvs(self.agvs, gradual_release=self.gradual_release)
         self.feasibility = self.mmrs_net.check_feasibility()
         if not self.feasibility.feasible:
             print(f"[MMRS net] {self.feasibility.verdict}: {self.feasibility.reason}")
