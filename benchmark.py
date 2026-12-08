@@ -64,7 +64,6 @@ def _simulate(sup: StageTransitionControl, mode: ControlMethod, max_time: float,
     collision_events = []
 
     best_pos = {agv.id: 0.0 for agv in sup.agvs}
-    best_bypass = {agv.id: 0.0 for agv in sup.agvs}
     finish_step = {}
     wait_steps = 0
     double_held_steps = 0
@@ -83,7 +82,6 @@ def _simulate(sup: StageTransitionControl, mode: ControlMethod, max_time: float,
                 "time": round(step * DT, 2),
                 "pair": f"{a}-{b}",
                 "status": [agv_a.state.status, agv_b.state.status],
-                "bypass": [agv_a.bypass_active, agv_b.bypass_active],
             })
 
         for agv in sup.agvs:
@@ -98,12 +96,6 @@ def _simulate(sup: StageTransitionControl, mode: ControlMethod, max_time: float,
             if pos > best_pos[agv.id] + PROGRESS_EPS:
                 best_pos[agv.id] = pos
                 last_progress = step
-            if agv.bypass_active:
-                if agv.bypass_t > best_bypass[agv.id] + PROGRESS_EPS:
-                    best_bypass[agv.id] = agv.bypass_t
-                    last_progress = step
-            else:
-                best_bypass[agv.id] = 0.0
 
         if check_exclusion and _has_double_held_resource(sup):
             double_held_steps += 1
@@ -155,7 +147,6 @@ def _simulate(sup: StageTransitionControl, mode: ControlMethod, max_time: float,
                 "curve": agv.state.current_curve_idx,
                 "t": round(agv.state.current_t, 4),
                 "status": agv.state.status,
-                "bypass_active": agv.bypass_active,
                 "held": sorted(agv.state.PH) if check_exclusion else [],
                 "requested": sorted(agv.state.R) if check_exclusion else [],
             }

@@ -52,18 +52,6 @@ class ScenarioLayoutTest(unittest.TestCase):
                     for (_, end), (start, _) in zip(spans, spans[1:]):
                         self.assertLessEqual(start, end + 1e-9, f"{name} agv{agv.id} {res_id} split: {spans}")
 
-    def test_release_point_lies_at_the_end_of_the_resource_stretch(self):
-        for name, sup in self.supervisors.items():
-            for agv in sup.agvs:
-                used = {r for sectors in agv.path_sectors.values() for s in sectors for r in s.resource_ids}
-                self.assertEqual(set(agv.resource_exit_s), used, name)
-                for curve_idx, sectors in agv.path_sectors.items():
-                    for s in sectors:
-                        for res_id in s.resource_ids:
-                            self.assertGreaterEqual(
-                                agv.resource_exit_s[res_id],
-                                agv.coord.s(curve_idx, s.t_u[0]) - 0.001 * agv.coord.lengths[curve_idx] - 1e-9)
-
     def test_every_colliding_position_pair_shares_a_resource(self):
         grid = np.linspace(0, 1, 150)
         for name, sup in self.supervisors.items():
@@ -99,36 +87,6 @@ class GlobalMergeTest(unittest.TestCase):
 
         self.assertEqual(agv.path_sectors[0][0].resource_ids, ["start"])
         self.assertEqual(agv.path_sectors[1][0].resource_ids, ["end"])
-
-
-class ReleasePassedResourcesTest(unittest.TestCase):
-
-    def setUp(self):
-        self.sup = StageTransitionControl()
-        self.agv = make_agv([[(0, 0), (5, 0), (10, 0)], [(10, 0), (15, 0), (20, 0)]])
-        self.agv.path_sectors = {0: [Sector((0.5, 0), (0.9995, 0), ["r"])],
-                                 1: [Sector((0.0, 1), (1.0, 1), [])]}
-        self.sup.agvs = [self.agv]
-        self.sup.ram.register_collision_pair("r", 0, 1)
-        self.sup.build_release_schedule()
-        self.sup.ram.global_resources["r"].get_access(self.agv.id)
-        self.agv.state.R = {"r"}
-        self.agv.state.PH = {"r"}
-
-    def test_resource_is_released_after_jumping_to_the_next_curve(self):
-        self.agv.state.current_curve_idx, self.agv.state.current_t = 1, 0.01
-
-        self.sup._release_passed_resources(self.agv)
-
-        self.assertEqual(self.agv.state.PH, set())
-        self.assertEqual(self.sup.ram.global_resources["r"].priority_list, [])
-
-    def test_resource_is_kept_inside_the_sector(self):
-        self.agv.state.current_curve_idx, self.agv.state.current_t = 0, 0.8
-
-        self.sup._release_passed_resources(self.agv)
-
-        self.assertEqual(self.agv.state.PH, {"r"})
 
 
 if __name__ == "__main__":

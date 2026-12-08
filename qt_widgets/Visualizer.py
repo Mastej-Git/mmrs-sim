@@ -244,12 +244,6 @@ class Visualizer(FigureCanvas):
             csector.remove()
         self._drawn_elements['csectors'].clear()
 
-    def draw_one_coll_sector(self) -> None:
-        sec1, sec2 = self.supervisor.col_sectors[0]
-        self.draw_sector_on_curve(sec1.addresses[0], sec1.t_l[0], sec1.t_u[0])
-        self.draw_sector_on_curve(sec2.addresses[1], sec2.t_l[0], sec2.t_u[0])
-        self.supervisor.col_sectors.pop(0)
-
     def draw_agents(self, i: int, add_id: bool) -> None:
 
         agv = patches.Circle(
@@ -305,10 +299,6 @@ class Visualizer(FigureCanvas):
             self.supervisor.print_collision_summary()
 
         self._draw_bypass_arcs()
-
-        # for res_id, res_obj in self.supervisor.ram.global_resources.items():
-        #     if len(res_obj.priority_list) > 0:
-        #         print(f"Zasób {res_id} zajęty przez: {res_obj.priority_list}")
 
         self.draw()
 

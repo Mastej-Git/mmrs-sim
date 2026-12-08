@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Python-3.10+-blue.svg" alt="Python"/>
+  <img src="https://img.shields.io/badge/Python-3.13+-blue.svg" alt="Python"/>
   <img src="https://img.shields.io/badge/Framework-PyQt5-green.svg" alt="PyQt5"/>
   <img src="https://img.shields.io/badge/License-Academic-orange.svg" alt="License"/>
   <img src="https://img.shields.io/badge/Status-In%20Development-yellow.svg" alt="Status"/>
@@ -17,7 +17,8 @@
   <a href="#installation">Installation</a> •
   <a href="#usage">Usage</a> •
   <a href="#configuration">Configuration</a> •
-  <a href="#architecture">Architecture</a>
+  <a href="#architecture">Architecture</a> •
+  <a href="#benchmark-and-tests">Benchmark</a>
 </p>
 
 ---
@@ -26,9 +27,13 @@
 
 **MMRS Simulator** is a research-oriented simulation platform developed as part of a Master's thesis at [Wrocław University of Science and Technology](https://pwr.edu.pl/en/). The application provides a comprehensive environment for simulating **Multi-Mobile Robot Systems (MMRS)** with focus on:
 
-- **Deadlock Avoidance** — Safe resource allocation using Banker's algorithm
-- **Trajectory Optimization** — Smooth path generation with quadratic Bézier curves  
-- **Performance Analysis** — Real-time metrics for system evaluation
+- **Deadlock Avoidance** — a supervisor driven by a Petri net of the system, granting shared
+  zones only when the resulting state is safe (banker's check)
+- **Dynamic Route Reconfiguration** — detours around occupied zones inserted into the net at
+  run time as one checked transaction
+- **Trajectory Generation** — smooth paths built from quadratic Bézier curves
+- **Performance Analysis** — real-time metrics in the GUI and a headless benchmark of all
+  scenarios and control methods
 
 <p align="center">
   <img src="docs/figures/sim1.png" alt="Simulation View" width="800"/>
@@ -40,7 +45,7 @@
 
 ### Collision Sector Detection
 
-The simulator automatically detects and visualizes potential collision zones between robot trajectories, enabling proactive conflict resolution.
+The simulator detects the stretches of the paths where two robots could collide and turns each of them into a shared resource that only one robot may hold at a time.
 
 <p align="center">
   <img src="docs/figures/deadlock.png" alt="Collision Sectors" width="700"/>
@@ -60,7 +65,7 @@ Monitor individual robot performance and system-wide metrics during simulation e
 
 ### Path creation
 
-If path of the robot is not defined the robot automatically creates the path using Bezier curves bazed on the marked points.
+A robot's path is built automatically from its marked points as a chain of quadratic Bézier curves.
 
 <p align="center">
   <img src="docs/figures/path_bezier.png" alt="Bezier curve path" width="700"/>
@@ -73,19 +78,22 @@ If path of the robot is not defined the robot automatically creates the path usi
 | Feature | Description |
 |---------|-------------|
 | **Path Planning** | Automatic path generation using quadratic Bézier curves |
-| **Collision Detection** | Real-time detection of potential collision sectors |
-| **Deadlock Avoidance** | Banker's algorithm implementation for safe resource allocation |
-| **Resource Management** | Priority-based allocation with request/release protocol |
+| **Collision Detection** | Collision sectors of every pair of robot paths, used as shared resources |
+| **Petri Net Model** | MMRS net with one place per resource and a stage lattice per robot |
+| **Deadlock Avoidance** | First come, first served grants filtered by a banker's check on the net marking |
+| **Feasibility Check** | Each scenario is classified as feasible, infeasible or invalid before the run |
+| **Dynamic Bypass** | Detours around blocked zones, committed only when the new net state is safe |
 | **Performance Metrics** | Individual and system completion time measurement |
-| **Visual Debugging** | Interactive visualization of paths, control points, and sectors |
+| **Visual Debugging** | Paths, control points, sectors, detours and a live view of the net marking |
+| **Benchmark** | Headless runs of every scenario and control method with result comparison |
 | **YAML Configuration** | Flexible robot configuration for easy scenario setup |
 
 ## Installation
 
 ### Prerequisites
 
-- Python 3.10+
-- Poetry (dependency management)
+- Python 3.13+
+- [uv](https://docs.astral.sh/uv/) (dependency management)
 
 ### Quick Start
 
@@ -93,29 +101,41 @@ If path of the robot is not defined the robot automatically creates the path usi
 git clone https://github.com/Mastej-Git/mmrs-sim.git
 cd mmrs-sim
 
-make setup-env
-poetry env activate
+uv sync
 make run
 ```
 
-### Manual Installation
+### Make Targets
 
-```bash
-curl -sSL https://install.python-poetry.org | python3 -
-
-poetry install
-poetry shell
-python main.py
-```
+| Target | Command |
+|--------|---------|
+| `make run` | Start the GUI |
+| `make test` | Run the unit tests |
+| `make benchmark` | Run the benchmark and compare it with `benchmark_results/baseline.json` |
+| `make ruff_check` | Lint the code |
 
 ## Usage
 
 ### Simulation Workflow
 
 ```
-1. Load AGVs    →    2. Run Simulation    →    3. Analyze Results
-   (YAML config)        (Real-time view)         (Statistics tab)
+1. Choose method  →  2. Load AGVs  →  3. Run Simulation  →  4. Analyze Results
+   (control panel)     (YAML config)     (Real-time view)      (Statistics tab)
 ```
+
+The sector layout and the Petri net are built when a scenario is loaded, so the control
+method has to be chosen before loading.
+
+### Control Methods
+
+| Method | Description |
+|--------|-------------|
+| **Default** | Petri net supervisor: robots request the shared zones ahead of them and wait for a safe grant |
+| **Dynamic** | Default supervision with detours around zones held by other robots, when waiting would take longer |
+| **No Collision** | No coordination; robots drive their paths freely (lower bound of the completion time) |
+
+Scenarios whose paths start or end inside a collision sector are reported as invalid and
+are not run by the supervisor.
 
 ### Controls
 
@@ -123,15 +143,29 @@ python main.py
 |--------|--------|
 | **Run** | Start/resume simulation |
 | **Pause** | Pause simulation and timing |
-| **Reset** | Reset robots to initial positions |
+| **Reset** | Reset robots to initial positions (detours are removed) |
 
 ### Keyboard Shortcuts
 
 | Key | Action |
 |-----|--------|
 | `Space` | Start/Stop simulation |
+| `→` | One simulation step |
 | `R` | Full reset |
 | `Q` | Quit application |
+
+### Supervisor Debug Panel
+
+The panel on the left shows the state of the net supervisor while the simulation runs:
+
+- **Petri net** — feasibility verdict, net size, free resources, the queue of pending
+  requests, requests refused by the banker's check, bypass statistics and whether the
+  P-invariants hold;
+- **per robot** — status, speed, position on the path, the stage place marked in the net,
+  held and requested resources, and the permitted horizon.
+
+**Print All Info** prints the full marking, the acquisitions and releases on every route
+and the sector layout to the console.
 
 ## Configuration
 
@@ -143,8 +177,6 @@ python main.py
 | **Show Mid Points** | Display control points of Bézier curves |
 | **Show Lines** | Display connection lines between control points |
 | **Show Coll Sectors** | Highlight collision sectors on paths |
-
-## Configuration
 
 ### Robot Definition (YAML)
 
@@ -196,18 +228,24 @@ agvs:
                               │
                               ▼
 ┌─────────────────────────────────────────────────────────────┐
-│                  Supervisor (DES Layer)                     │
+│           Supervisor (DES Layer, StageTransitionControl)    │
 │  ┌──────────────┐  ┌──────────────┐  ┌──────────────────┐   │
-│  │     RAM      │  │  Collision   │  │  Path Creation   │   │
-│  │  (Resource   │  │   Sector     │  │   Algorithm      │   │
-│  │  Allocation) │  │  Detection   │  │  (Bézier)        │   │
+│  │ Path Creation│  │  Collision   │  │     MMRSNet      │   │
+│  │   (Bézier)   │─▶│   Sector     │─▶│   (Petri net,    │   │
+│  │              │  │  Detection   │  │   feasibility)   │   │
 │  └──────────────┘  └──────────────┘  └──────────────────┘   │
+│  ┌──────────────────────────┐  ┌────────────────────────┐   │
+│  │      NetSupervisor       │  │      RouteBypass       │   │
+│  │ (grants, banker's check, │◀─│ (detours as net        │   │
+│  │  horizons)               │  │  transactions)         │   │
+│  └──────────────────────────┘  └────────────────────────┘   │
 └─────────────────────────────────────────────────────────────┘
                               │
                               ▼
 ┌─────────────────────────────────────────────────────────────┐
 │                   Robot Control Layer                       │
-│         StagePassControl  +  RobotMotionControl             │
+│   StagePassControl (speed profile up to the horizon)        │
+│   + RobotMotionControl (acceleration limit)                 │
 └─────────────────────────────────────────────────────────────┘
                               │
                               ▼
@@ -225,15 +263,66 @@ Trajectories are generated using **quadratic Bézier curves**:
 
 $$B(t) = (1-t)^2 P_0 + 2(1-t)t P_1 + t^2 P_2, \quad t \in [0, 1]$$
 
-### Velocity Profile
+### Collision Sectors
 
-Adaptive velocity based on kinematic constraints:
+For every pair of curves of two robots the parameter pairs $(t_1, t_2)$ at which the robot
+discs would overlap are found and clustered. Each cluster is a **resource** of capacity one,
+and its projections on the two paths are the **collision sectors**. Sectors close to each other
+on one path are merged; the remaining stretches are private. Robots have to start and end
+in private stretches.
 
-$$v_{max} = \sqrt{v_{end}^2 + 2 \cdot a_{max} \cdot d_{remaining}}$$
+### MMRS Petri Net
 
-### Deadlock Avoidance
+The system is modelled by an S³PR-like Petri net:
 
-Banker's algorithm ensures safe resource allocation by verifying that granting a resource request does not lead to a deadlock state.
+- one place per resource, marked while the resource is free;
+- per robot, a lattice of **stage places** $a_i r_j$: the robot has done $i$ acquisitions and
+  $j$ releases and holds the corresponding resources;
+- **acquisition** transitions (controllable) take the tokens of a group of touching
+  sectors, requested a braking distance before its entry;
+- **release** transitions (uncontrollable) return a resource when the robot passes the
+  end of the last original sector using it (gradual release).
+
+The P-invariants — every resource plus the stages holding it carry one token, every robot
+has one stage token — encode mutual exclusion and are checked in the debug panel.
+
+### Supervision
+
+In every cycle the supervisor fires the releases the robots have passed, queues the
+requests of robots that reached their request points and grants them first come, first
+served when the acquisition is enabled and the marking after firing is **safe**: by a
+banker's check there is an order in which the robots can drive to their ends one at a time.
+A waiting robot holds nothing, and each robot may move up to its **horizon** — the entry of
+its next ungranted group — so the speed profile brakes to a stop there:
+
+$$v \le \min\left(v_{max},\ \sqrt{v_{end}^2 + 2 a_{max} d_{end}},\ \sqrt{2 a_{max} (s_{horizon} - s)}\right)$$
+
+Before the run the net is classified as **feasible** (a safe order exists), **infeasible**
+(no robot can finish) or **invalid** (a path starts or ends inside a collision sector).
+
+### Dynamic Bypass
+
+With the Dynamic method a robot whose request is refused may leave its path for a detour
+around the blocked zone: a quadratic B-spline offset to either side (turns up to 75°) that
+rejoins the path past the zone. A detour is tried only if the robot would otherwise wait
+longer than the detour takes in addition. The sectors of the robots it concerns and the net
+are rebuilt, and every robot is mapped to a stage of the new net by its position. The new
+net is committed only if no resource is held twice, no granted permission is revoked, the
+marking is safe and the robot can continue along the detour; otherwise nothing changes.
+
+## Benchmark and Tests
+
+```bash
+make test                                   # unit tests
+make benchmark                              # all scenarios × all methods, compared with the baseline
+uv run python3.13 benchmark.py --modes DEFAULT DYNAMIC agvs_desc/six_circles.yaml
+uv run python3.13 benchmark.py --block-release --block-acquisition   # whole merged blocks
+```
+
+`benchmark.py` runs each scenario without the GUI and reports makespan, flowtime, waiting
+time, collisions, held resources, safety denials and bypass statistics. Results are written
+to `benchmark_results/latest.json`; `--compare FILE` lists the runs that got better or worse.
+Runs are deterministic.
 
 ## Project Structure
 
@@ -241,18 +330,26 @@ Banker's algorithm ensures safe resource allocation by verifying that granting a
 mmrs-simulator/
 ├── main.py                      # Entry point
 ├── GUI.py                       # Main window (layout, wiring, theme)
+├── benchmark.py                 # Headless benchmark of all scenarios
+├── generate_scenario.py         # Random valid scenario generator
+├── uml_model.py                 # Class diagram (rendered by the public PlantUML server)
 ├── control/
 │   ├── AGV.py                   # Robot model
 │   ├── RobotState.py            # State management
 │   ├── RobotMotionControl.py    # Velocity control
 │   ├── StagePassControl.py      # Speed profile
-│   ├── StageTransitionControl.py # Supervisor
-│   ├── Resource.py              # Shared resources
-│   ├── PathGenerator.py # Bézier paths
-│   └── CollisionSectorDetector.py
+│   ├── StageTransitionControl.py # Supervisor: layout, net, simulation step
+│   ├── PathGenerator.py         # Bézier paths
+│   ├── PathCoordinate.py        # Arc-length coordinate along a path
+│   ├── CollisionSectorDetector.py
+│   ├── MMRSNet.py               # Petri net of the system, feasibility check
+│   ├── NetSupervisor.py         # Grants, banker's check, horizons
+│   ├── RouteBypass.py           # Dynamic detours as net transactions
+│   ├── RandomMarkedStatesGenerator.py
+│   └── petri_nets/              # Generic Petri net (places, transitions, markings)
 ├── qt_widgets/
 │   ├── ControlPanel.py          # Right-hand control panel
-│   ├── DebugPanel.py            # "AGV Debug" panel
+│   ├── DebugPanel.py            # Supervisor debug panel (net marking)
 │   ├── SimulationTab.py         # Toolbar + visualization
 │   ├── StatisticsTab.py         # System and robot times
 │   ├── ShowElementsController.py # "Show elements" buttons
@@ -260,9 +357,13 @@ mmrs-simulator/
 │   └── Visualizer.py            # Visualization
 ├── utils/
 │   ├── YamlAGVLoader.py
+│   ├── MapLoader.py
 │   ├── StyleSheetLight.py
 │   └── StyleSheetDark.py
-├── agvs_desc/                   # Robot configs
+├── tests/                       # Unit tests
+├── agvs_desc/                   # Robot configs (scenarios)
+├── maps/                        # Occupancy maps
+├── benchmark_results/           # Benchmark baseline
 └── docs/figures/                # Screenshots
 ```
 
@@ -270,15 +371,15 @@ mmrs-simulator/
 
 | Tool | Purpose |
 |------|---------|
-| [Poetry](https://python-poetry.org/) | Dependency management |
+| [uv](https://docs.astral.sh/uv/) | Dependency management |
 | [Ruff](https://docs.astral.sh/ruff/) | Linting & formatting |
 | [PyQt5](https://pypi.org/project/PyQt5/) | GUI framework |
 | [Matplotlib](https://matplotlib.org/) | Visualization |
 
 ## Roadmap
 
-- [ ] Petri net-based DES abstraction
-- [ ] Dynamic path replanning
+- [x] Petri net-based DES abstraction
+- [x] Dynamic path replanning
 - [ ] Multi-objective optimization
 - [ ] ROS 2 integration
 - [ ] Extended algorithm comparison

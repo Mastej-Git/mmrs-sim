@@ -24,9 +24,6 @@ class Sector:
             parts = [] if self.is_private else [(t_l[0], t_u[0], list(resource_ids))]
         self.parts = parts
 
-        self.t_query = None
-        self.t_critical = None
-
     def __str__(self) -> str:
         return f"t_l: {self.t_l}, t_u: {self.t_u}, resource_id: {self.resource_ids}, is_private: {self.is_private}"
 

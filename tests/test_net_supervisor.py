@@ -6,7 +6,6 @@ import warnings
 from types import SimpleNamespace
 from unittest import mock
 
-from control.CollisionSectorDetector import Sector
 from control.MMRSNet import MMRSNet
 from control.NetSupervisor import NetSupervisor
 from control.StageTransitionControl import ControlMethod
@@ -21,7 +20,7 @@ class FakeRobot:
         self.id = robot_id
         self.s = 0.0
         self.total = total
-        self.horizon_s = None
+        self.horizon_s = math.inf
         self.state = SimpleNamespace(status="running", PH=set(), R=set())
 
     def get_s(self):
@@ -172,16 +171,6 @@ class HorizonMotionTest(unittest.TestCase):
         # Braking follows the profile, the horizon clamp never cuts a fast robot
         jumps = [a - b for a, b in zip(speeds, speeds[1:])]
         self.assertLess(max(jumps), 1.5 * 0.05 + 0.2)
-
-    def test_released_resources_do_not_block_the_next_curve(self):
-        agv = make_agv([[(0.0, 0.0), (2.5, 0.0), (5.0, 0.0)], [(5.0, 0.0), (7.5, 0.0), (10.0, 0.0)]])
-        # Merged sector across the curve boundary; "a" was released after its original sector
-        agv.path_sectors = {1: [Sector((0.0, 1), (0.5, 1), ["a", "b"])]}
-        agv.state.PH = {"b"}
-        agv.horizon_s = 10.0
-        for _ in range(400):
-            agv.step(0.05)
-        self.assertEqual(agv.state.status, "finished")
 
 
 class SimulationSafetyTest(unittest.TestCase):

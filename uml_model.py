@@ -56,11 +56,14 @@ class AnimatedButton
 class DebugPanel {
     -_supervisor : StageTransitionControl
     -_timer : QTimer
+    -_net_entry : net group box
+    -_entries : dict<robot_id, AGV group box>
     --
     +init_robot_entries()
     +refresh()
     +print_all_info()
     +apply_theme(theme)
+    -_refresh_net()
 }
 
 class StatisticsTab {
@@ -115,6 +118,7 @@ class Visualizer {
     +draw_coll_sectors()
     +draw_agents(i, add_id)
     +update_position_forward()
+    -_draw_bypass_arcs()
     +reset_simulation()
     +reset_visualizer()
 }
@@ -143,7 +147,6 @@ enum ControlMethod {
 
 class StageTransitionControl {
     +agvs : list<AGV>
-    +ram : RAM
     +ran_marked_states_gen : RandomMarkedStatesGenerator
     +path_creator : PathGenerator
     +col_det_alg : CollisionSectorDetector
@@ -166,40 +169,15 @@ class StageTransitionControl {
     +raw_sectors(agv, labels, paths) : (dict, set)
     +layout_sectors(agv)
     +merge_agv_sectors()
+    +merge_agv_sectors1()
     +global_merge()
-    +build_private_sectors()
-    +build_release_schedule()
     +build_mmrs_net()
-    +process_agv_step(agv)
     +step_all(dt)
     +all_finished() : bool
     +reset_all()
     +reset_supervisor()
-    -_release_passed_resources(agv)
-    -_try_activate_bypass(agv)
-    -_check_virtual_collisions()
+    -_restore_initial_layout()
     -_check_physical_collisions()
-    -_break_priority_deadlock()
-    -is_state_safe(robot_id, access, release) : bool
-}
-
-class RAM {
-    +global_resources : dict<id, Resource>
-    +private_resources : dict<agv_id, dict>
-    --
-    +register_collision_pair(res_id, agv1, agv2)
-    +register_private_sector(agv_id, curve_idx, sector)
-}
-
-class Resource {
-    +id
-    +paths : tuple
-    +priority_list : list
-    --
-    +get_access(robot_id)
-    +release(robot_id)
-    +is_first(robot_id) : bool
-    +get_position(robot_id) : int
 }
 
 class AGV {
@@ -214,18 +192,15 @@ class AGV {
     +path_sectors : dict<int, list<Sector>>
     +path_lengths : list
     +coord : PathCoordinate
-    +resource_exit_s : dict<id, float>
     +horizon_s : float
     +state : RobotState
     +stage_pass : StagePassControl
     +motion_controller : RobotMotionControl
-    +bypass_active : bool
-    +bypass_curve : list
     --
     +init_path_lengths()
     +get_s() : float
     +add_sector_to_curve(curve_idx, sector)
-    +get_current_curve_sectors()
+    +update_position(t, curve_idx)
     +get_render_pos() : ndarray
     +step(dt)
     +reset()
@@ -242,11 +217,6 @@ class RobotState {
     +R : set
     +PH : set
     --
-    +needs_resources() : list
-    +is_inside_owned_sector(sectors) : bool
-    +is_inside_any_sector(sectors) : tuple
-    +check_for_events(sectors) : tuple
-    +in_private_sector(sectors) : bool
     +reset()
 }
 
@@ -274,8 +244,6 @@ class Sector {
     +resource_ids : list
     +is_private : bool
     +parts : list
-    +t_query : float
-    +t_critical : float
 }
 
 class PathCoordinate {
@@ -300,13 +268,6 @@ class CollisionSectorDetector {
 class PathGenerator {
     +create_path(marked_states, orientation, radius) : list
     +bezier_tangent(t, verts) : tuple
-}
-
-class DynamicPathReconfigurator {
-    +length_margin : float
-    --
-    +plan_two_cubics(P0, P3, obs_center, safe_dist, T0, T3, T_mid) : list
-    -_bypass_normal(P0, obs_center, T0) : ndarray
 }
 
 class RandomMarkedStatesGenerator {
@@ -511,24 +472,18 @@ ScenarioLoader --> Visualizer
 ScenarioLoader *-- YamlAGVLoader
 ScenarioLoader *-- FileDialog
 ScenarioLoader *-- MapLoader
-DebugPanel --> StageTransitionControl : reads AGV state
+DebugPanel --> StageTransitionControl : reads net marking and AGV state
 StatisticsTab --> StageTransitionControl : reads AGV state
 
 ' --- Visualizer owns the supervisor ---
 Visualizer *-- StageTransitionControl
 
 ' --- Supervisor composition (control core) ---
-StageTransitionControl *-- RAM
 StageTransitionControl *-- PathGenerator
 StageTransitionControl *-- CollisionSectorDetector
-StageTransitionControl *-- DynamicPathReconfigurator
 StageTransitionControl *-- RandomMarkedStatesGenerator
 StageTransitionControl o-- AGV
 StageTransitionControl ..> ControlMethod
-
-' --- RAM holds resources and sectors ---
-RAM o-- Resource
-RAM o-- Sector
 
 ' --- AGV composition ---
 AGV *-- RobotState
@@ -572,6 +527,7 @@ RouteBypass --> StageTransitionControl : rebuilds layouts
 RouteBypass ..> Reconfiguration : creates
 Reconfiguration *-- MMRSNet
 RouteBypass ..> NetSupervisor : replaces on commit
+Visualizer ..> RouteBypass : draws detours
 
 @enduml
 """
