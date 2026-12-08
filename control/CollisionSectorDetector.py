@@ -93,18 +93,30 @@ class CollisionSectorDetector:
         """Conflict clusters of two curves as paired sectors, one resource per cluster.
 
         sectors1[k] and sectors2[k] are the parameter ranges of cluster k on curve 1
-        and curve 2. A coarse grid finds windows around every cluster and a fine grid
-        inside each window bounds it. Both grids flag a node when the distance is
-        below R plus the Lipschitz margin of the grid spacing, so every point closer
-        than R lies inside a returned sector (the bounds are conservative by at most
-        about FINE_MARGIN metres).
+        and curve 2.
+        """
+        sectors1, sectors2 = [], []
+        for k, (tl, tu, vl, vu) in enumerate(self.curve_pair_boxes(verts1, verts2, r1, r2, emergency_factor)):
+            resource_id = self.get_resource_key(agv1_id, c1_idx, agv2_id, c2_idx, k)
+            sectors1.append(Sector((tl, c1_idx), (tu, c1_idx), [resource_id]))
+            sectors2.append(Sector((vl, c2_idx), (vu, c2_idx), [resource_id]))
+
+        return sectors1, sectors2
+
+    def curve_pair_boxes(self, verts1, verts2, r1: float, r2: float, emergency_factor: float = 1.1) -> list[tuple]:
+        """Parameter boxes (tl, tu, vl, vu) of the conflict clusters of two curves.
+
+        A coarse grid finds windows around every cluster and a fine grid inside each
+        window bounds it. Both grids flag a node when the distance is below R plus the
+        Lipschitz margin of the grid spacing, so every point closer than R lies inside
+        a returned box (the bounds are conservative by at most about FINE_MARGIN metres).
         """
         R = (r1 + r2) * emergency_factor
 
         aabb1_min, aabb1_max = self.get_bezier_aabb(verts1, padding=R)
         aabb2_min, aabb2_max = self.get_bezier_aabb(verts2)
         if not (np.all(aabb1_max >= aabb2_min) and np.all(aabb2_max >= aabb1_min)):
-            return [], []
+            return []
 
         speed1, speed2 = bezier_max_speed(verts1), bezier_max_speed(verts2)
         windows = self._cluster_boxes(verts1, verts2, R, speed1, speed2,
@@ -115,14 +127,7 @@ class CollisionSectorDetector:
             n_t = self._fine_grid_n(t_win, speed1)
             n_v = self._fine_grid_n(v_win, speed2)
             boxes += self._cluster_boxes(verts1, verts2, R, speed1, speed2, t_win, v_win, n_t, n_v)
-
-        sectors1, sectors2 = [], []
-        for k, (tl, tu, vl, vu) in enumerate(self._merge_overlapping_boxes(boxes)):
-            resource_id = self.get_resource_key(agv1_id, c1_idx, agv2_id, c2_idx, k)
-            sectors1.append(Sector((tl, c1_idx), (tu, c1_idx), [resource_id]))
-            sectors2.append(Sector((vl, c2_idx), (vu, c2_idx), [resource_id]))
-
-        return sectors1, sectors2
+        return self._merge_overlapping_boxes(boxes)
 
     COARSE_GRID_N = 40
     FINE_MARGIN = 0.02

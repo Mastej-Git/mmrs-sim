@@ -106,6 +106,16 @@ class RobotRoute:
         counts = (sum(e.s <= s for e in self.acquisitions), sum(e.s <= s for e in self.releases))
         return next(stage for stage in self.stages if (stage.acquired, stage.released) == counts)
 
+    def stage_with(self, acquired: int, released: int) -> Stage | None:
+        return next((stage for stage in self.stages if (stage.acquired, stage.released) == (acquired, released)), None)
+
+    def occupancy_stage(self, s: float) -> Stage | None:
+        """Stage of a robot at s that holds only the blocks it is inside: every block entered
+        before s acquired, every release at or before s passed. None if no stage matches."""
+        acquired = sum(e.ref_s + POSITION_EPS < s for e in self.acquisitions)
+        released = sum(e.s - POSITION_EPS <= s for e in self.releases)
+        return self.stage_with(acquired, released)
+
 
 @dataclass(frozen=True)
 class FeasibilityReport:
@@ -285,9 +295,13 @@ class MMRSNet:
     @property
     def final_marking(self) -> Marking:
         """Every robot at the end of its path; resources it parks on stay taken."""
-        tokens = {route.final_stage.place: 1 for route in self.routes.values()}
-        parked = set().union(*(route.final_stage.resources for route in self.routes.values()))
-        tokens.update({res_id: 1 for res_id in self.resources if res_id not in parked})
+        return self.marking_of({robot_id: route.final_stage for robot_id, route in self.routes.items()})
+
+    def marking_of(self, stages: dict[int, Stage]) -> Marking:
+        """Marking with every robot in the given stage and every resource it does not hold free."""
+        tokens = {stage.place: 1 for stage in stages.values()}
+        held = set().union(*(stage.resources for stage in stages.values()))
+        tokens.update({res_id: 1 for res_id in self.resources if res_id not in held})
         return Marking(tokens)
 
     def stage_index(self, robot_id: int, marking: Marking | None = None) -> int:

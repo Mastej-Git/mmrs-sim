@@ -10,7 +10,8 @@ class StagePassControl:
 
     Speed profile (per curve):
       - Trapezoidal: accelerate from min_speed at t=0, decelerate to
-        end_speed before t=1 (0 on the last curve, min_speed otherwise).
+        end_speed before t=1 (0 on the last curve, min_speed otherwise);
+        curves joined smoothly (robot.smooth_joints) count as one.
       - Sector-aware: additionally brake to 0 at t_critical of any upcoming
         conflict sector whose resources have not yet been granted (PH).
         If the robot is already past t_critical without the resources, the
@@ -49,7 +50,11 @@ class StagePassControl:
         is_last_curve = (current_curve_idx >= len(self.robot.path) - 1)
 
         remaining_dist = max(0.0, (1.0 - current_t) * curve_length)
-        end_speed = 0.0 if is_last_curve else min_speed
+        end_idx = current_curve_idx
+        while end_idx < len(self.robot.path) - 1 and end_idx in self.robot.smooth_joints:
+            end_idx += 1
+            remaining_dist += self.robot.get_current_curve_length(end_idx)
+        end_speed = 0.0 if end_idx >= len(self.robot.path) - 1 else min_speed
 
         # Trapezoidal profile: max speed constrained by braking distance to end
         max_speed_to_brake = np.sqrt(max(0.0, end_speed ** 2 + 2 * max_a * remaining_dist))

@@ -28,6 +28,8 @@ class AGV:
         self.t = 0.0
 
         self.path = []
+        # Curves at whose end the robot keeps its speed (inner joints of a bypass)
+        self.smooth_joints: set[int] = set()
         self.path_sectors = {}
         self.path_lengths = []
         self.coord = PathCoordinate([])

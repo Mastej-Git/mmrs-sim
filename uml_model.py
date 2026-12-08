@@ -155,12 +155,16 @@ class StageTransitionControl {
     +net_supervisor : NetSupervisor
     +gradual_release : bool
     +group_acquisition : bool
+    +curve_labels : dict<robot_id, list<str>>
+    +bypass : RouteBypass
     --
     +set_control_method(method)
     +load_agvs(loaded_agvs)
     +trigger_path_creation()
     +prepare_simulation()
     +detec_col_sectors()
+    +raw_sectors(agv, labels, paths) : (dict, set)
+    +layout_sectors(agv)
     +merge_agv_sectors()
     +global_merge()
     +build_private_sectors()
@@ -206,6 +210,7 @@ class AGV {
     +color : str
     +path_color : str
     +path : list
+    +smooth_joints : set<int>
     +path_sectors : dict<int, list<Sector>>
     +path_lengths : list
     +coord : PathCoordinate
@@ -284,6 +289,7 @@ class PathCoordinate {
 
 class CollisionSectorDetector {
     +process_curve_pair_multi(...) : tuple
+    +curve_pair_boxes(verts1, verts2, r1, r2, emergency_factor) : list
     +get_resource_key(agv1, c1, agv2, c2, cluster) : str
     +merge_sectors(sectors, gap_tolerance) : list
     -_cluster_boxes(...) : list
@@ -369,6 +375,7 @@ class MMRSNet {
     +stage(robot_id, marking) : Stage
     +stage_at(robot_id, s) : Stage
     +held_resources(robot_id, marking) : frozenset
+    +marking_of(stages) : Marking
     +mutual_exclusion_invariants() : dict
     +robot_invariants() : dict
     +invariant_violations(marking) : list
@@ -388,6 +395,7 @@ class NetSupervisor {
     --
     +update()
     +horizon(robot_id) : float
+    +take_over(previous, stages, dropped)
     +reset()
     -_advance(robot_id)
     -_grant_requests()
@@ -414,6 +422,8 @@ class RobotRoute {
     +release_closure(stage) : (list<str>, Stage)
     +path(stage) : list<str>
     +stage_at(s) : Stage
+    +stage_with(acquired, released) : Stage
+    +occupancy_stage(s) : Stage
 }
 
 class RouteEvent {
@@ -441,6 +451,29 @@ class Stage {
     +resources : frozenset
     +acquire : str
     +release : str
+}
+
+class RouteBypass {
+    +stats : Counter
+    +curves : dict<robot_id, list>
+    --
+    +update() : bool
+    +try_bypass(robot_id) : bool
+    +expected_delay(robot_id, resources, entry_s) : float
+    +evaluate(agv, s0, s_l, s_u, offset, side, max_extra_time) : (str, Reconfiguration)
+    +map_stages(mmrs, robots, positions, bypassing) : (str, dict)
+    +{static} check(mmrs, stages, robot_id, end_s) : str
+    +commit(reconfiguration)
+}
+
+class Reconfiguration {
+    +robot_id : int
+    +curves : list
+    +labels : list
+    +first : int
+    +robots : dict<robot_id, AGV>
+    +mmrs : MMRSNet
+    +stages : dict<robot_id, Stage>
 }
 
 class FeasibilityReport {
@@ -532,6 +565,13 @@ MMRSNet ..> AGV : reads sectors
 RobotRoute *-- Block
 RobotRoute *-- Stage
 RobotRoute *-- RouteEvent
+
+' --- Dynamic reconfiguration (bypass as a net transaction) ---
+StageTransitionControl *-- RouteBypass
+RouteBypass --> StageTransitionControl : rebuilds layouts
+RouteBypass ..> Reconfiguration : creates
+Reconfiguration *-- MMRSNet
+RouteBypass ..> NetSupervisor : replaces on commit
 
 @enduml
 """

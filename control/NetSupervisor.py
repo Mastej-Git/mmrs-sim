@@ -37,6 +37,21 @@ class NetSupervisor:
         self.version = 0
         self.safety_denials = 0
 
+    def take_over(self, previous: "NetSupervisor", stages: dict[int, Stage], dropped: int | None = None) -> None:
+        """Continue the run of a supervisor whose net was reconfigured, with the robots in the
+        given stages of this net. Pending requests keep their order, except the one of the
+        robot `dropped`, whose route changed."""
+        self.net.set_marking(self.mmrs.marking_of(stages))
+        self.stages = dict(stages)
+        self.requests = {}
+        for robot_id in previous.requests:
+            stage = stages[robot_id]
+            if robot_id != dropped and stage.acquire is not None and self.agvs[robot_id].get_s() >= \
+                    self.mmrs.routes[robot_id].acquisitions[stage.acquired].s - POSITION_EPS:
+                self.requests[robot_id] = Request(robot_id)
+        self.version = previous.version + 1
+        self.safety_denials = previous.safety_denials
+
     def horizon(self, robot_id: int) -> float:
         return self.mmrs.routes[robot_id].horizon(self.stages[robot_id])
 

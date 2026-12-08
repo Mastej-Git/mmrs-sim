@@ -5,6 +5,7 @@ from control.RandomMarkedStatesGenerator import RandomMarkedStatesGenerator
 from control.DynamicPathReconfigurator import DynamicPathReconfigurator
 from control.MMRSNet import FeasibilityReport, MMRSNet
 from control.NetSupervisor import NetSupervisor
+from control.RouteBypass import RouteBypass
 from .Resource import Resource
 import copy
 import numpy as np
@@ -19,7 +20,7 @@ class ControlMethod(Enum):
     The integer values match the radio-button ids in ControlPanel.
     """
     DEFAULT = 0          # Petri net supervisor, no path reconfiguration
-    DYNAMIC = 1          # R/PH resource allocation + online (dynamic) bypass
+    DYNAMIC = 1          # Petri net supervisor + bypasses inserted into the net at run time
     NO_COLLISION = 2     # no resource logic; robots cruise through private sectors
 
 class RAM:
@@ -69,6 +70,13 @@ class StageTransitionControl:
         self.mmrs_net: MMRSNet | None = None
         self.feasibility: FeasibilityReport | None = None
         self.net_supervisor: NetSupervisor | None = None
+        # Curve labels used in resource ids, kept by a curve when the path around it changes
+        self.curve_labels: dict[int, list[str]] = {}
+        # Conflict boxes per robot pair (in robot order) and curve label pair
+        self._conflicts: dict[tuple[int, int], dict[tuple[str, str], list[tuple]]] = {}
+        self.bypass = RouteBypass(self)
+        # Paths, layouts and net before any bypass, restored on reset
+        self._initial_layout = None
         # Release each resource of a merged block once its original sector is passed,
         # not at the block exit; read when the net is built
         self.gradual_release: bool = True
@@ -88,6 +96,7 @@ class StageTransitionControl:
         self.mmrs_net = None
         self.feasibility = None
         self.net_supervisor = None
+        self._initial_layout = None
         if self.control_method == ControlMethod.NO_COLLISION:
             self._build_collision_free_sectors()
             return
@@ -110,6 +119,20 @@ class StageTransitionControl:
         # Invalid scenarios are not simulated by the net supervisor
         if self.feasibility.verdict != "invalid":
             self.net_supervisor = NetSupervisor(self.mmrs_net, self.agvs)
+        self._initial_layout = (
+            {agv.id: (agv.path, agv.smooth_joints, agv.path_lengths, agv.coord, agv.path_sectors)
+             for agv in self.agvs},
+            {robot_id: list(labels) for robot_id, labels in self.curve_labels.items()},
+            self.mmrs_net, self.net_supervisor)
+        self.bypass.reset()
+
+    def _restore_initial_layout(self) -> None:
+        if self._initial_layout is None:
+            return
+        layouts, labels, self.mmrs_net, self.net_supervisor = self._initial_layout
+        for agv in self.agvs:
+            agv.path, agv.smooth_joints, agv.path_lengths, agv.coord, agv.path_sectors = layouts[agv.id]
+        self.curve_labels = {robot_id: list(robot_labels) for robot_id, robot_labels in labels.items()}
 
     def _build_collision_free_sectors(self) -> None:
         """Treat every curve as a single private sector with no shared resources.
@@ -134,27 +157,66 @@ class StageTransitionControl:
 
     def detec_col_sectors(self):
         self.ram = RAM()
+        self.curve_labels = {agv.id: [str(i) for i in range(len(agv.path))] for agv in self.agvs}
+        self._conflicts = {}
         for agv in self.agvs:
             agv.path_sectors = {}
 
         for agv1, agv2 in combinations(self.agvs, 2):
             for i in range(len(agv1.path)):
                 for j in range(len(agv2.path)):
-                    curveA = agv1.path[i]
-                    curveB = agv2.path[j]
+                    label1, label2 = self.curve_labels[agv1.id][i], self.curve_labels[agv2.id][j]
+                    boxes = self._curve_conflicts(agv1, label1, agv1.path[i], agv2, label2, agv2.path[j])
+                    for k, (tl, tu, vl, vu) in enumerate(boxes):
+                        rid = self.col_det_alg.get_resource_key(agv1.id, label1, agv2.id, label2, k)
+                        self.ram.register_collision_pair(rid, agv1.id, agv2.id)
+                        agv1.add_sector_to_curve(i, Sector((tl, i), (tu, i), [rid]))
+                        agv2.add_sector_to_curve(j, Sector((vl, j), (vu, j), [rid]))
 
-                    s1_list, s2_list = self.col_det_alg.process_curve_pair_multi(
-                        agv1.id, i, curveA, agv2.id, j, curveB,
-                        agv2.radius, agv1.radius, emergency_factor=1.1
-                    )
+    def _curve_conflicts(self, agv1, label1, verts1, agv2, label2, verts2) -> list[tuple]:
+        """Conflict boxes of two labelled curves, agv1 before agv2 in the robot list; computed once."""
+        pair = self._conflicts.setdefault((agv1.id, agv2.id), {})
+        if (label1, label2) not in pair:
+            pair[(label1, label2)] = self.col_det_alg.curve_pair_boxes(verts1, verts2, agv2.radius, agv1.radius,
+                                                                       emergency_factor=1.1)
+        return pair[(label1, label2)]
 
-                    for s1, s2 in zip(s1_list, s2_list, strict=True):
-                        for rid in s1.resource_ids:
-                            self.ram.register_collision_pair(rid, agv1.id, agv2.id)
-                        agv1.add_sector_to_curve(i, s1)
-                        agv2.add_sector_to_curve(j, s2)
-                        # print(s1)
-                        # print(s2)
+    def raw_sectors(self, agv, labels: dict[int, list[str]], paths: dict[int, list] | None = None) -> tuple[dict, set]:
+        """Unmerged collision sectors of a robot path against the paths of all other robots,
+        and the robots it conflicts with.
+
+        labels and paths override the current curves of some robots, e.g. of a planned
+        bypass; conflicts of curves met before are not computed again.
+        """
+        paths = paths or {}
+        order = {other.id: n for n, other in enumerate(self.agvs)}
+        mine = labels[agv.id]
+        sectors, partners = {}, set()
+        for other in self.agvs:
+            if other.id == agv.id:
+                continue
+            theirs = labels[other.id]
+            first = order[agv.id] < order[other.id]
+            own_path, other_path = paths.get(agv.id, agv.path), paths.get(other.id, other.path)
+            for i, label in enumerate(mine):
+                for j, other_label in enumerate(theirs):
+                    if first:
+                        boxes = self._curve_conflicts(agv, label, own_path[i], other, other_label, other_path[j])
+                    else:
+                        boxes = self._curve_conflicts(other, other_label, other_path[j], agv, label, own_path[i])
+                    for k, box in enumerate(boxes):
+                        lo, hi = box[:2] if first else box[2:]
+                        rid = self.col_det_alg.get_resource_key(agv.id, label, other.id, other_label, k)
+                        sectors.setdefault(i, []).append(Sector((lo, i), (hi, i), [rid]))
+                        partners.add(other.id)
+        return sectors, partners
+
+    def layout_sectors(self, agv) -> None:
+        """Turn the raw collision sectors in agv.path_sectors into the merged layout with private sectors."""
+        self._merge_agv_sectors(agv)
+        self._merge_agv_sectors1(agv)
+        self._global_merge(agv)
+        self._build_private_sectors(agv)
 
     def process_agv_step(self, agv):
 
@@ -489,108 +551,123 @@ class StageTransitionControl:
 
     def merge_agv_sectors(self):
         for agv in self.agvs:
-            for curve_idx in agv.path_sectors:
-                raw_sectors = agv.path_sectors[curve_idx]
-                merged = self.col_det_alg.merge_sectors(raw_sectors)   
-                agv.path_sectors[curve_idx] = merged
+            self._merge_agv_sectors(agv)
+
+    def _merge_agv_sectors(self, agv):
+        for curve_idx in agv.path_sectors:
+            raw_sectors = agv.path_sectors[curve_idx]
+            merged = self.col_det_alg.merge_sectors(raw_sectors)
+            agv.path_sectors[curve_idx] = merged
 
     def merge_agv_sectors1(self):
         for agv in self.agvs:
-            for curve_idx in agv.path_sectors:
-                raw_sectors = agv.path_sectors[curve_idx]
-                curve_len = self.calculate_bezier_length(agv.path[curve_idx])
-                gap_tolerance = (2 * agv.radius * 1.1) / curve_len if curve_len > 0 else 1e-9
-                merged = self.col_det_alg.merge_sectors(raw_sectors, gap_tolerance)
-                agv.path_sectors[curve_idx] = merged
+            self._merge_agv_sectors1(agv)
+
+    def _merge_agv_sectors1(self, agv):
+        for curve_idx in agv.path_sectors:
+            raw_sectors = agv.path_sectors[curve_idx]
+            curve_len = self.calculate_bezier_length(agv.path[curve_idx])
+            gap_tolerance = (2 * agv.radius * 1.1) / curve_len if curve_len > 0 else 1e-9
+            merged = self.col_det_alg.merge_sectors(raw_sectors, gap_tolerance)
+            agv.path_sectors[curve_idx] = merged
 
     def build_private_sectors(self):
         for agv in self.agvs:
-            for curve_idx in range(len(agv.path)):
-                collision_sectors = sorted(
-                    agv.path_sectors.get(curve_idx, []),
-                    key=lambda s: s.t_l[0]
-                )
+            for curve_idx, sector in self._build_private_sectors(agv):
+                self.ram.register_private_sector(agv.id, curve_idx, sector)
 
-                private = []
-                prev_end = 0.0
+    def _build_private_sectors(self, agv) -> list:
+        added = []
+        for curve_idx in range(len(agv.path)):
+            collision_sectors = sorted(
+                agv.path_sectors.get(curve_idx, []),
+                key=lambda s: s.t_l[0]
+            )
 
-                for s in collision_sectors:
-                    if s.t_l[0] > prev_end + 1e-9:
-                        private.append(Sector((prev_end, curve_idx), (s.t_l[0], curve_idx), []))
-                    prev_end = s.t_u[0]
+            private = []
+            prev_end = 0.0
 
-                if prev_end < 1.0 - 1e-9:
-                    private.append(Sector((prev_end, curve_idx), (1.0, curve_idx), []))
+            for s in collision_sectors:
+                if s.t_l[0] > prev_end + 1e-9:
+                    private.append(Sector((prev_end, curve_idx), (s.t_l[0], curve_idx), []))
+                prev_end = s.t_u[0]
 
-                if not collision_sectors:
-                    private = [Sector((0.0, curve_idx), (1.0, curve_idx), [])]
+            if prev_end < 1.0 - 1e-9:
+                private.append(Sector((prev_end, curve_idx), (1.0, curve_idx), []))
 
-                for sector in private:
-                    self.ram.register_private_sector(agv.id, curve_idx, sector)
-                    agv.add_sector_to_curve(curve_idx, sector)
+            if not collision_sectors:
+                private = [Sector((0.0, curve_idx), (1.0, curve_idx), [])]
+
+            for sector in private:
+                agv.add_sector_to_curve(curve_idx, sector)
+                added.append((curve_idx, sector))
+        return added
 
     def global_merge(self):
         for agv in self.agvs:
-            n = len(agv.path)
-            mutations = []
+            self._global_merge(agv)
 
-            # Paths are open: the last curve is not joined back to the first one
-            for i in range(n - 1):
-                next_i = i + 1
-                if i not in agv.path_sectors or next_i not in agv.path_sectors:
-                    continue
+    def _global_merge(self, agv):
+        n = len(agv.path)
+        mutations = []
 
-                curr_s = max(agv.path_sectors[i], key=lambda x: x.t_u[0]) if agv.path_sectors[i] else None
-                next_s = min(agv.path_sectors[next_i], key=lambda x: x.t_l[0]) if agv.path_sectors[next_i] else None
-
-                if curr_s and next_s:
-                    pt_curr = self._bezier_point(agv.path[i], curr_s.t_u[0])
-                    pt_next = self._bezier_point(agv.path[next_i], next_s.t_l[0])
-                    dist = np.linalg.norm(pt_curr - pt_next)
-                    if set(curr_s.resource_ids) & set(next_s.resource_ids) or \
-                            dist < (agv.radius + agv.radius) * 1.1:
-                        mutations.append((curr_s, next_s))
-
-            if not mutations:
+        # Paths are open: the last curve is not joined back to the first one
+        for i in range(n - 1):
+            next_i = i + 1
+            if i not in agv.path_sectors or next_i not in agv.path_sectors:
                 continue
 
-            sector_map = {}
-            adj = {}
-            for curr_s, next_s in mutations:
-                for s in (curr_s, next_s):
-                    sector_map[id(s)] = s
-                    adj.setdefault(id(s), [])
-                adj[id(curr_s)].append(id(next_s))
-                adj[id(next_s)].append(id(curr_s))
+            curr_s = max(agv.path_sectors[i], key=lambda x: x.t_u[0]) if agv.path_sectors[i] else None
+            next_s = min(agv.path_sectors[next_i], key=lambda x: x.t_l[0]) if agv.path_sectors[next_i] else None
 
-            visited = set()
-            for start_id in list(sector_map.keys()):
-                if start_id in visited:
+            if curr_s and next_s:
+                pt_curr = self._bezier_point(agv.path[i], curr_s.t_u[0])
+                pt_next = self._bezier_point(agv.path[next_i], next_s.t_l[0])
+                dist = np.linalg.norm(pt_curr - pt_next)
+                if set(curr_s.resource_ids) & set(next_s.resource_ids) or \
+                        dist < (agv.radius + agv.radius) * 1.1:
+                    mutations.append((curr_s, next_s))
+
+        if not mutations:
+            return
+
+        sector_map = {}
+        adj = {}
+        for curr_s, next_s in mutations:
+            for s in (curr_s, next_s):
+                sector_map[id(s)] = s
+                adj.setdefault(id(s), [])
+            adj[id(curr_s)].append(id(next_s))
+            adj[id(next_s)].append(id(curr_s))
+
+        visited = set()
+        for start_id in list(sector_map.keys()):
+            if start_id in visited:
+                continue
+            component = []
+            queue = [start_id]
+            while queue:
+                sid = queue.pop(0)
+                if sid in visited:
                     continue
-                component = []
-                queue = [start_id]
-                while queue:
-                    sid = queue.pop(0)
-                    if sid in visited:
-                        continue
-                    visited.add(sid)
-                    component.append(sid)
-                    for neighbor in adj.get(sid, []):
-                        if neighbor not in visited:
-                            queue.append(neighbor)
-                union_res = list({r for sid in component for r in sector_map[sid].resource_ids})
-                for sid in component:
-                    sector_map[sid].resource_ids = union_res
+                visited.add(sid)
+                component.append(sid)
+                for neighbor in adj.get(sid, []):
+                    if neighbor not in visited:
+                        queue.append(neighbor)
+            union_res = list({r for sid in component for r in sector_map[sid].resource_ids})
+            for sid in component:
+                sector_map[sid].resource_ids = union_res
 
-            extended_right = set()
-            extended_left = set()
-            for curr_s, next_s in mutations:
-                if id(curr_s) not in extended_right:
-                    curr_s.t_u = (1.0, curr_s.t_u[1])
-                    extended_right.add(id(curr_s))
-                if id(next_s) not in extended_left:
-                    next_s.t_l = (0.0, next_s.t_l[1])
-                    extended_left.add(id(next_s))
+        extended_right = set()
+        extended_left = set()
+        for curr_s, next_s in mutations:
+            if id(curr_s) not in extended_right:
+                curr_s.t_u = (1.0, curr_s.t_u[1])
+                extended_right.add(id(curr_s))
+            if id(next_s) not in extended_left:
+                next_s.t_l = (0.0, next_s.t_l[1])
+                extended_left.add(id(next_s))
 
 
     # def _split_bezier_at(self, verts, t):
@@ -658,10 +735,12 @@ class StageTransitionControl:
     #     return modified
 
     def reset_all(self) -> None:
+        self._restore_initial_layout()
         for agv in self.agvs:
             agv.reset()
         if self.net_supervisor is not None:
             self.net_supervisor.reset()
+        self.bypass.reset()
 
         for res_obj in self.ram.global_resources.values():
             res_obj.priority_list = []
@@ -679,6 +758,8 @@ class StageTransitionControl:
         self.mmrs_net = None
         self.feasibility = None
         self.net_supervisor = None
+        self._initial_layout = None
+        self.bypass.reset()
         self.collision_count = 0
         self._colliding_pairs = set()
         self._collisions_by_pair = {}
@@ -844,9 +925,11 @@ class StageTransitionControl:
 
     def step_all(self, dt):
         self._current_dt = dt
-        if self.control_method == ControlMethod.DEFAULT:
+        if self.control_method in (ControlMethod.DEFAULT, ControlMethod.DYNAMIC):
             if self.net_supervisor is not None:
                 self.net_supervisor.update()
+                if self.control_method == ControlMethod.DYNAMIC and self.bypass.update():
+                    self.net_supervisor.update()
                 for agv in self.agvs:
                     agv.step(dt)
                 self._check_physical_collisions()
