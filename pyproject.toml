@@ -5,7 +5,6 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "cvxpy>=1.9.1",
     "matplotlib>=3.10.8",
     "plantuml>=0.3.0",
     "pyqt5>=5.15.11",
