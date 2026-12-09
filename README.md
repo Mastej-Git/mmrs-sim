@@ -324,6 +324,8 @@ time, collisions, held resources, safety denials and bypass statistics. Results 
 to `benchmark_results/latest.json`; `--compare FILE` lists the runs that got better or worse.
 Runs are deterministic.
 
+The [Lean 4 verification package](verification/lean/README.md) checks fixed-net invariants and swept motion permissions from two recorded control steps.
+
 ## Project Structure
 
 ```
