@@ -163,7 +163,7 @@ class DebugPanel(QFrame):
             color = status_colors.get(status, status_colors["other"])
             values["status"].setText(status)
             values["status"].setStyleSheet(f"color: {color}; font-size: 10px; background: transparent;")
-            values["speed"].setText(f"{agv.motion_controller.current_velocity:.3f} / {agv.state.max_v} m/s")
+            values["speed"].setText(f"{agv.motion_controller.current_velocity:.3f} / {agv.state.max_v:.3f} m/s")
             values["target_v"].setText(f"{agv.stage_pass.target_v:.3f} m/s")
             values["curve"].setText(f"{agv.state.current_curve_idx} / {max(0, len(agv.path)-1)}")
             values["t"].setText(f"{agv.state.current_t:.3f}")
@@ -244,7 +244,7 @@ class DebugPanel(QFrame):
             print(f"  status       : {agv.state.status}")
             print(f"  position     : curve {agv.state.current_curve_idx}/{max(0, len(agv.path)-1)}, "
                   f"t={agv.state.current_t:.4f}, s={agv.get_s():.4f} / {agv.coord.total:.4f}")
-            print(f"  speed        : {agv.motion_controller.current_velocity:.4f} / {agv.state.max_v} m/s")
+            print(f"  speed        : {agv.motion_controller.current_velocity:.4f} / {agv.state.max_v:.4f} m/s")
             print(f"  target_v     : {agv.stage_pass.target_v:.4f} m/s")
             print(f"  horizon      : {_metres(agv.horizon_s)}")
             print(f"  held         : {_resources(agv.state.PH)}")

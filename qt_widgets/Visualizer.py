@@ -27,6 +27,7 @@ class Visualizer(FigureCanvas):
 
         self.t = []
         self.path_idx = []
+        self.steps_per_frame = 1
 
         self.draw_square_grid(25)
         self.set_axis_limits(25)
@@ -76,6 +77,14 @@ class Visualizer(FigureCanvas):
     def set_axis_limits(self, size: int) -> None:
         self.ax.set_xlim(0, size)
         self.ax.set_ylim(0, size)
+        self.ax.set_aspect("equal")
+
+    def fit_view(self) -> None:
+        pts = np.array([p for agv in self.supervisor.agvs for curve in agv.path for p in curve])
+        margin = 4 * max(agv.safety_radius for agv in self.supervisor.agvs)
+        lo, hi = pts.min(axis=0) - margin, pts.max(axis=0) + margin
+        self.ax.set_xlim(lo[0], hi[0])
+        self.ax.set_ylim(lo[1], hi[1])
         self.ax.set_aspect("equal")
 
     def set_map(self, map_data: np.ndarray):
@@ -189,13 +198,14 @@ class Visualizer(FigureCanvas):
     def draw_marked_states(self) -> None:
         for agv in self.supervisor.agvs:
             for marked_state in agv.marked_states:
-                point = patches.Circle(marked_state, 0.1, color=agv.path_color, zorder=3)
+                point = patches.Circle(marked_state, agv.radius / 4, color=agv.path_color, zorder=3)
                 self._drawn_elements['mstates'].append(point)
                 self.ax.add_patch(point)
 
     def draw_middle_points(self, i: int) -> None:
-        for p in self.supervisor.agvs[i].path:
-            point = patches.Circle(p[1], 0.1, color="#EADA62", zorder=4)
+        agv = self.supervisor.agvs[i]
+        for p in agv.path:
+            point = patches.Circle(p[1], agv.radius / 4, color="#EADA62", zorder=4)
             self.ax.add_patch(point)
             self._drawn_elements['points'].append(point)
 
@@ -284,9 +294,12 @@ class Visualizer(FigureCanvas):
                 self.ax.add_patch(arc_patch)
                 self._drawn_elements['bypass_arcs'].append(arc_patch)
 
-    def update_position_forward(self) -> None:
+    def update_position_forward(self, steps: int | None = None) -> None:
         dt = 0.05
-        self.supervisor.step_all(dt)
+        for _ in range(steps or self.steps_per_frame):
+            self.supervisor.step_all(dt)
+            if self.supervisor.all_finished():
+                break
 
         for i, agv in enumerate(self.supervisor.agvs):
             self.t[i] = agv.state.current_t
@@ -388,7 +401,7 @@ class Visualizer(FigureCanvas):
             exit(0)
 
         elif event.key() == Qt.Key_Right:
-            self.update_position_forward()
+            self.update_position_forward(1)
 
         elif event.key() == Qt.Key_Left:
             self.update_position_back()

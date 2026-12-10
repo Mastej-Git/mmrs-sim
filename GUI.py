@@ -98,6 +98,7 @@ class GUI(QMainWindow):
             self._on_load_agv_with_map_clicked
         ])
         self.control_panel.assign_control_method_connect_fn(self._on_control_method_changed)
+        self.control_panel.assign_playback_speed_connect_fn(self._on_playback_speed_changed)
         self.control_panel.assign_theme_toggle_connect_fn(self._on_theme_toggle_clicked)
         self._on_control_method_changed(self.control_panel.selected_control_method())
 
@@ -114,6 +115,9 @@ class GUI(QMainWindow):
 
     def _on_control_method_changed(self, method_id: int) -> None:
         self.supervisor.set_control_method(ControlMethod(method_id))
+
+    def _on_playback_speed_changed(self, speed: int) -> None:
+        self.visualizer.steps_per_frame = speed
 
     def _on_run_clicked(self) -> None:
         self.control_panel.btn_run.setEnabled(False)

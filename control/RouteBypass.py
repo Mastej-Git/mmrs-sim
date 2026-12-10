@@ -198,7 +198,7 @@ class RouteBypass:
             return False
         self.stats["attempts"] += 1
 
-        reach = 1.1 * (agv.radius + max(other.radius for other in self.sup.agvs))
+        reach = agv.safety_radius + max(other.safety_radius for other in self.sup.agvs)
         for factor in self.OFFSETS:
             for side in self.SIDES:
                 verdict, reconfiguration = self.evaluate(agv, s0, event.ref_s, zone_end, factor * reach, side,

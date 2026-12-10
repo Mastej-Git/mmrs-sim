@@ -8,7 +8,7 @@ position (t=0 on its first curve) or end position (t=1 on its last curve) falls
 inside a detected collision sector.
 
 Run from the mmrs-sim root:
-    python generate_scenario.py agvs_desc/random_3agvs.yaml --robots 3 --seed 42
+    python generate_scenario.py agvs_desc/random_3agvs.yaml --robots 3 --seed 42 --profile turtlebot4
     python generate_scenario.py agvs_desc/batch --robots 5 --count 20 --seed 0
 """
 import argparse
@@ -25,6 +25,7 @@ import yaml
 
 from control.AGV import AGV
 from control.PathGenerator import PathGenerator
+from control.RobotProfile import RobotProfile, load_profile
 from control.CollisionSectorDetector import CollisionSectorDetector
 
 
@@ -92,15 +93,13 @@ def _build_agvs(configs, path_creator):
             agv_id=cfg["_id_int"],
             marked_states=[tuple(p) for p in cfg["marked_states"]],
             orientation=tuple(cfg["orientation"]),
-            radius=cfg["radius"],
-            max_v=cfg["max_v"],
-            max_a=cfg["max_a"],
+            profile=load_profile(cfg["profile"]),
             color=cfg["color"],
             path_color=cfg["path_color"],
         )
         # PathGenerator mutates its input list — always pass a copy
         ms_copy = [tuple(p) for p in cfg["marked_states"]]
-        agv.path = path_creator.create_path(ms_copy, tuple(cfg["orientation"]), cfg["radius"])
+        agv.path = path_creator.create_path(ms_copy, tuple(cfg["orientation"]), agv.radius)
         agv.init_path_lengths()
         agvs.append(agv)
     return agvs
@@ -116,7 +115,7 @@ def _detect_sectors(agvs, col_det_alg):
                 s1_list, s2_list = col_det_alg.process_curve_pair_multi(
                     agv1.id, i, verts1,
                     agv2.id, j, verts2,
-                    agv1.radius, agv2.radius,
+                    agv1.safety_radius + agv2.safety_radius,
                 )
                 for s in s1_list:
                     agv1.add_sector_to_curve(i, s)
@@ -164,9 +163,7 @@ def _candidate_valid(configs, path_creator, col_det_alg):
 def generate_scenario(
     num_robots: int,
     workspace_size: float,
-    radius: float,
-    max_v: float,
-    max_a: float,
+    profile: RobotProfile,
     n_intermediate: int,
     seed: int | None,
     max_attempts: int = 50_000,
@@ -176,17 +173,17 @@ def generate_scenario(
     path_creator = PathGenerator()
     col_det_alg = CollisionSectorDetector()
 
-    margin = max(radius * 4, 2.0)
+    margin = 4 * profile.safety_radius
     lo, hi = margin, workspace_size - margin
     if lo >= hi:
         raise ValueError(
-            f"workspace_size={workspace_size} is too small for radius={radius}. "
-            f"Need workspace_size > {2 * margin:.1f}."
+            f"workspace_size={workspace_size} is too small for profile {profile.name}. "
+            f"Need workspace_size > {2 * margin:.2f}."
         )
 
     # Cheap pre-filter: all start/end points from different robots must be at
     # least this far apart before we bother running path + sector detection.
-    min_sep = 2 * radius * 1.1 * endpoint_sep_factor
+    min_sep = 2 * profile.safety_radius * endpoint_sep_factor
 
     endpoint_pool = []   # all accepted start/end points across placed robots
     configs = []
@@ -218,9 +215,7 @@ def generate_scenario(
                 "id": f"agv{robot_idx}",
                 "marked_states": marked_states,
                 "orientation": [round(ox, 3), round(oy, 3)],
-                "radius": radius,
-                "max_v": float(max_v),
-                "max_a": float(max_a),
+                "profile": profile.name,
                 "color": color,
                 "path_color": path_color,
             }
@@ -235,8 +230,7 @@ def generate_scenario(
         if not placed:
             raise RuntimeError(
                 f"Could not place robot {robot_idx} after {max_attempts} attempts. "
-                "Suggestions: larger --workspace, fewer --robots, smaller --radius, "
-                "or increase --attempts."
+                "Suggestions: larger --workspace, fewer --robots or increase --attempts."
             )
 
     # strip internal keys before serialising
@@ -260,10 +254,8 @@ def main():
         help="Output path. With --count > 1, used as a directory.",
     )
     parser.add_argument("--robots",    type=int,   default=3,     help="Number of robots (default: 3)")
-    parser.add_argument("--workspace", type=float, default=25.0,  help="Square workspace side length (default: 25)")
-    parser.add_argument("--radius",    type=float, default=0.5,   help="Robot radius (default: 0.5)")
-    parser.add_argument("--max-v",     type=float, default=2.0,   help="Max velocity (default: 2.0)")
-    parser.add_argument("--max-a",     type=float, default=1.0,   help="Max acceleration (default: 1.0)")
+    parser.add_argument("--workspace", type=float, default=8.5,   help="Square workspace side length in m (default: 8.5)")
+    parser.add_argument("--profile",   default="turtlebot4",      help="Robot profile from robot_profiles/ (default: turtlebot4)")
     parser.add_argument(
         "--waypoints", type=int, default=0,
         help="Intermediate waypoints per robot (0 = straight A→B, default: 0)",
@@ -291,9 +283,7 @@ def main():
             scenario = generate_scenario(
                 num_robots=args.robots,
                 workspace_size=args.workspace,
-                radius=args.radius,
-                max_v=args.max_v,
-                max_a=args.max_a,
+                profile=load_profile(args.profile),
                 n_intermediate=args.waypoints,
                 seed=seed,
                 max_attempts=args.attempts,

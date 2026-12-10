@@ -32,6 +32,8 @@ class ScenarioLoader:
 
         sup.trigger_path_creation()
         sup.prepare_simulation()
+        if not with_map:
+            vis.fit_view()
 
         vis.draw_marked_states()
         for i in range(sup.get_agvs_number()):

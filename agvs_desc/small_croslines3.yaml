@@ -1,53 +1,45 @@
 agvs:
   - id: agv0
     marked_states:
-      - [1.5, 29.5]
-      - [1.5, 22.0]
-      - [1.5, 12.0]
-      - [1.5, 0.5]
+      - [1.02, 20.06]
+      - [1.02, 14.96]
+      - [1.02, 8.16]
+      - [1.02, 0.34]
     orientation: [0, -1]
-    radius: 0.25
-    max_v: 1
-    max_a: 1
+    profile: turtlebot4
     color: "#12700EFF"
     path_color: "#17D220"
 
   - id: agv1
     marked_states:
-      - [3.0, 0.5]
-      - [3.0, 12.0]
-      - [3.0, 22.0]
-      - [3.0, 29.5]
+      - [2.04, 0.34]
+      - [2.04, 8.16]
+      - [2.04, 14.96]
+      - [2.04, 20.06]
     orientation: [0, 1]
-    radius: 0.25
-    max_v: 1
-    max_a: 1
+    profile: turtlebot4
     color: "#12700EFF"
     path_color: "#17D220"
 
   - id: agv2
     marked_states:
-      - [4.5, 29.5]
-      - [4.5, 22.0]
-      - [4.5, 12.0]
-      - [4.5, 0.5]
+      - [3.06, 20.06]
+      - [3.06, 14.96]
+      - [3.06, 8.16]
+      - [3.06, 0.34]
     orientation: [0, -1]
-    radius: 0.25
-    max_v: 1
-    max_a: 1
+    profile: turtlebot4
     color: "#12700EFF"
     path_color: "#17D220"
 
   - id: agv3
     marked_states:
-      - [6.0, 0.5]
-      - [6.0, 12.0]
-      - [6.0, 22.0]
-      - [6.0, 29.5]
+      - [4.08, 0.34]
+      - [4.08, 8.16]
+      - [4.08, 14.96]
+      - [4.08, 20.06]
     orientation: [0, 1]
-    radius: 0.25
-    max_v: 1
-    max_a: 1
+    profile: turtlebot4
     color: "#12700EFF"
     path_color: "#17D220"
 
@@ -55,53 +47,45 @@ agvs:
 
   - id: agv4
     marked_states:
-      - [29.5, 28.5]
-      - [18.0, 28.5]
-      - [8.5, 28.5]
-      - [0.5, 28.5]
+      - [20.06, 19.38]
+      - [12.24, 19.38]
+      - [5.78, 19.38]
+      - [0.34, 19.38]
     orientation: [-1, 0]
-    radius: 0.25
-    max_v: 1
-    max_a: 1
+    profile: turtlebot4
     color: "#330DCEFF"
     path_color: "#2F75CB"
 
   - id: agv5
     marked_states:
-      - [0.5, 27.0]
-      - [8.5, 27.0]
-      - [18.0, 27.0]
-      - [29.5, 27.0]
+      - [0.34, 18.36]
+      - [5.78, 18.36]
+      - [12.24, 18.36]
+      - [20.06, 18.36]
     orientation: [1, 0]
-    radius: 0.25
-    max_v: 1
-    max_a: 1
+    profile: turtlebot4
     color: "#330DCEFF"
     path_color: "#2F75CB"
 
   - id: agv6
     marked_states:
-      - [29.5, 25.5]
-      - [18.0, 25.5]
-      - [8.5, 25.5]
-      - [0.5, 25.5]
+      - [20.06, 17.34]
+      - [12.24, 17.34]
+      - [5.78, 17.34]
+      - [0.34, 17.34]
     orientation: [-1, 0]
-    radius: 0.25
-    max_v: 1
-    max_a: 1
+    profile: turtlebot4
     color: "#330DCEFF"
     path_color: "#2F75CB"
 
   - id: agv7
     marked_states:
-      - [0.5, 24.0]
-      - [8.5, 24.0]
-      - [18.0, 24.0]
-      - [29.5, 24.0]
+      - [0.34, 16.32]
+      - [5.78, 16.32]
+      - [12.24, 16.32]
+      - [20.06, 16.32]
     orientation: [1, 0]
-    radius: 0.25
-    max_v: 1
-    max_a: 1
+    profile: turtlebot4
     color: "#330DCEFF"
     path_color: "#2F75CB"
 
@@ -109,53 +93,45 @@ agvs:
 
   - id: agv8
     marked_states:
-      - [11.0, 29.5]
-      - [11.0, 22.0]
-      - [11.0, 12.0]
-      - [11.0, 0.5]
+      - [7.48, 20.06]
+      - [7.48, 14.96]
+      - [7.48, 8.16]
+      - [7.48, 0.34]
     orientation: [0, -1]
-    radius: 0.25
-    max_v: 1
-    max_a: 1
+    profile: turtlebot4
     color: "#E36F10"
     path_color: "#CF8040"
 
   - id: agv9
     marked_states:
-      - [12.5, 0.5]
-      - [12.5, 12.0]
-      - [12.5, 22.0]
-      - [12.5, 29.5]
+      - [8.5, 0.34]
+      - [8.5, 8.16]
+      - [8.5, 14.96]
+      - [8.5, 20.06]
     orientation: [0, 1]
-    radius: 0.25
-    max_v: 1
-    max_a: 1
+    profile: turtlebot4
     color: "#E36F10"
     path_color: "#CF8040"
 
   - id: agv10
     marked_states:
-      - [14.0, 29.5]
-      - [14.0, 22.0]
-      - [14.0, 12.0]
-      - [14.0, 0.5]
+      - [9.52, 20.06]
+      - [9.52, 14.96]
+      - [9.52, 8.16]
+      - [9.52, 0.34]
     orientation: [0, -1]
-    radius: 0.25
-    max_v: 1
-    max_a: 1
+    profile: turtlebot4
     color: "#E36F10"
     path_color: "#CF8040"
 
   - id: agv11
     marked_states:
-      - [15.5, 0.5]
-      - [15.5, 12.0]
-      - [15.5, 22.0]
-      - [15.5, 29.5]
+      - [10.54, 0.34]
+      - [10.54, 8.16]
+      - [10.54, 14.96]
+      - [10.54, 20.06]
     orientation: [0, 1]
-    radius: 0.25
-    max_v: 1
-    max_a: 1
+    profile: turtlebot4
     color: "#E36F10"
     path_color: "#CF8040"
 
@@ -163,53 +139,45 @@ agvs:
 
   - id: agv12
     marked_states:
-      - [29.5, 19.0]
-      - [18.0, 19.0]
-      - [8.5, 19.0]
-      - [0.5, 19.0]
+      - [20.06, 12.92]
+      - [12.24, 12.92]
+      - [5.78, 12.92]
+      - [0.34, 12.92]
     orientation: [-1, 0]
-    radius: 0.25
-    max_v: 1
-    max_a: 1
+    profile: turtlebot4
     color: "#dc3545"
     path_color: "#e57373"
 
   - id: agv13
     marked_states:
-      - [0.5, 17.5]
-      - [8.5, 17.5]
-      - [18.0, 17.5]
-      - [29.5, 17.5]
+      - [0.34, 11.9]
+      - [5.78, 11.9]
+      - [12.24, 11.9]
+      - [20.06, 11.9]
     orientation: [1, 0]
-    radius: 0.25
-    max_v: 1
-    max_a: 1
+    profile: turtlebot4
     color: "#dc3545"
     path_color: "#e57373"
 
   - id: agv14
     marked_states:
-      - [29.5, 16.0]
-      - [18.0, 16.0]
-      - [8.5, 16.0]
-      - [0.5, 16.0]
+      - [20.06, 10.88]
+      - [12.24, 10.88]
+      - [5.78, 10.88]
+      - [0.34, 10.88]
     orientation: [-1, 0]
-    radius: 0.25
-    max_v: 1
-    max_a: 1
+    profile: turtlebot4
     color: "#dc3545"
     path_color: "#e57373"
 
   - id: agv15
     marked_states:
-      - [0.5, 14.5]
-      - [8.5, 14.5]
-      - [18.0, 14.5]
-      - [29.5, 14.5]
+      - [0.34, 9.86]
+      - [5.78, 9.86]
+      - [12.24, 9.86]
+      - [20.06, 9.86]
     orientation: [1, 0]
-    radius: 0.25
-    max_v: 1
-    max_a: 1
+    profile: turtlebot4
     color: "#dc3545"
     path_color: "#e57373"
 
@@ -217,53 +185,45 @@ agvs:
 
   - id: agv16
     marked_states:
-      - [24.0, 29.5]
-      - [24.0, 22.0]
-      - [24.0, 12.0]
-      - [24.0, 0.5]
+      - [16.32, 20.06]
+      - [16.32, 14.96]
+      - [16.32, 8.16]
+      - [16.32, 0.34]
     orientation: [0, -1]
-    radius: 0.25
-    max_v: 1
-    max_a: 1
+    profile: turtlebot4
     color: "#6f42c1"
     path_color: "#9a7fd4"
 
   - id: agv17
     marked_states:
-      - [25.5, 0.5]
-      - [25.5, 12.0]
-      - [25.5, 22.0]
-      - [25.5, 29.5]
+      - [17.34, 0.34]
+      - [17.34, 8.16]
+      - [17.34, 14.96]
+      - [17.34, 20.06]
     orientation: [0, 1]
-    radius: 0.25
-    max_v: 1
-    max_a: 1
+    profile: turtlebot4
     color: "#6f42c1"
     path_color: "#9a7fd4"
 
   - id: agv18
     marked_states:
-      - [27.0, 29.5]
-      - [27.0, 22.0]
-      - [27.0, 12.0]
-      - [27.0, 0.5]
+      - [18.36, 20.06]
+      - [18.36, 14.96]
+      - [18.36, 8.16]
+      - [18.36, 0.34]
     orientation: [0, -1]
-    radius: 0.25
-    max_v: 1
-    max_a: 1
+    profile: turtlebot4
     color: "#6f42c1"
     path_color: "#9a7fd4"
 
   - id: agv19
     marked_states:
-      - [28.5, 0.5]
-      - [28.5, 12.0]
-      - [28.5, 22.0]
-      - [28.5, 29.5]
+      - [19.38, 0.34]
+      - [19.38, 8.16]
+      - [19.38, 14.96]
+      - [19.38, 20.06]
     orientation: [0, 1]
-    radius: 0.25
-    max_v: 1
-    max_a: 1
+    profile: turtlebot4
     color: "#6f42c1"
     path_color: "#9a7fd4"
 
@@ -271,53 +231,45 @@ agvs:
 
   - id: agv20
     marked_states:
-      - [29.5, 6.0]
-      - [18.0, 6.0]
-      - [8.5, 6.0]
-      - [0.5, 6.0]
+      - [20.06, 4.08]
+      - [12.24, 4.08]
+      - [5.78, 4.08]
+      - [0.34, 4.08]
     orientation: [-1, 0]
-    radius: 0.25
-    max_v: 1
-    max_a: 1
+    profile: turtlebot4
     color: "#9cc053"
     path_color: "#c1dd8b"
 
   - id: agv21
     marked_states:
-      - [0.5, 4.5]
-      - [8.5, 4.5]
-      - [18.0, 4.5]
-      - [29.5, 4.5]
+      - [0.34, 3.06]
+      - [5.78, 3.06]
+      - [12.24, 3.06]
+      - [20.06, 3.06]
     orientation: [1, 0]
-    radius: 0.25
-    max_v: 1
-    max_a: 1
+    profile: turtlebot4
     color: "#9cc053"
     path_color: "#c1dd8b"
 
   - id: agv22
     marked_states:
-      - [29.5, 3.0]
-      - [18.0, 3.0]
-      - [8.5, 3.0]
-      - [0.5, 3.0]
+      - [20.06, 2.04]
+      - [12.24, 2.04]
+      - [5.78, 2.04]
+      - [0.34, 2.04]
     orientation: [-1, 0]
-    radius: 0.25
-    max_v: 1
-    max_a: 1
+    profile: turtlebot4
     color: "#9cc053"
     path_color: "#c1dd8b"
 
   - id: agv23
     marked_states:
-      - [0.5, 1.5]
-      - [8.5, 1.5]
-      - [18.0, 1.5]
-      - [29.5, 1.5]
+      - [0.34, 1.02]
+      - [5.78, 1.02]
+      - [12.24, 1.02]
+      - [20.06, 1.02]
     orientation: [1, 0]
-    radius: 0.25
-    max_v: 1
-    max_a: 1
+    profile: turtlebot4
     color: "#9cc053"
     path_color: "#c1dd8b"
 

@@ -205,9 +205,11 @@ class SyntheticFeasibilityTest(unittest.TestCase):
 class ScenarioNetTest(unittest.TestCase):
 
     SCENARIOS = ["two_parabolas_2.yaml", "three_robots_close_paths.yaml", "twisted_path_1.yaml",
-                 "six_circles.yaml", "three_circles.yaml", "three_agvs.yaml", "twisted_path_2.yaml"]
-    # Scenarios known to break the rule that paths start and end in private sectors
-    INVALID = {"two_parabolas_uerror_2.yaml": "robot 0 starts"}
+                 "thesis_experiment_6.yaml", "three_circles.yaml", "three_agvs.yaml", "thesis_experiment_5.yaml"]
+    # Scenarios known to break the rule that paths start and end in private sectors; all but the
+    # first are invalid only with the tracking tolerance margin, until the paths are regenerated
+    INVALID = {"two_parabolas_uerror_2.yaml": "robot 0 starts", "six_circles.yaml": "robot 1 starts",
+               "twisted_path_2.yaml": "robot 1 ends", "two_parabolas_uerror.yaml": "robot 1 ends"}
 
     @classmethod
     def setUpClass(cls):

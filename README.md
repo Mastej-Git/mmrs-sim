@@ -55,7 +55,8 @@ The simulator detects the stretches of the paths where two robots could collide 
 
 ### Real-Time Statistics
 
-Monitor individual robot performance and system-wide metrics during simulation execution.
+Monitor individual robot performance and system-wide metrics during simulation execution. Times are
+simulated seconds, so they do not depend on the playback speed.
 
 <p align="center">
   <img src="docs/figures/stats.png" alt="Statistics Panel" width="700"/>
@@ -144,13 +145,14 @@ are not run by the supervisor.
 | **Run** | Start/resume simulation |
 | **Pause** | Pause simulation and timing |
 | **Reset** | Reset robots to initial positions (detours are removed) |
+| **Playback Speed** | Simulated seconds per real second (×1, ×2, ×5, ×10); results do not depend on it |
 
 ### Keyboard Shortcuts
 
 | Key | Action |
 |-----|--------|
 | `Space` | Start/Stop simulation |
-| `→` | One simulation step |
+| `→` | One simulation step (0.05 s), regardless of the playback speed |
 | `R` | Full reset |
 | `Q` | Quit application |
 
@@ -180,27 +182,26 @@ and the sector layout to the console.
 
 ### Robot Definition (YAML)
 
+Coordinates are in metres. Each robot refers to a profile in `robot_profiles/`, which holds its
+physical limits and the tracking tolerance δ of the motion controller.
+
 ```yaml
 agvs:
   - id: agv0
     marked_states:
-      - [3, 15]
-      - [22, 15]
+      - [1.02, 5.1]
+      - [7.48, 5.1]
     orientation: [0, 1]
-    radius: 0.5
-    max_v: 2.0
-    max_a: 1.0
+    profile: turtlebot4
     color: "#12700EFF"
     path_color: "#17D220"
 
   - id: agv1
     marked_states:
-      - [20, 20]
-      - [7, 5]
+      - [6.8, 6.8]
+      - [2.38, 1.7]
     orientation: [0, 1]
-    radius: 0.5
-    max_v: 2.0
-    max_a: 1.0
+    profile: turtlebot4
     color: "#330DCEFF"
     path_color: "#2F75CB"
 ```
@@ -210,13 +211,24 @@ agvs:
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `id` | string | Unique robot identifier |
-| `marked_states` | list | Waypoints `[x, y]` to visit |
+| `marked_states` | list | Waypoints `[x, y]` to visit (m) |
 | `orientation` | list | Initial direction vector |
-| `radius` | float | Robot collision radius |
-| `max_v` | float | Maximum velocity (units/s) |
-| `max_a` | float | Maximum acceleration (units/s²) |
+| `profile` | string | Robot profile, a file name in `robot_profiles/` |
 | `color` | string | Robot color (hex RGBA) |
 | `path_color` | string | Path color (hex) |
+
+### Robot Profile (`robot_profiles/turtlebot4.yaml`)
+
+| Parameter | Description |
+|-----------|-------------|
+| `radius` | Body radius (m) |
+| `wheel_separation`, `wheel_radius` | Differential-drive geometry (m) |
+| `max_wheel_speed`, `max_angular_speed`, `max_acceleration` | Actuator limits (m/s, rad/s, m/s²) |
+| `tracking_tolerance` | δ, the largest lateral deviation from the path the motion controller guarantees (m) |
+| `reference_ratio` | Share of the limits the reference profile may use; the rest is left to feedback |
+
+Two robots conflict where their path points are closer than `r_i + δ_i + r_j + δ_j`; the reference
+speed and acceleration are `reference_ratio` times the actuator limits.
 
 ## Architecture
 
@@ -335,6 +347,7 @@ mmrs-simulator/
 ├── uml_model.py                 # Class diagram (rendered by the public PlantUML server)
 ├── control/
 │   ├── AGV.py                   # Robot model
+│   ├── RobotProfile.py          # Robot type: dimensions, limits, tracking tolerance
 │   ├── RobotState.py            # State management
 │   ├── RobotMotionControl.py    # Velocity control
 │   ├── StagePassControl.py      # Speed profile
@@ -362,6 +375,7 @@ mmrs-simulator/
 │   └── StyleSheetDark.py
 ├── tests/                       # Unit tests
 ├── agvs_desc/                   # Robot configs (scenarios)
+├── robot_profiles/              # Robot types referenced by the scenarios
 ├── maps/                        # Occupancy maps
 ├── benchmark_results/           # Benchmark baseline
 └── docs/figures/                # Screenshots

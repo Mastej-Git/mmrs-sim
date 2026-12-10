@@ -1,6 +1,7 @@
 import math
 
 import matplotlib.patches as patches
+from control.RobotProfile import RobotProfile
 from control.RobotState import RobotState
 from control.StagePassControl import StagePassControl
 from control.RobotMotionControl import RobotMotionControl
@@ -15,16 +16,16 @@ class AGV:
             agv_id: int, 
             marked_states: list[tuple[int, int]], 
             orientation: tuple[int, int], 
-            radius: float,
-            max_v: float,
-            max_a: float,
+            profile: RobotProfile,
             color: str, 
             path_color: str
         ):
         self.id = agv_id
         self.marked_states = marked_states
         self.orientation = orientation
-        self.radius = radius
+        self.profile = profile
+        self.radius = profile.radius
+        self.safety_radius = profile.safety_radius
         self.color = color
         self.path_color = path_color
 
@@ -37,7 +38,7 @@ class AGV:
         # Furthest s the net supervisor permits; unlimited when the robots are not coordinated
         self.horizon_s: float = math.inf
 
-        self.state = RobotState(agv_id, radius, max_v, max_a)
+        self.state = RobotState(agv_id, profile.radius, profile.reference_speed, profile.reference_acceleration)
         self.stage_pass = StagePassControl(self)
         self.motion_controller = RobotMotionControl(self)
 

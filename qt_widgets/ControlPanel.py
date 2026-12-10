@@ -1,6 +1,7 @@
 from PyQt5.QtWidgets import (
     QVBoxLayout,
     QHBoxLayout,
+    QGridLayout,
     QFrame,
     QSizePolicy,
     QLabel,
@@ -18,12 +19,16 @@ from qt_widgets.AnimatedButton import AnimatedButton
 
 class ControlPanel():
 
+    PLAYBACK_SPEEDS = (1, 2, 5, 10)
+
     def __init__(self):
         self._titles: list[QLabel] = []
 
         self._create_upper_panel()
         self._create_middle_panel()
         self._create_control_method_panel()
+        self._create_playback_panel()
+        self.vbox.addStretch(1)
         self._create_lower_panel()
 
         self.apply_theme(StyleSheetLight)
@@ -136,7 +141,26 @@ class ControlPanel():
         self.vbox.addWidget(method_title)
         self.vbox.addWidget(self.method_frame)
 
-        self.vbox.addStretch(1)
+    def _create_playback_panel(self) -> None:
+        playback_title = QLabel("Playback Speed")
+        self._titles.append(playback_title)
+
+        playback_grid = QGridLayout()
+        playback_grid.setContentsMargins(0, 0, 0, 0)
+        playback_grid.setSpacing(6)
+
+        self.playback_group = QButtonGroup()
+        self.playback_group.setExclusive(True)
+        for idx, speed in enumerate(self.PLAYBACK_SPEEDS):
+            radio = QRadioButton(f"×{speed}")
+            radio.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+            self.playback_group.addButton(radio, speed)
+            playback_grid.addWidget(radio, idx // 2, idx % 2)
+
+        self.playback_group.button(1).setChecked(True)
+
+        self.vbox.addWidget(playback_title)
+        self.vbox.addLayout(playback_grid)
 
     def apply_theme(self, theme: type[Enum]) -> None:
         self.upper_panel.setStyleSheet(theme.CentralWidget.value)
@@ -157,7 +181,7 @@ class ControlPanel():
             self.btn_load_agv):
             btn.setStyleSheet(theme.QPushButton.value)
 
-        for radio in self.method_group.buttons():
+        for radio in (*self.method_group.buttons(), *self.playback_group.buttons()):
             radio.setStyleSheet(theme.ControlMethodRadio.value)
 
         self.btn_theme.setStyleSheet(theme.ThemeButton.value)
@@ -176,6 +200,9 @@ class ControlPanel():
 
     def assign_control_method_connect_fn(self, fnc: Callable[[int], None]) -> None:
         self.method_group.idClicked.connect(fnc)
+
+    def assign_playback_speed_connect_fn(self, fnc: Callable[[int], None]) -> None:
+        self.playback_group.idClicked.connect(fnc)
 
     def _create_load_configuration_buttons(self) -> None:
         self.btn_load_agv = AnimatedButton("Load default AGVs")
