@@ -2,7 +2,8 @@ import unittest
 
 import numpy as np
 
-from control.CollisionSectorDetector import CollisionSectorDetector, Sector, bezier_point
+from control import Bezier
+from control.CollisionSectorDetector import CollisionSectorDetector, Sector
 
 MIN_DIST = 0.88
 
@@ -10,8 +11,8 @@ MIN_DIST = 0.88
 def uncovered_conflicts(verts1, verts2, sectors1, sectors2, min_dist=MIN_DIST, n=300):
     """Dense-grid points closer than min_dist that no paired sector box contains."""
     grid = np.linspace(0, 1, n)
-    pts1 = np.array([bezier_point(verts1, t) for t in grid])
-    pts2 = np.array([bezier_point(verts2, t) for t in grid])
+    pts1 = Bezier.point(verts1, grid)
+    pts2 = Bezier.point(verts2, grid)
     dist = np.linalg.norm(pts1[:, None, :] - pts2[None, :, :], axis=2)
     boxes = [(a.t_l[0], a.t_u[0], b.t_l[0], b.t_u[0]) for a, b in zip(sectors1, sectors2)]
     return sum(

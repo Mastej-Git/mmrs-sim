@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from control import Bezier
 from control.MMRSNet import POSITION_EPS, MMRSNet, Stage
 from control.NetSupervisor import NetSupervisor
 
@@ -15,26 +16,6 @@ ACCEPTED = "accepted"
 
 def _point(p) -> tuple:
     return tuple(float(x) for x in p)
-
-
-def quadratic_point(verts, t: float) -> np.ndarray:
-    p0, p1, p2 = (np.asarray(v, dtype=float) for v in verts)
-    return (1 - t) ** 2 * p0 + 2 * (1 - t) * t * p1 + t ** 2 * p2
-
-
-def quadratic_tangent(verts, t: float) -> np.ndarray:
-    p0, p1, p2 = (np.asarray(v, dtype=float) for v in verts)
-    d = 2 * ((1 - t) * (p1 - p0) + t * (p2 - p1))
-    norm = np.linalg.norm(d)
-    return d / norm if norm > 1e-12 else (p2 - p0) / max(np.linalg.norm(p2 - p0), 1e-12)
-
-
-def split_quadratic(verts, t: float) -> tuple[list, list]:
-    """De Casteljau split of a quadratic Bezier curve at t."""
-    p0, p1, p2 = (np.asarray(v, dtype=float) for v in verts)
-    a, b = p0 + t * (p1 - p0), p1 + t * (p2 - p1)
-    m = a + t * (b - a)
-    return [_point(p0), _point(a), _point(m)], [_point(m), _point(b), _point(p2)]
 
 
 def quadratic_bspline(points) -> list[list]:
@@ -56,7 +37,7 @@ def quadratic_bspline(points) -> list[list]:
 def path_frame(path, coord, s: float) -> tuple[np.ndarray, np.ndarray]:
     """Point and unit tangent of a path at the coordinate s."""
     curve_idx, t = coord.locate(s)
-    return quadratic_point(path[curve_idx], t), quadratic_tangent(path[curve_idx], t)
+    return Bezier.point(path[curve_idx], t), Bezier.unit_tangent(path[curve_idx], t)
 
 
 def bypass_polygon(path, coord, s0: float, s_l: float, s_u: float, offset: float, side: int,
@@ -104,11 +85,11 @@ def replace_fragment(path, labels, smooth_joints, coord, s0: float, s1: float, c
     if t0 >= 1 - SPLIT_EPS:
         head.append(old[k])
     elif t0 > SPLIT_EPS:
-        head.append((split_quadratic(path[k], t0)[0], new_label(), True))
+        head.append((Bezier.split(path[k], t0)[0], new_label(), True))
     if t1 <= SPLIT_EPS:
         tail, rejoin_smooth = old[j:], j > 0 and old[j - 1][2]
     elif t1 < 1 - SPLIT_EPS:
-        tail, rejoin_smooth = [(split_quadratic(path[j], t1)[1], new_label(), old[j][2]), *old[j + 1:]], True
+        tail, rejoin_smooth = [(Bezier.split(path[j], t1)[1], new_label(), old[j][2]), *old[j + 1:]], True
     else:
         tail, rejoin_smooth = old[j + 1:], old[j][2]
     middle = [(curve, new_label(), True) for curve in curves]

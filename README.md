@@ -352,6 +352,7 @@ mmrs-simulator/
 │   ├── RobotMotionControl.py    # Velocity control
 │   ├── StagePassControl.py      # Speed profile
 │   ├── StageTransitionControl.py # Supervisor: layout, net, simulation step
+│   ├── Bezier.py                # Bézier curves of any degree (points, split, bounds)
 │   ├── PathGenerator.py         # Bézier paths
 │   ├── PathCoordinate.py        # Arc-length coordinate along a path
 │   ├── CollisionSectorDetector.py

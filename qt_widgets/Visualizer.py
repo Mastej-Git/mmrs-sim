@@ -9,6 +9,7 @@ import matplotlib.patches as patches
 import numpy as np
 from scipy.ndimage import distance_transform_edt
 from skimage.morphology import skeletonize
+from control import Bezier
 from control.StageTransitionControl import StageTransitionControl
 
 
@@ -62,12 +63,15 @@ class Visualizer(FigureCanvas):
         self.t = list(0.0 for _ in range(len(self.supervisor.agvs)))
         self.path_idx = list(0 for _ in range(len(self.supervisor.agvs)))
 
-    def bezier_point(self, t: float, verts: list[tuple[int, int]]) -> tuple[float, float]:
-        return (
-            (1 - t) ** 2 * np.array(verts[0])
-            + 2 * (1 - t) * t * np.array(verts[1])
-            + t ** 2 * np.array(verts[2])
-        )
+    @staticmethod
+    def curve_path(verts) -> Path:
+        """Matplotlib path of a Bézier curve; drawn exactly up to degree 3, else as a polyline."""
+        degree = len(verts) - 1
+        if degree == 2:
+            return Path(verts, [Path.MOVETO, Path.CURVE3, Path.CURVE3])
+        if degree == 3:
+            return Path(verts, [Path.MOVETO, Path.CURVE4, Path.CURVE4, Path.CURVE4])
+        return Path(Bezier.point(verts, np.linspace(0.0, 1.0, 64)))
 
     def draw_square_grid(self, size: int = 10) -> None:
         for x in range(-10, size + 1):
@@ -172,10 +176,8 @@ class Visualizer(FigureCanvas):
 
     def draw_curve(self, i: int) -> None:
         for path in self.supervisor.agvs[i].path:
-            codes = [Path.MOVETO, Path.CURVE3, Path.CURVE3]
-            path_draw = Path(path, codes)
-
-            patch = patches.PathPatch(path_draw, facecolor="none", lw=2, edgecolor=self.supervisor.agvs[i].path_color)
+            patch = patches.PathPatch(self.curve_path(path), facecolor="none", lw=2,
+                                      edgecolor=self.supervisor.agvs[i].path_color)
             self.ax.add_patch(patch)
             self._drawn_elements['curves'].append(patch)
 
@@ -204,10 +206,11 @@ class Visualizer(FigureCanvas):
 
     def draw_middle_points(self, i: int) -> None:
         agv = self.supervisor.agvs[i]
-        for p in agv.path:
-            point = patches.Circle(p[1], agv.radius / 4, color="#EADA62", zorder=4)
-            self.ax.add_patch(point)
-            self._drawn_elements['points'].append(point)
+        for curve in agv.path:
+            for p in curve[1:-1]:
+                point = patches.Circle(p, agv.radius / 4, color="#EADA62", zorder=4)
+                self.ax.add_patch(point)
+                self._drawn_elements['points'].append(point)
 
     def remove_middle_points(self) -> None:
         for middle_point in self._drawn_elements['points']:
@@ -218,7 +221,7 @@ class Visualizer(FigureCanvas):
         if t_u <= t_l:
             return
         ts = np.linspace(max(0.0, t_l), min(1.0, t_u), 80)
-        pts = np.array([self.bezier_point(t, verts) for t in ts])
+        pts = Bezier.point(verts, ts)
         csector, = self.ax.plot(pts[:, 0], pts[:, 1], color="#FF4136", linewidth=6.0, alpha=0.6, solid_capstyle='round', zorder=5)
         self._drawn_elements['csectors'].append(csector)
 
@@ -288,7 +291,7 @@ class Visualizer(FigureCanvas):
         for agv in self.supervisor.agvs:
             for curve in self.supervisor.bypass.curves.get(agv.id, []):
                 arc_patch = patches.PathPatch(
-                    Path(curve, [Path.MOVETO, Path.CURVE3, Path.CURVE3]),
+                    self.curve_path(curve),
                     facecolor="none", lw=2.5, edgecolor=agv.path_color, linestyle="--", zorder=6,
                 )
                 self.ax.add_patch(arc_patch)
@@ -340,7 +343,7 @@ class Visualizer(FigureCanvas):
             self.t[i] = 0.0
             self.path_idx[i] = 0
             if agv.path:
-                self.visual_agvs_list[i].center = self.bezier_point(0.0, agv.path[0])
+                self.visual_agvs_list[i].center = tuple(Bezier.point(agv.path[0], 0.0))
 
     def update_position_back(self) -> None:
         self.timer.stop()

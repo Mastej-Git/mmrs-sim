@@ -6,7 +6,8 @@ from itertools import combinations
 import numpy as np
 
 from control.AGV import AGV
-from control.CollisionSectorDetector import Sector, bezier_point
+from control import Bezier
+from control.CollisionSectorDetector import Sector
 from control.RobotProfile import RobotProfile
 from control.StageTransitionControl import StageTransitionControl
 from utils.YamlAGVLoader import YamlAGVLoader
@@ -67,8 +68,8 @@ class ScenarioLayoutTest(unittest.TestCase):
                 r_sum = a1.safety_radius + a2.safety_radius
                 for i, curve1 in enumerate(a1.path):
                     for j, curve2 in enumerate(a2.path):
-                        pts1 = np.array([bezier_point(curve1, t) for t in grid])
-                        pts2 = np.array([bezier_point(curve2, t) for t in grid])
+                        pts1 = Bezier.point(curve1, grid)
+                        pts2 = Bezier.point(curve2, grid)
                         dist = np.linalg.norm(pts1[:, None, :] - pts2[None, :, :], axis=2)
                         for ti, vi in zip(*np.nonzero(dist < r_sum)):
                             res1 = self._resources_at(a1, i, grid[ti])

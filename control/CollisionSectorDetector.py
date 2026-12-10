@@ -1,16 +1,7 @@
 import numpy as np
 from scipy.ndimage import label
 
-
-def bezier_point(verts, t: float) -> np.ndarray:
-    p0, p1, p2 = map(np.array, verts)
-    return (1 - t)**2 * p0 + 2 * (1 - t) * t * p1 + t**2 * p2
-
-
-def bezier_max_speed(verts) -> float:
-    """Upper bound of |dB/dt| on [0, 1] for a quadratic Bezier curve."""
-    p0, p1, p2 = map(np.array, verts)
-    return 2.0 * max(np.linalg.norm(p1 - p0), np.linalg.norm(p2 - p1))
+from control import Bezier
 
 
 class Sector:
@@ -33,24 +24,6 @@ class CollisionSectorDetector:
         pair = sorted([(agv1_id, curve1_idx), (agv2_id, curve2_idx)])
         return f"res_{pair[0][0]}_{pair[0][1]}_x_{pair[1][0]}_{pair[1][1]}_{cluster_idx}"
 
-    def get_bezier_aabb(self, verts, padding=0.0):
-        p0, p1, p2 = map(np.array, verts)
-        denom = p0 - 2*p1 + p2
-        num = p0 - p1
-        
-        with np.errstate(divide='ignore', invalid='ignore'):
-            t_ext = np.where(np.abs(denom) > 1e-12, num / denom, -1.0)
-        
-        candidates = [p0, p2]
-        for i in range(2):
-            if 0 < t_ext[i] < 1:
-                t = t_ext[i]
-                pt = (1-t)**2 * p0 + 2*(1-t)*t * p1 + t**2 * p2
-                candidates.append(pt)
-                
-        pts = np.array(candidates)
-        return np.min(pts, axis=0) - padding, np.max(pts, axis=0) + padding
-    
     def merge_sectors(self, sectors: list[Sector], gap_tolerance: float = 1e-9) -> list[Sector]:
         if not sectors:
             return []
@@ -108,12 +81,12 @@ class CollisionSectorDetector:
         Lipschitz margin of the grid spacing, so every point closer than min_dist lies inside
         a returned box (the bounds are conservative by at most about FINE_MARGIN metres).
         """
-        aabb1_min, aabb1_max = self.get_bezier_aabb(verts1, padding=min_dist)
-        aabb2_min, aabb2_max = self.get_bezier_aabb(verts2)
+        aabb1_min, aabb1_max = Bezier.aabb(verts1, padding=min_dist)
+        aabb2_min, aabb2_max = Bezier.aabb(verts2)
         if not (np.all(aabb1_max >= aabb2_min) and np.all(aabb2_max >= aabb1_min)):
             return []
 
-        speed1, speed2 = bezier_max_speed(verts1), bezier_max_speed(verts2)
+        speed1, speed2 = Bezier.max_speed(verts1), Bezier.max_speed(verts2)
         windows = self._cluster_boxes(verts1, verts2, min_dist, speed1, speed2,
                                       (0.0, 1.0), (0.0, 1.0), self.COARSE_GRID_N, self.COARSE_GRID_N)
 
@@ -137,8 +110,8 @@ class CollisionSectorDetector:
         """Bounding boxes (tl, tu, vl, vu) of the conflict clusters inside a window."""
         t = np.linspace(t_win[0], t_win[1], n_t)
         v = np.linspace(v_win[0], v_win[1], n_v)
-        pts1 = np.array([bezier_point(verts1, x) for x in t])
-        pts2 = np.array([bezier_point(verts2, x) for x in v])
+        pts1 = Bezier.point(verts1, t)
+        pts2 = Bezier.point(verts2, v)
         dist_sq = np.sum((pts1[:, None, :] - pts2[None, :, :])**2, axis=2)
 
         dt = t[1] - t[0] if n_t > 1 else 0.0

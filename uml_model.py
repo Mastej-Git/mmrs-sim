@@ -287,7 +287,18 @@ class CollisionSectorDetector {
     +merge_sectors(sectors, gap_tolerance) : list
     -_cluster_boxes(...) : list
     -_merge_overlapping_boxes(boxes) : list
-    +get_bezier_aabb(verts, padding) : tuple
+}
+
+class Bezier <<module>> {
+    +point(verts, t) : ndarray
+    +derivative(verts, t) : ndarray
+    +unit_tangent(verts, t) : ndarray
+    +hodograph(verts) : ndarray
+    +split(verts, t) : tuple
+    +elevate(verts) : list
+    +aabb(verts, padding) : tuple
+    +max_speed(verts) : float
+    +chord_length(verts, samples) : float
 }
 
 class PathGenerator {
@@ -524,6 +535,10 @@ RobotMotionControl --> AGV
 
 ' --- Producers / dependencies ---
 CollisionSectorDetector ..> Sector : creates
+CollisionSectorDetector ..> Bezier
+AGV ..> Bezier
+RouteBypass ..> Bezier
+Visualizer ..> Bezier
 YamlAGVLoader ..> AGV : creates
 YamlAGVLoader ..> RobotProfile : loads
 PathGenerator ..> AGV : builds path

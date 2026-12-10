@@ -1,6 +1,7 @@
 from control.AGV import AGV
 from control.PathGenerator import PathGenerator
-from control.CollisionSectorDetector import CollisionSectorDetector, Sector, bezier_point
+from control import Bezier
+from control.CollisionSectorDetector import CollisionSectorDetector, Sector
 from control.RandomMarkedStatesGenerator import RandomMarkedStatesGenerator
 from control.MMRSNet import FeasibilityReport, MMRSNet
 from control.NetSupervisor import NetSupervisor
@@ -194,7 +195,7 @@ class StageTransitionControl:
         prev_pt = np.array(verts[0])
         for i in range(1, steps + 1):
             t = i / steps
-            curr_pt = bezier_point(verts, t)
+            curr_pt = Bezier.point(verts, t)
             length += np.linalg.norm(curr_pt - prev_pt)
             prev_pt = curr_pt
         return length
@@ -239,8 +240,8 @@ class StageTransitionControl:
             next_s = min(agv.path_sectors[next_i], key=lambda x: x.t_l[0]) if agv.path_sectors[next_i] else None
 
             if curr_s and next_s:
-                pt_curr = bezier_point(agv.path[i], curr_s.t_u[0])
-                pt_next = bezier_point(agv.path[next_i], next_s.t_l[0])
+                pt_curr = Bezier.point(agv.path[i], curr_s.t_u[0])
+                pt_next = Bezier.point(agv.path[next_i], next_s.t_l[0])
                 dist = np.linalg.norm(pt_curr - pt_next)
                 if set(curr_s.resource_ids) & set(next_s.resource_ids) or \
                         dist < 2 * agv.safety_radius:
