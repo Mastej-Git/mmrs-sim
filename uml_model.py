@@ -199,7 +199,6 @@ class AGV {
     +path : list
     +smooth_joints : set<int>
     +path_sectors : dict<int, list<Sector>>
-    +path_lengths : list
     +coord : PathCoordinate
     +horizon_s : float
     +state : RobotState
@@ -272,19 +271,29 @@ class Sector {
 }
 
 class PathCoordinate {
+    +arcs : list<ArcLength>
     +lengths : list
     +offsets : list
     +total : float
     --
+    +straight(lengths) : PathCoordinate
     +s(curve_idx, t) : float
     +locate(s) : tuple
+}
+
+class ArcLength {
+    +PIECES : int
+    +length : float
+    --
+    +s(t) : float
+    +t(s) : float
 }
 
 class CollisionSectorDetector {
     +process_curve_pair_multi(...) : tuple
     +curve_pair_boxes(verts1, verts2, min_dist) : list
     +get_resource_key(agv1, c1, agv2, c2, cluster) : str
-    +merge_sectors(sectors, gap_tolerance) : list
+    +merge_sectors(sectors, gap_tolerance, gap_length) : list
     -_cluster_boxes(...) : list
     -_merge_overlapping_boxes(boxes) : list
 }
@@ -527,6 +536,7 @@ AGV o-- RobotProfile
 AGV *-- StagePassControl
 AGV *-- RobotMotionControl
 AGV *-- PathCoordinate
+PathCoordinate *-- ArcLength
 AGV o-- Sector
 
 ' --- Controllers reference their AGV ---

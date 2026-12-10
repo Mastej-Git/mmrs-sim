@@ -79,6 +79,43 @@ class BezierTest(unittest.TestCase):
         self.assertAlmostEqual(Bezier.chord_length(CUBIC, 1000), Bezier.chord_length(CUBIC, 2000), places=4)
 
 
+
+class ArcLengthTest(unittest.TestCase):
+
+    def test_length_is_the_arc_length(self):
+        for verts in (QUADRATIC, CUBIC, QUINTIC):
+            self.assertAlmostEqual(Bezier.ArcLength(verts).length, Bezier.chord_length(verts, 200000), places=6)
+
+    def test_t_inverts_s(self):
+        for verts in (QUADRATIC, CUBIC, QUINTIC):
+            arc = Bezier.ArcLength(verts)
+            for t in GRID:
+                self.assertAlmostEqual(arc.t(arc.s(t)), t, places=10)
+
+    def test_s_is_monotone_from_zero_to_the_length(self):
+        arc = Bezier.ArcLength(QUINTIC)
+        values = [arc.s(t) for t in np.linspace(0.0, 1.0, 5001)]
+        self.assertEqual(values[0], 0.0)
+        self.assertEqual(values[-1], arc.length)
+        self.assertTrue(all(b >= a for a, b in zip(values, values[1:])))
+
+    def test_curve_that_turns_back_on_itself(self):
+        arc = Bezier.ArcLength([(0.0, 0.0), (1.0, 0.0), (0.0, 0.0)])
+        self.assertAlmostEqual(arc.length, 1.0)
+        for t in GRID:
+            self.assertAlmostEqual(arc.t(arc.s(t)), t, places=9)
+
+    def test_line_segment_is_exact(self):
+        arc = Bezier.ArcLength([(1.0, 1.0), (4.0, 5.0)])
+        self.assertEqual(arc.length, 5.0)
+        self.assertEqual((arc.s(0.2), arc.t(1.0)), (1.0, 0.2))
+
+    def test_point_curve_has_zero_length(self):
+        arc = Bezier.ArcLength([(1.0, 1.0)] * 3)
+        self.assertEqual(arc.length, 0.0)
+        self.assertEqual(arc.t(0.0), 0.0)
+
+
 class HigherDegreeSectorTest(unittest.TestCase):
 
     def test_elevated_curves_get_the_same_conflicts(self):

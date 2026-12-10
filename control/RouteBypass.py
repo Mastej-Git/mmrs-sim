@@ -221,7 +221,7 @@ class RouteBypass:
         if polygon is None:
             return "rejected_geometry", None
         curves = quadratic_bspline(polygon)
-        extra = sum(agv.calculate_bezier_length(curve) for curve in curves) - (s1 - s0)
+        extra = sum(Bezier.ArcLength(curve).length for curve in curves) - (s1 - s0)
         if extra / agv.state.max_v >= max_extra_time:
             return "rejected_cost", None
         path, labels, smooth_joints, first = replace_fragment(agv.path, sup.curve_labels[robot_id],
@@ -319,7 +319,7 @@ class RouteBypass:
             if agv.id in reconfiguration.robots:
                 agv.path_sectors = reconfiguration.robots[agv.id].path_sectors
             if agv.id == robot_id:
-                agv.path, agv.path_lengths, agv.coord = robot.path, robot.path_lengths, robot.coord
+                agv.path, agv.coord = robot.path, robot.coord
                 agv.smooth_joints = robot.smooth_joints
                 agv.update_position(0.0, reconfiguration.first)
         sup.curve_labels[robot_id] = reconfiguration.labels

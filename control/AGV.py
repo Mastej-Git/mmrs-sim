@@ -34,7 +34,6 @@ class AGV:
         # Curves at whose end the robot keeps its speed (inner joints of a bypass)
         self.smooth_joints: set[int] = set()
         self.path_sectors = {}
-        self.path_lengths = []
         self.coord = PathCoordinate([])
         # Furthest s the net supervisor permits; unlimited when the robots are not coordinated
         self.horizon_s: float = math.inf
@@ -49,11 +48,7 @@ class AGV:
         return f"AGV: marked_states: {self.marked_states}, radius: {self.radius}, color: {self.color}, path_color: {self.path_color}"
     
     def init_path_lengths(self):
-        self.path_lengths = []
-        for curve_verts in self.path:
-            length = self.calculate_bezier_length(curve_verts)
-            self.path_lengths.append(length)
-        self.coord = PathCoordinate(self.path_lengths)
+        self.coord = PathCoordinate(self.path)
 
     def get_s(self) -> float:
         return self.coord.s(self.state.current_curve_idx, self.state.current_t)
@@ -66,12 +61,6 @@ class AGV:
     def update_position(self, new_t, curve_idx):
         self.state.current_t = new_t
         self.state.current_curve_idx = curve_idx
-
-    def calculate_bezier_length(self, verts, n=20):
-        return Bezier.chord_length(verts, n)
-
-    def get_current_curve_length(self, idx):
-        return self.path_lengths[idx] if idx < len(self.path_lengths) else 1.0
 
     def get_render_pos(self) -> np.ndarray:
         if not self.path:
@@ -92,29 +81,19 @@ class AGV:
 
         v_target = self.stage_pass.get_setpoint()
         v_actual = self.motion_controller.compute_velocity(v_target, dt)
+        s = self.get_s()
         distance = v_actual * dt
-        room = max(0.0, self.horizon_s - self.get_s())
+        room = max(0.0, self.horizon_s - s)
         if distance >= room:
             distance = room
             self.motion_controller.current_velocity = 0.0
 
-        L = self.get_current_curve_length(self.state.current_curve_idx)
-        if L > 0:
-            delta_t = distance / L
-        else:
-            delta_t = 0.0
-
-        self.state.current_t += delta_t
-
-        if self.state.current_t >= 1.0:
-            next_curve_idx = self.state.current_curve_idx + 1
-
-            if next_curve_idx >= len(self.path):
-                self.state.current_t = 1.0
-                self.state.status = "finished"
-            else:
-                self.state.current_t = 0.0
-                self.state.current_curve_idx = next_curve_idx
+        if s + distance >= self.coord.total:
+            self.update_position(1.0, len(self.path) - 1)
+            self.state.status = "finished"
+        elif distance > 0.0:
+            curve_idx, t = self.coord.locate(s + distance)
+            self.update_position(t, curve_idx)
 
     def reset(self):
         self.state.reset()

@@ -24,7 +24,9 @@ class CollisionSectorDetector:
         pair = sorted([(agv1_id, curve1_idx), (agv2_id, curve2_idx)])
         return f"res_{pair[0][0]}_{pair[0][1]}_x_{pair[1][0]}_{pair[1][1]}_{cluster_idx}"
 
-    def merge_sectors(self, sectors: list[Sector], gap_tolerance: float = 1e-9) -> list[Sector]:
+    def merge_sectors(self, sectors: list[Sector], gap_tolerance: float = 1e-9, gap_length=None) -> list[Sector]:
+        """Join sectors of a curve whose gap is at most gap_tolerance; gap_length(t_u, t_l)
+        measures a gap, by default as the difference of the parameters."""
         if not sectors:
             return []
 
@@ -40,7 +42,9 @@ class CollisionSectorDetector:
             )
 
             for next_s in sorted_s[1:]:
-                if next_s.t_l[0] <= current_sector.t_u[0] + gap_tolerance:
+                gap = (next_s.t_l[0] - current_sector.t_u[0] if gap_length is None
+                       else gap_length(current_sector.t_u[0], next_s.t_l[0]))
+                if gap <= gap_tolerance:
                     if next_s.t_u[0] > current_sector.t_u[0]:
                         current_sector.t_u = next_s.t_u
                     for rid in next_s.resource_ids:

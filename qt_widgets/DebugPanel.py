@@ -250,7 +250,7 @@ class DebugPanel(QFrame):
             print(f"  held         : {_resources(agv.state.PH)}")
             print(f"  requested    : {_resources(agv.state.R - agv.state.PH)}")
             print(f"  path curves  : {len(agv.path)}")
-            print(f"  path_lengths : {[f'{length:.3f}' for length in agv.path_lengths]}")
+            print(f"  path_lengths : {[f'{length:.3f}' for length in agv.coord.lengths]}")
             if mmrs is not None and agv.id in mmrs.routes:
                 route = mmrs.routes[agv.id]
                 if net_sup is not None:

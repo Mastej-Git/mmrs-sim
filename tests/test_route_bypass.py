@@ -22,7 +22,7 @@ STRAIGHT = [[(0.0, 0.0), (2.5, 0.0), (5.0, 0.0)], [(5.0, 0.0), (7.5, 0.0), (10.0
 
 
 def straight_coord(path=STRAIGHT):
-    return PathCoordinate([np.linalg.norm(np.subtract(curve[2], curve[0])) for curve in path])
+    return PathCoordinate(path)
 
 
 def corridor(mode):

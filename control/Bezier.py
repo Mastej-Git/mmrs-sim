@@ -1,4 +1,5 @@
 """Planar Bézier curves of any degree, given by their control points."""
+from bisect import bisect_right
 from math import comb
 
 import numpy as np
@@ -116,3 +117,89 @@ def chord_length(verts, samples: int):
     """Length of the polyline through the curve points at samples uniform values of t."""
     pts = point(verts, np.linspace(0.0, 1.0, samples))
     return np.sum(np.sqrt(np.sum(np.diff(pts, axis=0) ** 2, axis=1)))
+
+
+_GL_NODES, _GL_WEIGHTS = np.polynomial.legendre.leggauss(5)
+
+
+class ArcLength:
+    """Arc length s(t) of a curve and its inverse t(s).
+
+    The length is integrated by Gauss-Legendre quadrature up to uniform knots of t. Between
+    knots s(t) is the monotone cubic Hermite interpolant of the length and of the speed
+    |dB/dt|, and t(s) inverts that same interpolant, so the two maps are exact inverses.
+    A line segment has constant speed, so there s = t * length.
+    """
+
+    PIECES = 64
+
+    def __init__(self, verts):
+        if len(verts) == 2:
+            self._s = None
+            self.length = float(np.hypot(*np.subtract(verts[1], verts[0], dtype=float)))
+            return
+        n = self.PIECES
+        knots = np.linspace(0.0, 1.0, n + 1)
+        a, b = knots[:-1], knots[1:]
+        nodes = (a + b)[:, None] / 2 + (b - a)[:, None] / 2 * _GL_NODES
+        speed = np.linalg.norm(derivative(verts, nodes.ravel()), axis=1).reshape(nodes.shape)
+        cumulative = np.concatenate([[0.0], np.cumsum(speed @ _GL_WEIGHTS * (b - a) / 2)])
+        # Slopes with respect to the local parameter of a piece, limited to keep it monotone (Fritsch-Carlson)
+        slopes = np.linalg.norm(derivative(verts, knots), axis=1) / n
+        for k in range(n):
+            rise = cumulative[k + 1] - cumulative[k]
+            if rise <= 0.0:
+                slopes[k] = slopes[k + 1] = 0.0
+                continue
+            alpha, beta = slopes[k] / rise, slopes[k + 1] / rise
+            if alpha * alpha + beta * beta > 9.0:
+                tau = 3.0 / (alpha * alpha + beta * beta) ** 0.5
+                slopes[k], slopes[k + 1] = tau * alpha * rise, tau * beta * rise
+        self._s = cumulative.tolist()
+        self._slopes = slopes.tolist()
+        self.length = self._s[-1]
+
+    def _hermite(self, k: int, u: float) -> tuple[float, float]:
+        """Interpolated length and its derivative at the local parameter u of piece k."""
+        s0, s1, d0, d1 = self._s[k], self._s[k + 1], self._slopes[k], self._slopes[k + 1]
+        u2 = u * u
+        u3 = u2 * u
+        value = (2 * u3 - 3 * u2 + 1) * s0 + (u3 - 2 * u2 + u) * d0 + (3 * u2 - 2 * u3) * s1 + (u3 - u2) * d1
+        slope = (6 * u2 - 6 * u) * (s0 - s1) + (3 * u2 - 4 * u + 1) * d0 + (3 * u2 - 2 * u) * d1
+        return value, slope
+
+    def s(self, t: float) -> float:
+        if self._s is None:
+            return min(max(t, 0.0), 1.0) * self.length
+        x = min(max(t, 0.0), 1.0) * self.PIECES
+        k = min(int(x), self.PIECES - 1)
+        return self._hermite(k, x - k)[0]
+
+    def t(self, s: float) -> float:
+        if s <= 0.0:
+            return 0.0
+        if s >= self.length:
+            return 1.0
+        if self._s is None:
+            return s / self.length
+        n = self.PIECES
+        k = min(bisect_right(self._s, s) - 1, n - 1)
+        rise = self._s[k + 1] - self._s[k]
+        if rise <= 0.0:
+            return k / n
+        # Newton's method kept inside a shrinking bracket
+        low, high = 0.0, 1.0
+        u = (s - self._s[k]) / rise
+        for _ in range(60):
+            value, slope = self._hermite(k, u)
+            error = value - s
+            if abs(error) <= 1e-13:
+                break
+            if error > 0.0:
+                high = u
+            else:
+                low = u
+            u = u - error / slope if slope > 0.0 else -1.0
+            if not low < u < high:
+                u = (low + high) / 2
+        return (k + u) / n

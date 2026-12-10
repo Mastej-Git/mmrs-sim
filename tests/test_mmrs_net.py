@@ -19,7 +19,7 @@ def robot(robot_id, zones, lengths=(10.0,), max_v=1.0, max_a=1.0):
         length = lengths[curve_idx]
         sector = Sector((s_l / length, curve_idx), (s_u / length, curve_idx), list(resources))
         path_sectors.setdefault(curve_idx, []).append(sector)
-    return SimpleNamespace(id=robot_id, path_sectors=path_sectors, coord=PathCoordinate(list(lengths)),
+    return SimpleNamespace(id=robot_id, path_sectors=path_sectors, coord=PathCoordinate.straight(lengths),
                            state=SimpleNamespace(max_v=max_v, max_a=max_a))
 
 
