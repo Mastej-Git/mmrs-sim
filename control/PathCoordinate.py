@@ -1,15 +1,18 @@
 from bisect import bisect_right
 
+from control.Bezier import ArcLength
+
 
 class PathCoordinate:
-    """Global distance coordinate s along a robot path made of consecutive curves.
+    """Global arc-length coordinate s along a robot path made of consecutive Bézier curves.
 
-    Uses the same per-curve lengths as the robot motion (t advances by v * dt / L),
-    so s = offset[curve] + t * length[curve] grows exactly with the travelled distance.
+    s(curve_idx, t) is the distance travelled from the start of the path and locate(s)
+    its inverse; both use the same arc-length tables of the curves (see ArcLength).
     """
 
-    def __init__(self, lengths: list[float]):
-        self.lengths = [float(length) for length in lengths]
+    def __init__(self, curves: list):
+        self.arcs = [ArcLength(curve) for curve in curves]
+        self.lengths = [arc.length for arc in self.arcs]
         self.offsets = []
         total = 0.0
         for length in self.lengths:
@@ -17,14 +20,21 @@ class PathCoordinate:
             total += length
         self.total = total
 
+    @classmethod
+    def straight(cls, lengths: list[float]) -> "PathCoordinate":
+        """Coordinate of a straight path of segments with the given lengths; s is linear in t."""
+        curves, x = [], 0.0
+        for length in lengths:
+            curves.append([(x, 0.0), (x + length, 0.0)])
+            x += length
+        return cls(curves)
+
     def s(self, curve_idx: int, t: float) -> float:
-        return self.offsets[curve_idx] + t * self.lengths[curve_idx]
+        return self.offsets[curve_idx] + self.arcs[curve_idx].s(t)
 
     def locate(self, s: float) -> tuple[int, float]:
         """Inverse of s(): (curve_idx, t) of a distance along the path."""
-        if not self.lengths:
+        if not self.arcs:
             return 0, 0.0
-        curve_idx = min(max(bisect_right(self.offsets, s) - 1, 0), len(self.lengths) - 1)
-        length = self.lengths[curve_idx]
-        t = (s - self.offsets[curve_idx]) / length if length > 0 else 0.0
-        return curve_idx, min(max(t, 0.0), 1.0)
+        curve_idx = min(max(bisect_right(self.offsets, s) - 1, 0), len(self.arcs) - 1)
+        return curve_idx, self.arcs[curve_idx].t(s - self.offsets[curve_idx])

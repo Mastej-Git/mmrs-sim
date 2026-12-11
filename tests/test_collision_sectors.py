@@ -2,22 +2,22 @@ import unittest
 
 import numpy as np
 
-from control.CollisionSectorDetector import CollisionSectorDetector, Sector, bezier_point
+from control import Bezier
+from control.CollisionSectorDetector import CollisionSectorDetector, Sector
 
-RADIUS = 0.4
+MIN_DIST = 0.88
 
 
-def uncovered_conflicts(verts1, verts2, sectors1, sectors2, radius=RADIUS, n=300):
-    """Dense-grid points closer than R that no paired sector box contains."""
-    R = 2 * radius * 1.1
+def uncovered_conflicts(verts1, verts2, sectors1, sectors2, min_dist=MIN_DIST, n=300):
+    """Dense-grid points closer than min_dist that no paired sector box contains."""
     grid = np.linspace(0, 1, n)
-    pts1 = np.array([bezier_point(verts1, t) for t in grid])
-    pts2 = np.array([bezier_point(verts2, t) for t in grid])
+    pts1 = Bezier.point(verts1, grid)
+    pts2 = Bezier.point(verts2, grid)
     dist = np.linalg.norm(pts1[:, None, :] - pts2[None, :, :], axis=2)
     boxes = [(a.t_l[0], a.t_u[0], b.t_l[0], b.t_u[0]) for a, b in zip(sectors1, sectors2)]
     return sum(
         not any(tl <= grid[i] <= tu and vl <= grid[j] <= vu for tl, tu, vl, vu in boxes)
-        for i, j in zip(*np.nonzero(dist < R))
+        for i, j in zip(*np.nonzero(dist < min_dist))
     )
 
 
@@ -26,8 +26,8 @@ class ProcessCurvePairTest(unittest.TestCase):
     def setUp(self):
         self.detector = CollisionSectorDetector()
 
-    def detect(self, verts1, verts2, radius=RADIUS):
-        return self.detector.process_curve_pair_multi(0, 0, verts1, 1, 0, verts2, radius, radius)
+    def detect(self, verts1, verts2, min_dist=MIN_DIST):
+        return self.detector.process_curve_pair_multi(0, 0, verts1, 1, 0, verts2, min_dist)
 
     def test_far_curves_have_no_sectors(self):
         self.assertEqual(self.detect([(0, 0), (5, 0), (10, 0)], [(0, 9), (5, 9), (10, 9)]), ([], []))
@@ -56,10 +56,10 @@ class ProcessCurvePairTest(unittest.TestCase):
     def test_curves_converging_at_their_ends(self):
         curve1 = [(2.0, 24.0), (2.0, 23.2), (8.0, 19.0)]
         curve2 = [(14.0, 24.0), (14.0, 23.2), (9.0, 19.0)]
-        sectors1, sectors2 = self.detect(curve1, curve2, radius=0.8)
+        sectors1, sectors2 = self.detect(curve1, curve2, min_dist=1.76)
 
         self.assertEqual(len(sectors1), 1)
-        self.assertEqual(uncovered_conflicts(curve1, curve2, sectors1, sectors2, radius=0.8), 0)
+        self.assertEqual(uncovered_conflicts(curve1, curve2, sectors1, sectors2, min_dist=1.76), 0)
         self.assertLess(sectors2[0].t_l[0], 0.95)
 
     def test_random_pairs_are_fully_covered(self):

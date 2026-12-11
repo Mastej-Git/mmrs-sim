@@ -1,6 +1,7 @@
 from control.AGV import AGV
 from control.PathGenerator import PathGenerator
-from control.CollisionSectorDetector import CollisionSectorDetector, Sector, bezier_point
+from control import Bezier
+from control.CollisionSectorDetector import CollisionSectorDetector, Sector
 from control.RandomMarkedStatesGenerator import RandomMarkedStatesGenerator
 from control.MMRSNet import FeasibilityReport, MMRSNet
 from control.NetSupervisor import NetSupervisor
@@ -41,6 +42,9 @@ class StageTransitionControl:
 
         # Dynamic reconfiguration tracking: bypasses committed during the run.
         self.dynamic_reconfig_count: int = 0
+
+        self.sim_time: float = 0.0
+        self.finish_times: dict[int, float] = {}
 
         self.mmrs_net: MMRSNet | None = None
         self.feasibility: FeasibilityReport | None = None
@@ -93,7 +97,7 @@ class StageTransitionControl:
         if self.feasibility.verdict != "invalid":
             self.net_supervisor = NetSupervisor(self.mmrs_net, self.agvs)
         self._initial_layout = (
-            {agv.id: (agv.path, agv.smooth_joints, agv.path_lengths, agv.coord, agv.path_sectors)
+            {agv.id: (agv.path, agv.smooth_joints, agv.coord, agv.path_sectors)
              for agv in self.agvs},
             {robot_id: list(labels) for robot_id, labels in self.curve_labels.items()},
             self.mmrs_net, self.net_supervisor)
@@ -104,7 +108,7 @@ class StageTransitionControl:
             return
         layouts, labels, self.mmrs_net, self.net_supervisor = self._initial_layout
         for agv in self.agvs:
-            agv.path, agv.smooth_joints, agv.path_lengths, agv.coord, agv.path_sectors = layouts[agv.id]
+            agv.path, agv.smooth_joints, agv.coord, agv.path_sectors = layouts[agv.id]
         self.curve_labels = {robot_id: list(robot_labels) for robot_id, robot_labels in labels.items()}
 
     def create_paths(self) -> None:
@@ -134,8 +138,8 @@ class StageTransitionControl:
         """Conflict boxes of two labelled curves, agv1 before agv2 in the robot list; computed once."""
         pair = self._conflicts.setdefault((agv1.id, agv2.id), {})
         if (label1, label2) not in pair:
-            pair[(label1, label2)] = self.col_det_alg.curve_pair_boxes(verts1, verts2, agv2.radius, agv1.radius,
-                                                                       emergency_factor=1.1)
+            pair[(label1, label2)] = self.col_det_alg.curve_pair_boxes(verts1, verts2,
+                                                                       agv1.safety_radius + agv2.safety_radius)
         return pair[(label1, label2)]
 
     def raw_sectors(self, agv, labels: dict[int, list[str]], paths: dict[int, list] | None = None) -> tuple[dict, set]:
@@ -186,16 +190,6 @@ class StageTransitionControl:
         for agv in self.agvs:
             agv.init_path_lengths()
 
-    def calculate_bezier_length(self, verts, steps=100):
-        length = 0.0
-        prev_pt = np.array(verts[0])
-        for i in range(1, steps + 1):
-            t = i / steps
-            curr_pt = bezier_point(verts, t)
-            length += np.linalg.norm(curr_pt - prev_pt)
-            prev_pt = curr_pt
-        return length
-
     def merge_agv_sectors(self):
         for agv in self.agvs:
             self._merge_agv_sectors(agv)
@@ -213,9 +207,9 @@ class StageTransitionControl:
     def _merge_agv_sectors1(self, agv):
         for curve_idx in agv.path_sectors:
             raw_sectors = agv.path_sectors[curve_idx]
-            curve_len = self.calculate_bezier_length(agv.path[curve_idx])
-            gap_tolerance = (2 * agv.radius * 1.1) / curve_len if curve_len > 0 else 1e-9
-            merged = self.col_det_alg.merge_sectors(raw_sectors, gap_tolerance)
+            arc = agv.coord.arcs[curve_idx]
+            merged = self.col_det_alg.merge_sectors(raw_sectors, 2 * agv.safety_radius,
+                                                    lambda t_u, t_l, arc=arc: arc.s(t_l) - arc.s(t_u))
             agv.path_sectors[curve_idx] = merged
 
     def global_merge(self):
@@ -236,11 +230,11 @@ class StageTransitionControl:
             next_s = min(agv.path_sectors[next_i], key=lambda x: x.t_l[0]) if agv.path_sectors[next_i] else None
 
             if curr_s and next_s:
-                pt_curr = bezier_point(agv.path[i], curr_s.t_u[0])
-                pt_next = bezier_point(agv.path[next_i], next_s.t_l[0])
+                pt_curr = Bezier.point(agv.path[i], curr_s.t_u[0])
+                pt_next = Bezier.point(agv.path[next_i], next_s.t_l[0])
                 dist = np.linalg.norm(pt_curr - pt_next)
                 if set(curr_s.resource_ids) & set(next_s.resource_ids) or \
-                        dist < (agv.radius + agv.radius) * 1.1:
+                        dist < 2 * agv.safety_radius:
                     mutations.append((curr_s, next_s))
 
         if not mutations:
@@ -298,6 +292,8 @@ class StageTransitionControl:
         self._collisions_by_pair = {}
         self._summary_printed = False
         self.dynamic_reconfig_count = 0
+        self.sim_time = 0.0
+        self.finish_times = {}
 
     def reset_supervisor(self) -> None:
         self.agvs = []
@@ -311,6 +307,8 @@ class StageTransitionControl:
         self._collisions_by_pair = {}
         self._summary_printed = False
         self.dynamic_reconfig_count = 0
+        self.sim_time = 0.0
+        self.finish_times = {}
             
     def _check_physical_collisions(self) -> None:
         """Count distinct physical collisions (real body overlap, radius based).
@@ -365,6 +363,9 @@ class StageTransitionControl:
             self.net_supervisor.update()
             if self.control_method == ControlMethod.DYNAMIC and self.bypass.update():
                 self.net_supervisor.update()
+        self.sim_time += dt
         for agv in self.agvs:
             agv.step(dt)
+            if agv.state.status == "finished":
+                self.finish_times.setdefault(agv.id, self.sim_time)
         self._check_physical_collisions()

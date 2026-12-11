@@ -19,7 +19,7 @@ def robot(robot_id, zones, lengths=(10.0,), max_v=1.0, max_a=1.0):
         length = lengths[curve_idx]
         sector = Sector((s_l / length, curve_idx), (s_u / length, curve_idx), list(resources))
         path_sectors.setdefault(curve_idx, []).append(sector)
-    return SimpleNamespace(id=robot_id, path_sectors=path_sectors, coord=PathCoordinate(list(lengths)),
+    return SimpleNamespace(id=robot_id, path_sectors=path_sectors, coord=PathCoordinate.straight(lengths),
                            state=SimpleNamespace(max_v=max_v, max_a=max_a))
 
 
@@ -205,9 +205,11 @@ class SyntheticFeasibilityTest(unittest.TestCase):
 class ScenarioNetTest(unittest.TestCase):
 
     SCENARIOS = ["two_parabolas_2.yaml", "three_robots_close_paths.yaml", "twisted_path_1.yaml",
-                 "six_circles.yaml", "three_circles.yaml", "three_agvs.yaml", "twisted_path_2.yaml"]
-    # Scenarios known to break the rule that paths start and end in private sectors
-    INVALID = {"two_parabolas_uerror_2.yaml": "robot 0 starts"}
+                 "thesis_experiment_6.yaml", "three_circles.yaml", "three_agvs.yaml", "thesis_experiment_5.yaml"]
+    # Scenarios known to break the rule that paths start and end in private sectors; all but the
+    # first are invalid only with the tracking tolerance margin, until the paths are regenerated
+    INVALID = {"two_parabolas_uerror_2.yaml": "robot 0 starts", "six_circles.yaml": "robot 1 starts",
+               "twisted_path_2.yaml": "robot 1 ends", "two_parabolas_uerror.yaml": "robot 1 ends"}
 
     @classmethod
     def setUpClass(cls):

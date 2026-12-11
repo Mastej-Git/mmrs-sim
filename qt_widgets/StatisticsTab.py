@@ -1,4 +1,3 @@
-import time
 from enum import Enum
 
 from PyQt5.QtCore import Qt, QTimer, pyqtSignal
@@ -24,10 +23,7 @@ class StatisticsTab(QWidget):
         self._supervisor = supervisor
         self._theme = StyleSheetLight
 
-        self._simulation_start_time = None
-        self._simulation_elapsed_time = 0.0
         self._is_simulation_running = False
-        self._agv_times = {}
         self._agv_time_labels = {}
 
         self._display_timer = QTimer(self)
@@ -133,7 +129,6 @@ class StatisticsTab(QWidget):
                 item.widget().deleteLater()
 
         self._agv_time_labels = {}
-        self._agv_times = {}
 
         agvs = self._supervisor.agvs
         if not agvs:
@@ -171,104 +166,62 @@ class StatisticsTab(QWidget):
                 "status": status_label,
                 "time": time_label,
             }
-            self._agv_times[agv.id] = {
-                "start": None,
-                "end": None,
-                "elapsed": 0.0,
-                "finished": False,
-            }
 
         # Push all rows to the top of the scroll container
         self._robots_list_layout.addStretch(1)
 
     def start_timing(self) -> None:
-        current_time = time.time()
-        self._simulation_start_time = current_time
         self._is_simulation_running = True
-
-        for agv in self._supervisor.agvs:
-            if agv.id in self._agv_times and not self._agv_times[agv.id]["finished"]:
-                self._agv_times[agv.id]["start"] = current_time
-
         self._display_timer.start()
 
     def stop_timing(self) -> None:
         if not self._is_simulation_running:
             return
 
-        current_time = time.time()
-        self._simulation_elapsed_time += current_time - self._simulation_start_time
-
-        for agv in self._supervisor.agvs:
-            if agv.id in self._agv_times and not self._agv_times[agv.id]["finished"]:
-                if self._agv_times[agv.id]["start"]:
-                    self._agv_times[agv.id]["elapsed"] += current_time - self._agv_times[agv.id]["start"]
-                    self._agv_times[agv.id]["start"] = None
-
         self._is_simulation_running = False
         self._display_timer.stop()
+        self._show_times()
 
         self._set_system_status("Status: Paused", "StatsWaitingColor")
 
     def reset_timing(self) -> None:
-        self._simulation_start_time = None
-        self._simulation_elapsed_time = 0.0
         self._is_simulation_running = False
         self._display_timer.stop()
 
         self._system_time_label.setText("Total time: 0.00 s")
         self._set_system_status("Status: Not started", None)
 
-        for agv_id, data in self._agv_times.items():
-            data["start"] = None
-            data["end"] = None
-            data["elapsed"] = 0.0
-            data["finished"] = False
+        for labels in self._agv_time_labels.values():
+            self._set_status(labels["status"], "Waiting", "StatsNotStartedColor")
+            labels["time"].setText("0.00 s")
 
-            if agv_id in self._agv_time_labels:
-                labels = self._agv_time_labels[agv_id]
-                self._set_status(labels["status"], "Waiting", "StatsNotStartedColor")
-                labels["time"].setText("0.00 s")
+    def _show_times(self) -> None:
+        """Simulated times: the clock of the run and the time each robot reached its goal."""
+        sup = self._supervisor
+        self._system_time_label.setText(f"Total time: {sup.sim_time:.2f} s")
+
+        for agv in sup.agvs:
+            labels = self._agv_time_labels.get(agv.id)
+            if not labels:
+                continue
+
+            finish = sup.finish_times.get(agv.id)
+            labels["time"].setText(f"{sup.sim_time if finish is None else finish:.2f} s")
+            if finish is not None:
+                self._set_status(labels["status"], "Finished", "StatsTimeColor")
+            elif agv.state.status == "running":
+                self._set_status(labels["status"], "Running", "StatsRunningColor")
+            elif agv.state.status == "iddling":
+                self._set_status(labels["status"], "Waiting", "StatsWaitingColor")
 
     def _update_time_display(self) -> None:
         if not self._is_simulation_running:
             return
 
-        current_time = time.time()
+        self._show_times()
 
-        elapsed = self._simulation_elapsed_time + (current_time - self._simulation_start_time)
-        self._system_time_label.setText(f"Total time: {elapsed:.2f} s")
-
-        for agv in self._supervisor.agvs:
-            agv_data = self._agv_times.get(agv.id)
-            labels = self._agv_time_labels.get(agv.id)
-            if agv_data is None or not labels:
-                continue
-
-            if agv.state.status == "finished" and not agv_data["finished"]:
-                agv_data["finished"] = True
-                agv_data["end"] = current_time
-                agv_data["elapsed"] = agv_data["elapsed"] + (current_time - agv_data["start"]) if agv_data["start"] else 0.0
-                self._set_status(labels["status"], "Finished", "StatsTimeColor")
-                labels["time"].setText(f"{agv_data['elapsed']:.2f} s")
-
-            elif not agv_data["finished"]:
-                if agv_data["start"]:
-                    current_elapsed = agv_data["elapsed"] + (current_time - agv_data["start"])
-                    labels["time"].setText(f"{current_elapsed:.2f} s")
-
-                if agv.state.status == "running":
-                    self._set_status(labels["status"], "Running", "StatsRunningColor")
-                elif agv.state.status == "iddling":
-                    self._set_status(labels["status"], "Waiting", "StatsWaitingColor")
-
-        all_finished = all(
-            self._agv_times[agv.id]["finished"]
-            for agv in self._supervisor.agvs
-            if agv.id in self._agv_times
-        )
-
-        if all_finished and self._supervisor.agvs:
+        sup = self._supervisor
+        if sup.agvs and all(agv.id in sup.finish_times for agv in sup.agvs):
             self.stop_timing()
             self._set_system_status("Status: All robots finished", "StatsTimeColor")
             self.all_finished.emit()

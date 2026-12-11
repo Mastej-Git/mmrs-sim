@@ -1,17 +1,17 @@
-"""Export the live permits at the three-circles rewrite and first subsequent grant."""
+"""Export the synthetic three-circle rewrite and first subsequent grant.
+
+The checker supports quadratic pieces only. Higher-degree runtime paths are
+rejected explicitly; the profile's full safety radius is certified unchanged.
+"""
 import contextlib
 import io
 import itertools
 import math
 from fractions import Fraction
-from pathlib import Path
 from unittest.mock import patch
 
 from control.NetSupervisor import NetSupervisor
-from benchmark import ROOT, ControlMethod, build_supervisor
-
-# Every robot receives this illustrative allowance in addition to its recorded radius.
-ALLOWANCE = Fraction(1, 50)
+from regression_fixture import DT, build_regression_supervisor
 
 
 def rational(value):
@@ -21,10 +21,11 @@ def rational(value):
 def snapshot(sup):
     rows = {}
     for robot in sup.agvs:
-        if not math.isfinite(robot.radius) or robot.radius <= 0:
-            raise ValueError(f"invalid radius for robot {robot.id}")
-        if len(robot.path_lengths) != len(robot.path) or any(
-                not math.isfinite(length) or length < 0 for length in robot.path_lengths):
+        if not (math.isfinite(robot.radius) and math.isfinite(robot.safety_radius)
+                and 0 < robot.radius <= robot.safety_radius):
+            raise ValueError(f"invalid safety radius for robot {robot.id}")
+        if len(robot.coord.lengths) != len(robot.path) or any(
+                not math.isfinite(length) or length < 0 for length in robot.coord.lengths):
             raise ValueError(f"invalid path lengths for robot {robot.id}")
         start = (robot.state.current_curve_idx, robot.state.current_t)
         stage = sup.net_supervisor.stages[robot.id]
@@ -43,15 +44,17 @@ def snapshot(sup):
             lo = rational(start[1]) if i == start[0] else Fraction(0)
             hi = rational(end[1]) if i == end[0] else Fraction(1)
             q = tuple(tuple(map(rational, p)) for p in robot.path[i])
-            if not (0 <= lo <= hi <= 1 and len(q) == 3 and all(len(p) == 2 for p in q)):
-                raise ValueError("invalid quadratic permit")
+            if len(q) != 3:
+                raise ValueError(f"robot {robot.id} curve {i}: Lean checker requires degree 2, got {len(q) - 1}")
+            if not (0 <= lo <= hi <= 1 and all(len(p) == 2 for p in q)):
+                raise ValueError("invalid quadratic permit interval or coordinates")
             pieces.append((q, lo, hi))
-        rows[robot.id] = (rational(robot.radius), pieces)
+        rows[robot.id] = (rational(robot.safety_radius), pieces)
     return rows
 
 
 def replay():
-    sup = build_supervisor(str(Path(ROOT) / "agvs_desc" / "three_circles.yaml"), ControlMethod.DYNAMIC)
+    sup = build_regression_supervisor()
     events = []
     commit = sup.bypass.commit
     update = NetSupervisor.update
@@ -76,11 +79,12 @@ def replay():
 
     with patch.object(sup.bypass, "commit", observe_commit), patch.object(NetSupervisor, "update", observe_update):
         for tick in range(12000):
-            sup.step_all(0.05)
+            sup.step_all(DT)
             if len(events) == 2:
                 break
-    if [(name, tick) for name, tick, _, _ in events] != [("rewrite", 70), ("grant", 76)]:
-        raise ValueError("the observed transitions differ from the pinned fixture")
+    observed = [(name, tick) for name, tick, _, _ in events]
+    if observed != [("rewrite", 71), ("grant", 79)]:
+        raise ValueError(f"the observed transitions differ from the pinned fixture: {observed}")
     return events
 
 
@@ -117,6 +121,62 @@ def witness_directions(left, right, radius_sum):
     raise ValueError(f"no separation witness for {len(remaining)} curve pairs")
 
 
+def validate_partition(piece, parts):
+    """Require an ordered, gap-free cover with the same parent and endpoints."""
+    parent, lo, hi = piece
+    endpoint = lo
+    if not parts:
+        raise ValueError("empty interval partition")
+    for q, start, stop in parts:
+        if q != parent or start != endpoint or not start <= stop <= hi:
+            raise ValueError("partition changes the parent or leaves a gap, overlap or extension")
+        endpoint = stop
+    if endpoint != hi:
+        raise ValueError("partition omits part of the permitted interval")
+
+
+def refine_permits(before, after):
+    """Tighten conservative control hulls without removing any permitted point.
+
+    An exact midpoint partitions [lo, hi] into [lo, mid] and [mid, hi] on the
+    same parent quadratic. Refine both snapshots consistently when necessary;
+    a missing certificate after four rounds is an explicit export failure.
+    """
+    for depth in range(5):
+        split = set()
+        for i, j in itertools.combinations(sorted(before), 2):
+            left = dict.fromkeys(before[i][1] + after[i][1])
+            right = dict.fromkeys(before[j][1] + after[j][1])
+            radius_sum = before[i][0] + before[j][0]
+            for a, b in itertools.product(left, right):
+                try:
+                    witness_directions([a], [b], radius_sum)
+                except ValueError:
+                    split.update((a, b))
+        if not split:
+            return before, after
+        if depth == 4:
+            raise ValueError("no geometric certificate after four exact interval refinements")
+
+        def refined(rows):
+            result = {}
+            for robot, (radius, pieces) in rows.items():
+                new_pieces = []
+                for piece in pieces:
+                    q, lo, hi = piece
+                    if piece in split and lo < hi:
+                        mid = (lo + hi) / 2
+                        parts = [(q, lo, mid), (q, mid, hi)]
+                        validate_partition(piece, parts)
+                        new_pieces.extend(parts)
+                    else:
+                        new_pieces.append(piece)
+                result[robot] = (radius, new_pieces)
+            return result
+
+        before, after = refined(before), refined(after)
+
+
 def lean_rat(q):
     return str(q.numerator) if q.denominator == 1 else f"({q.numerator}/{q.denominator})"
 
@@ -126,20 +186,23 @@ def point(p):
 
 
 def render(events):
-    # Reuse curve definitions across robots, snapshots and segments. All values
-    # under proof are emitted from the stock replay, including interval endpoints.
+    # Reuse the current-runtime controls across robots, snapshots and segments.
+    # Only exact midpoint subdivision adds endpoints to the captured intervals.
     curves = {}
-    lines = ["-- Generated by scripts/export_permits.py from three_circles.yaml.",
+    lines = ["-- Generated by scripts/export_permits.py from fixtures/three_circles_regression.yaml.",
+             "-- Synthetic profile; radius is the current profile's full safety_radius.",
+             "-- Exact rational subdivision preserves each complete closed permit interval.",
              "import PermitGeometry", "", "namespace ThreeCirclesPermits", "open PermitGeometry", ""]
     cases = []
     for name, tick, before, after in events:
         if set(before) != {0, 1, 2} or set(after) != set(before):
             raise ValueError("incomplete fleet")
-        cases.append(f"-- Start of tick {tick}, dt = 0.05 s.")
+        if any(after[i][0] != before[i][0] for i in before):
+            raise ValueError("radius changed at handover")
+        before, after = refine_permits(before, after)
+        cases.append(f"-- Start of tick {tick}, dt = {DT} s.")
         for i, (radius, old) in before.items():
-            new_radius, new = after[i]
-            if new_radius != radius:
-                raise ValueError("radius changed at handover")
+            new = after[i][1]
 
             def pieces(items):
                 parts = []
@@ -151,10 +214,10 @@ def render(events):
                 return "[" + ", ".join(parts) + "]"
 
             cases.extend([f"def {name}{i} : Permit where", f"  before := {pieces(old)}",
-                          f"  after := {pieces(new)}", f"  radius := {lean_rat(radius)} + {lean_rat(ALLOWANCE)}", ""])
+                          f"  after := {pieces(new)}", f"  radius := {lean_rat(radius)}", ""])
         for i, j in itertools.combinations(sorted(before), 2):
             dirs = witness_directions(before[i][1] + after[i][1], before[j][1] + after[j][1],
-                                      before[i][0] + before[j][0] + 2*ALLOWANCE)
+                                      before[i][0] + before[j][0])
             cases.extend([f"theorem {name}{i}{j} : checkPermits [{', '.join(map(point, dirs))}]",
                           f"    {name}{i} {name}{j} = true := by decide +kernel", ""])
     cases.extend(["open Lean.Grind Std", "variable {K : Type} [Field K] [LE K] [LT K]",

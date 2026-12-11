@@ -176,7 +176,7 @@ class HorizonMotionTest(unittest.TestCase):
 class SimulationSafetyTest(unittest.TestCase):
 
     SCENARIOS = ["two_parabolas_2.yaml", "three_circles.yaml", "twisted_path_1.yaml", "thesis_experiment_2.yaml",
-                 "twisted_path_2.yaml"]
+                 "thesis_experiment_5.yaml"]
 
     def check_run(self, name, gradual_release=True, group_acquisition=True, max_steps=6000):
         """Robots never pass the horizon, hold every sector they are in (whole merged ones when

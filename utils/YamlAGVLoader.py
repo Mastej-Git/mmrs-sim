@@ -1,6 +1,7 @@
 import yaml
 
-from control.AGV import AGV 
+from control.AGV import AGV
+from control.RobotProfile import load_profile
 
 
 class YamlAGVLoader:
@@ -23,9 +24,7 @@ class YamlAGVLoader:
                 agv_id=int(agv_cfg["id"][3:]),
                 marked_states=[tuple(p) for p in agv_cfg["marked_states"]],
                 orientation=tuple(agv_cfg["orientation"]),
-                radius=agv_cfg["radius"],
-                max_v=float(agv_cfg["max_v"]),
-                max_a=float(agv_cfg["max_a"]),
+                profile=load_profile(agv_cfg["profile"]),
                 color=agv_cfg["color"],
                 path_color=agv_cfg["path_color"],
             )

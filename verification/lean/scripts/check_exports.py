@@ -1,4 +1,8 @@
-"""Re-export all three fixtures using the simulator in this checkout."""
+"""Re-export the stock crossroads and synthetic three-circle regression fixtures.
+
+All three exports use the simulator in this checkout. The synthetic input is
+kept separate from the scaled TurtleBot 4 production scenario.
+"""
 import os
 from pathlib import Path
 import subprocess
@@ -14,6 +18,7 @@ def main():
         out = Path(tmp)
         env = dict(os.environ, PYTHONPATH=str(repo), PYTHONHASHSEED="0", MPLBACKEND="Agg",
                    MPLCONFIGDIR=str(out / "matplotlib"), OPENBLAS_NUM_THREADS="1")
+        subprocess.run([sys.executable, scripts / "test_exports.py"], cwd=repo, env=env, check=True)
         subprocess.run([sys.executable, scripts / "audit_net.py", "--export-8r", out / "Crossroads8.lean"],
                        cwd=repo, env=env, check=True)
         for script, fixture in [("export_case.py", "CirclesExport.lean"),

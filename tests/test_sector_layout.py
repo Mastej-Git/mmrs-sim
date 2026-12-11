@@ -6,7 +6,9 @@ from itertools import combinations
 import numpy as np
 
 from control.AGV import AGV
-from control.CollisionSectorDetector import Sector, bezier_point
+from control import Bezier
+from control.CollisionSectorDetector import Sector
+from control.RobotProfile import RobotProfile
 from control.StageTransitionControl import StageTransitionControl
 from utils.YamlAGVLoader import YamlAGVLoader
 
@@ -24,9 +26,16 @@ def prepared_supervisor(scenario: str) -> StageTransitionControl:
     return sup
 
 
+def test_profile(radius: float, max_v: float = 1.0, max_a: float = 1.0) -> RobotProfile:
+    """Profile whose safety radius is the former 1.1 radius margin."""
+    return RobotProfile(name="test", radius=radius, wheel_separation=radius, wheel_radius=0.1 * radius,
+                        max_wheel_speed=max_v, max_angular_speed=2 * max_v / radius, max_acceleration=max_a,
+                        tracking_tolerance=0.1 * radius, reference_ratio=1.0)
+
+
 def make_agv(path) -> AGV:
-    agv = AGV(agv_id=0, marked_states=[path[0][0]], orientation=(1, 0), radius=0.4,
-              max_v=1.0, max_a=1.0, color="r", path_color="r")
+    agv = AGV(agv_id=0, marked_states=[path[0][0]], orientation=(1, 0), profile=test_profile(0.4),
+              color="r", path_color="r")
     agv.path = path
     agv.init_path_lengths()
     return agv
@@ -56,11 +65,11 @@ class ScenarioLayoutTest(unittest.TestCase):
         grid = np.linspace(0, 1, 150)
         for name, sup in self.supervisors.items():
             for a1, a2 in combinations(sup.agvs, 2):
-                r_sum = a1.radius + a2.radius
+                r_sum = a1.safety_radius + a2.safety_radius
                 for i, curve1 in enumerate(a1.path):
                     for j, curve2 in enumerate(a2.path):
-                        pts1 = np.array([bezier_point(curve1, t) for t in grid])
-                        pts2 = np.array([bezier_point(curve2, t) for t in grid])
+                        pts1 = Bezier.point(curve1, grid)
+                        pts2 = Bezier.point(curve2, grid)
                         dist = np.linalg.norm(pts1[:, None, :] - pts2[None, :, :], axis=2)
                         for ti, vi in zip(*np.nonzero(dist < r_sum)):
                             res1 = self._resources_at(a1, i, grid[ti])

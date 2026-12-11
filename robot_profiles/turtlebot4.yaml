@@ -1,0 +1,10 @@
+# TurtleBot 4 on the iRobot Create 3 base, SI units.
+# Sources: create3_sim (irobot_create_control/config/control.yaml, create3.urdf.xacro), TurtleBot 4 datasheet.
+radius: 0.17
+wheel_separation: 0.233
+wheel_radius: 0.03575
+max_wheel_speed: 0.306
+max_angular_speed: 1.9
+max_acceleration: 0.9
+tracking_tolerance: 0.05
+reference_ratio: 0.75

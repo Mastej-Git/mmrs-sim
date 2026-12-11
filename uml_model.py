@@ -43,11 +43,13 @@ class ControlPanel {
     +btn_show_all : AnimatedButton
     +btn_load_agv : AnimatedButton
     +method_group : QButtonGroup
+    +playback_group : QButtonGroup
     --
     +apply_theme(theme)
     +selected_control_method() : int
     +assign_btn_connect_fns(fnc_list)
     +assign_control_method_connect_fn(fnc)
+    +assign_playback_speed_connect_fn(fnc)
     +assign_theme_toggle_connect_fn(fnc)
 }
 
@@ -70,13 +72,14 @@ class StatisticsTab {
     +all_finished : pyqtSignal
     -_supervisor : StageTransitionControl
     -_display_timer : QTimer
-    -_agv_times : dict
+    -_agv_time_labels : dict
     --
     +init_robot_rows()
     +start_timing()
     +stop_timing()
     +reset_timing()
     +apply_theme(theme)
+    -_show_times()
     -_update_time_display()
 }
 
@@ -105,6 +108,7 @@ class Visualizer {
     +supervisor : StageTransitionControl
     +timer : QTimer
     +simulation_f : bool
+    +steps_per_frame : int
     +visual_agvs_list : list
     +map_data : ndarray
     +voronoi_skeleton : ndarray
@@ -114,10 +118,11 @@ class Visualizer {
     +generate_voronoi() : ndarray
     +draw_map()
     +draw_curve(i)
+    +fit_view()
     +draw_marked_states()
     +draw_coll_sectors()
     +draw_agents(i, add_id)
-    +update_position_forward()
+    +update_position_forward(steps)
     -_draw_bypass_arcs()
     +reset_simulation()
     +reset_visualizer()
@@ -153,6 +158,8 @@ class StageTransitionControl {
     +control_method : ControlMethod
     +collision_count : int
     +dynamic_reconfig_count : int
+    +sim_time : float
+    +finish_times : dict<int, float>
     +mmrs_net : MMRSNet
     +feasibility : FeasibilityReport
     +net_supervisor : NetSupervisor
@@ -184,13 +191,14 @@ class AGV {
     +id : int
     +marked_states : list
     +orientation : tuple
+    +profile : RobotProfile
     +radius : float
+    +safety_radius : float
     +color : str
     +path_color : str
     +path : list
     +smooth_joints : set<int>
     +path_sectors : dict<int, list<Sector>>
-    +path_lengths : list
     +coord : PathCoordinate
     +horizon_s : float
     +state : RobotState
@@ -204,6 +212,22 @@ class AGV {
     +get_render_pos() : ndarray
     +step(dt)
     +reset()
+}
+
+class RobotProfile {
+    +name : str
+    +radius : float
+    +wheel_separation : float
+    +wheel_radius : float
+    +max_wheel_speed : float
+    +max_angular_speed : float
+    +max_acceleration : float
+    +tracking_tolerance : float
+    +reference_ratio : float
+    --
+    +safety_radius : float
+    +reference_speed : float
+    +reference_acceleration : float
 }
 
 class RobotState {
@@ -247,22 +271,43 @@ class Sector {
 }
 
 class PathCoordinate {
+    +arcs : list<ArcLength>
     +lengths : list
     +offsets : list
     +total : float
     --
+    +straight(lengths) : PathCoordinate
     +s(curve_idx, t) : float
     +locate(s) : tuple
 }
 
+class ArcLength {
+    +PIECES : int
+    +length : float
+    --
+    +s(t) : float
+    +t(s) : float
+}
+
 class CollisionSectorDetector {
     +process_curve_pair_multi(...) : tuple
-    +curve_pair_boxes(verts1, verts2, r1, r2, emergency_factor) : list
+    +curve_pair_boxes(verts1, verts2, min_dist) : list
     +get_resource_key(agv1, c1, agv2, c2, cluster) : str
-    +merge_sectors(sectors, gap_tolerance) : list
+    +merge_sectors(sectors, gap_tolerance, gap_length) : list
     -_cluster_boxes(...) : list
     -_merge_overlapping_boxes(boxes) : list
-    +get_bezier_aabb(verts, padding) : tuple
+}
+
+class Bezier <<module>> {
+    +point(verts, t) : ndarray
+    +derivative(verts, t) : ndarray
+    +unit_tangent(verts, t) : ndarray
+    +hodograph(verts) : ndarray
+    +split(verts, t) : tuple
+    +elevate(verts) : list
+    +aabb(verts, padding) : tuple
+    +max_speed(verts) : float
+    +chord_length(verts, samples) : float
 }
 
 class PathGenerator {
@@ -487,9 +532,11 @@ StageTransitionControl ..> ControlMethod
 
 ' --- AGV composition ---
 AGV *-- RobotState
+AGV o-- RobotProfile
 AGV *-- StagePassControl
 AGV *-- RobotMotionControl
 AGV *-- PathCoordinate
+PathCoordinate *-- ArcLength
 AGV o-- Sector
 
 ' --- Controllers reference their AGV ---
@@ -498,7 +545,12 @@ RobotMotionControl --> AGV
 
 ' --- Producers / dependencies ---
 CollisionSectorDetector ..> Sector : creates
+CollisionSectorDetector ..> Bezier
+AGV ..> Bezier
+RouteBypass ..> Bezier
+Visualizer ..> Bezier
 YamlAGVLoader ..> AGV : creates
+YamlAGVLoader ..> RobotProfile : loads
 PathGenerator ..> AGV : builds path
 
 ' --- Petri net core ---
