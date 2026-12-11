@@ -1,6 +1,6 @@
-# Proposed updated description for PR #74
+# Published description for PR #74
 
-> Ready to replace the upstream PR description after authentication. The synchronized code is already published; the upstream description could not be updated through the GitHub integration.
+> Published upstream as the description of [Mastej-Git/mmrs-sim#74](https://github.com/Mastej-Git/mmrs-sim/pull/74).
 
 This adds a standalone Lean 4.28 verification package for the supervisor on `73-repo-clean-up`, synchronized with upstream `31d5c1541735beeec57b5bbb35cafcefd47428ab`. The package uses the Lean standard library.
 
@@ -19,6 +19,8 @@ The current production `three_circles.yaml` completes without a rewrite, so it n
 - Exact rational interval subdivision resolves conservative control-hull bounds while retaining all permitted points, parent curves and radii. Coverage is validated explicitly. Export fails if a certificate remains unavailable or if a runtime curve has a degree other than two.
 
 ### Remaining executor contract
+
+The follow-up implementation is tracked in #75: **Synchronize route and horizon publication and verify executor containment in certified permits**. It includes a reproducer on the current baseline, the proposed publication boundary, and acceptance criteria.
 
 The exporter still uses the supervisor's stage-derived horizon and `PathCoordinate.locate`. `RouteBypass.commit()` temporarily installs a new route before publishing the executor horizon; stock `step_all()` synchronizes it with another `update()` before motion. The execution-to-certificate obligation is that every still-executable occupied region is contained in the union of certified old/new permissions, with the correct route identity and numerical assumptions.
 

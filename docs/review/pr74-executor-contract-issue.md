@@ -1,6 +1,6 @@
 # Synchronize route and horizon publication and verify executor containment in certified permits
 
-> Prepared issue for Mastej-Git/mmrs-sim. Publication is pending authenticated access to the upstream tracker; this document is not a created issue.
+> Published upstream as [Mastej-Git/mmrs-sim#75](https://github.com/Mastej-Git/mmrs-sim/issues/75).
 
 ## Problem and scope
 
