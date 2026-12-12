@@ -35,44 +35,20 @@
 - **Performance Analysis** — real-time metrics in the GUI and a headless benchmark of all
   scenarios and control methods
 
-<p align="center">
-  <img src="docs/figures/sim1.png" alt="Simulation View" width="800"/>
-  <br/>
-  <em>Main simulation view with multiple AGVs navigating through shared workspace</em>
-</p>
-
 ## Key Features
 
 ### Collision Sector Detection
 
 The simulator detects the stretches of the paths where two robots could collide and turns each of them into a shared resource that only one robot may hold at a time.
 
-<p align="center">
-  <img src="docs/figures/deadlock.png" alt="Collision Sectors" width="700"/>
-  <br/>
-  <em>Visualization of collision sectors (highlighted in red) where robot paths intersect</em>
-</p>
-
 ### Real-Time Statistics
 
 Monitor individual robot performance and system-wide metrics during simulation execution. Times are
 simulated seconds, so they do not depend on the playback speed.
 
-<p align="center">
-  <img src="docs/figures/stats.png" alt="Statistics Panel" width="700"/>
-  <br/>
-  <em>Statistics tab showing completion times and status for each robot</em>
-</p>
-
 ### Path creation
 
 A robot's path is built automatically from its marked points as a chain of quadratic Bézier curves.
-
-<p align="center">
-  <img src="docs/figures/path_bezier.png" alt="Bezier curve path" width="700"/>
-  <br/>
-  <em>Path created using Bezier curves</em>
-</p>
 
 ### Feature Summary
 
@@ -191,7 +167,6 @@ agvs:
     marked_states:
       - [1.02, 5.1]
       - [7.48, 5.1]
-    orientation: [0, 1]
     profile: turtlebot4
     color: "#12700EFF"
     path_color: "#17D220"
@@ -200,7 +175,6 @@ agvs:
     marked_states:
       - [6.8, 6.8]
       - [2.38, 1.7]
-    orientation: [0, 1]
     profile: turtlebot4
     color: "#330DCEFF"
     path_color: "#2F75CB"
@@ -212,10 +186,11 @@ agvs:
 |-----------|------|-------------|
 | `id` | string | Unique robot identifier |
 | `marked_states` | list | Waypoints `[x, y]` to visit (m) |
-| `orientation` | list | Initial direction vector |
 | `profile` | string | Robot profile, a file name in `robot_profiles/` |
 | `color` | string | Robot color (hex RGBA) |
 | `path_color` | string | Path color (hex) |
+
+A robot starts facing its next marked state, so its path leaves the start in that direction.
 
 ### Robot Profile (`robot_profiles/turtlebot4.yaml`)
 
@@ -224,7 +199,8 @@ agvs:
 | `radius` | Body radius (m) |
 | `wheel_separation`, `wheel_radius` | Differential-drive geometry (m) |
 | `max_wheel_speed`, `max_angular_speed`, `max_acceleration` | Actuator limits (m/s, rad/s, m/s²) |
-| `tracking_tolerance` | δ, the largest lateral deviation from the path the motion controller guarantees (m) |
+| `tracking_tolerance` | δ, the largest lateral deviation of the robot from its path (m) |
+| `reference_tolerance` | Part of δ the tracking reference may deviate from the path; the rest is left to the controller (m) |
 | `reference_ratio` | Share of the limits the reference profile may use; the rest is left to feedback |
 
 Two robots conflict where their path points are closer than `r_i + δ_i + r_j + δ_j`; the reference
@@ -285,6 +261,24 @@ and its projections on the two paths are the **collision sectors**. Sectors clos
 on one path are merged; the remaining stretches are private. Robots have to start and end
 in private stretches.
 
+### Tracking Reference
+
+The planned path has curvature jumps between its curves and, near the start, hooks with radii
+of a few millimetres, so the robot tracks a smooth reference kept in a tube around it. The path
+is sampled every $h = 1$ cm ($p_i$) and the reference points $x_i$ solve the convex problem
+
+$$\min_x \sum_i \lVert x_{i-1} - 2x_i + x_{i+1} \rVert^2 + w \sum_i \lVert x_i - p_i \rVert^2
+\quad \text{s.t.} \quad \lVert x_i - p_i \rVert \le r_i, \qquad w = (h / \ell)^4$$
+
+by ADMM, with smoothing length $\ell = 0.1$ m, and are joined by a cubic spline. The tube radius
+$r_i$ is `reference_tolerance`, and 1 cm at the marked states, which the robot should pass as
+closely as possible; the start pose and the end are kept. The controller has to stay within
+δ − `reference_tolerance` of the reference, so the robot stays within δ of its path and the
+collision sectors hold. A corner of a hand-drawn path that cannot be rounded inside the tube to
+a radius of at least 2(δ − `reference_tolerance`) becomes a stop, where the robot turns in place.
+The samples map the arc length of the reference to that of the path, in which the supervisor
+works. The reference is not used by the motion control yet.
+
 ### MMRS Petri Net
 
 The system is modelled by an S³PR-like Petri net:
@@ -316,13 +310,19 @@ Before the run the net is classified as **feasible** (a safe order exists), **in
 
 ### Dynamic Bypass
 
-With the Dynamic method a robot whose request is refused may leave its path for a detour
-around the blocked zone: a quadratic B-spline offset to either side (turns up to 75°) that
-rejoins the path past the zone. A detour is tried only if the robot would otherwise wait
-longer than the detour takes in addition. The sectors of the robots it concerns and the net
-are rebuilt, and every robot is mapped to a stage of the new net by its position. The new
-net is committed only if no resource is held twice, no granted permission is revoked, the
-marking is safe and the robot can continue along the detour; otherwise nothing changes.
+With the Dynamic method a robot holding nothing that approaches a zone it would not be granted
+now may leave its path for a detour around the zone: a quadratic B-spline offset to either side
+(turns up to 75°) that rejoins the path past the zone. The detour leaves the path at least the
+robot's braking distance plus 0.5 m ahead of it, so the robot can brake to a stop before its
+reference changes. It skips no marked state: it leaves after the last one before the zone and
+rejoins the path by the next one, and a zone containing a marked state is not bypassed. It is
+tried while the ramp onto the offset is at most 1.5 offsets long, again whenever the net marking
+changes, and only if the robot would otherwise wait longer than the detour takes in addition. The sectors of the robots it concerns and the net are rebuilt, and
+every robot is mapped to a stage of the new net by its position. The tracking reference is
+smoothed again only from 0.5 m before to 0.5 m after the detour, pinned to the old one outside.
+The new net is committed only if no resource is held twice, no granted permission is revoked,
+the marking is safe, the robot can continue along the detour and its new reference has no stop
+and no radius below 2(δ − `reference_tolerance`); otherwise nothing changes.
 
 ## Benchmark and Tests
 
@@ -356,9 +356,10 @@ mmrs-simulator/
 │   ├── RobotMotionControl.py    # Velocity control
 │   ├── StagePassControl.py      # Speed profile
 │   ├── StageTransitionControl.py # Supervisor: layout, net, simulation step
-│   ├── Bezier.py                # Bézier curves of any degree (points, split, bounds)
+│   ├── Bezier.py                # Bézier curves of any degree (points, split, bounds, curvature)
 │   ├── PathGenerator.py         # Bézier paths
 │   ├── PathCoordinate.py        # Arc-length coordinate along a path
+│   ├── TubeReference.py         # Smooth reference within a tube around the path
 │   ├── CollisionSectorDetector.py
 │   ├── MMRSNet.py               # Petri net of the system, feasibility check
 │   ├── NetSupervisor.py         # Grants, banker's check, horizons
@@ -383,7 +384,7 @@ mmrs-simulator/
 ├── robot_profiles/              # Robot types referenced by the scenarios
 ├── maps/                        # Occupancy maps
 ├── benchmark_results/           # Benchmark baseline
-└── docs/figures/                # Screenshots
+└── docs/                        # Notes on the refactoring
 ```
 
 ## Development

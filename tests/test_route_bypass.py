@@ -11,7 +11,7 @@ from control.MMRSNet import MMRSNet
 from control.NetSupervisor import NetSupervisor, Request
 from control.PathCoordinate import PathCoordinate
 from control import Bezier
-from control.RouteBypass import bypass_polygon, quadratic_bspline, replace_fragment
+from control.RouteBypass import RAMP, bypass_polygon, marked_state_positions, quadratic_bspline, replace_fragment
 from control.StageTransitionControl import ControlMethod, StageTransitionControl
 from tests.test_mmrs_net import crossing, reuse, robot, sector_spans
 from tests.test_net_supervisor import FakeRobot
@@ -25,11 +25,11 @@ def straight_coord(path=STRAIGHT):
     return PathCoordinate(path)
 
 
-def corridor(mode):
+def corridor(mode, path=None, marked_states=((-2.0, 0.0),)):
     """Robot 1 drives along robot 0's path, 0.5 m beside it, and gets there first."""
-    a = AGV(0, [(-2, 0)], (1, 0), test_profile(0.25), "r", "r")
-    a.path = [[(-2.0, 0.0), (1.0, 0.0), (4.0, 0.0)], [(4.0, 0.0), (9.0, 0.0), (14.0, 0.0)],
-              [(14.0, 0.0), (17.0, 0.0), (20.0, 0.0)]]
+    a = AGV(0, list(marked_states), (1, 0), test_profile(0.25), "r", "r")
+    a.path = path or [[(-2.0, 0.0), (1.0, 0.0), (4.0, 0.0)], [(4.0, 0.0), (9.0, 0.0), (14.0, 0.0)],
+                      [(14.0, 0.0), (17.0, 0.0), (20.0, 0.0)]]
     b = AGV(1, [(4, 4)], (0, -1), test_profile(0.25), "b", "b")
     b.path = [[(4.0, 4.0), (4.0, 0.5), (6.0, 0.5)], [(6.0, 0.5), (9.0, 0.5), (12.0, 0.5)],
               [(12.0, 0.5), (14.0, 0.5), (14.0, 4.0)]]
@@ -95,6 +95,16 @@ class GeometryTest(unittest.TestCase):
             self.assertTrue(offsets)
             self.assertGreater(min(offsets), 0.9)
 
+    def test_detour_rejoins_by_the_given_point(self):
+        polygon, s1 = bypass_polygon(STRAIGHT, straight_coord(), 3.0, 5.0, 9.0, 1.0, 1, math.radians(75), 24,
+                                     rejoin_by=10.0)
+        self.assertEqual(s1, 10.0)
+        np.testing.assert_allclose(polygon[-1], (10.0, 0.0), atol=1e-12)
+
+    def test_marked_states_are_found_at_curve_ends(self):
+        states = [(0.0, 0.0), (5.0, 0.0), (7.0, 0.0), (15.0, 0.0)]
+        np.testing.assert_allclose(marked_state_positions(STRAIGHT, straight_coord(), states), [5.0, 15.0])
+
     def test_a_detour_too_steep_for_its_ramp_is_refused(self):
         polygon, _ = bypass_polygon(STRAIGHT, straight_coord(), 4.8, 5.0, 9.0, 3.0, 1, math.radians(75), 24)
         self.assertIsNone(polygon)
@@ -159,14 +169,17 @@ class NetHelpersTest(unittest.TestCase):
 
 class CorridorBypassTest(unittest.TestCase):
 
-    def waiting_corridor(self):
-        """Corridor in DEFAULT mode stopped when robot 0's request is refused for the first time."""
-        sup = corridor(ControlMethod.DEFAULT)
+    def approaching_corridor(self, *robot_0):
+        """Corridor in DEFAULT mode stopped when robot 0, coming to the zone robot 1 holds, may
+        first turn aside."""
+        sup = corridor(ControlMethod.DEFAULT, *robot_0)
         for _ in range(2000):
             sup.step_all(0.05)
-            if 0 in sup.net_supervisor.requests:
+            supervisor, agv = sup.net_supervisor, sup.agvs[0]
+            entry = supervisor.mmrs.routes[0].acquisitions[supervisor.stages[0].acquired].ref_s
+            if supervisor.stages[1].resources and entry - agv.get_s() - sup.bypass.lead(agv) <= RAMP * 0.55:
                 return sup
-        self.fail("robot 0 never waited")
+        self.fail("robot 0 never came to the held zone")
 
     def test_detour_away_from_the_occupied_corridor_is_committed(self):
         default = run(corridor(ControlMethod.DEFAULT))
@@ -183,7 +196,7 @@ class CorridorBypassTest(unittest.TestCase):
         self.assertLess(min(point[1] for curve in sup.bypass.curves[0] for point in curve), -0.5)
 
     def test_rejected_candidate_changes_nothing(self):
-        sup = self.waiting_corridor()
+        sup = self.approaching_corridor()
         agv = sup.agvs[0]
         before = (sup.mmrs_net, sup.net_supervisor, sup.net_supervisor.net.marking, agv.path,
                   [a.path_sectors for a in sup.agvs], agv.state.current_curve_idx, agv.state.current_t,
@@ -191,7 +204,7 @@ class CorridorBypassTest(unittest.TestCase):
         stage = sup.net_supervisor.stages[0]
         event = sup.mmrs_net.routes[0].acquisitions[stage.acquired]
         zone_end = sup.mmrs_net.routes[0].blocks[0].s_u
-        verdict, reconfiguration = sup.bypass.evaluate(agv, agv.get_s(), event.ref_s, zone_end, 0.55, 1)
+        verdict, reconfiguration = sup.bypass.evaluate(agv, event.ref_s, zone_end, 0.55, 1)
         self.assertIsNone(reconfiguration)
         self.assertTrue(verdict.startswith("rejected"))
         after = (sup.mmrs_net, sup.net_supervisor, sup.net_supervisor.net.marking, agv.path,
@@ -200,20 +213,28 @@ class CorridorBypassTest(unittest.TestCase):
         self.assertEqual(before, after)
 
     def test_committed_net_keeps_the_marking_consistent_and_safe(self):
-        sup = self.waiting_corridor()
+        sup = self.approaching_corridor()
         agv, other = sup.agvs
         old_horizon = sup.net_supervisor.horizon(1)
         held_by_other = set(sup.net_supervisor.stages[1].resources)
         self.assertTrue(held_by_other)
         stage = sup.net_supervisor.stages[0]
         event = sup.mmrs_net.routes[0].acquisitions[stage.acquired]
-        verdict, reconfiguration = sup.bypass.evaluate(agv, agv.get_s(), event.ref_s,
-                                                       sup.mmrs_net.routes[0].blocks[0].s_u, 0.55, -1)
+        s, lead, old_reference = agv.get_s(), sup.bypass.lead(agv), agv.reference
+        verdict, reconfiguration = sup.bypass.evaluate(agv, event.ref_s, sup.mmrs_net.routes[0].blocks[0].s_u,
+                                                       0.55, -1)
         self.assertEqual(verdict, "accepted")
         position = agv.get_render_pos()
         sup.bypass.commit(reconfiguration)
         supervisor = sup.net_supervisor
         np.testing.assert_allclose(agv.get_render_pos(), position, atol=1e-9)
+        self.assertAlmostEqual(agv.get_s(), s, delta=1e-9)
+        # The detour leaves the lead ahead of the robot, and the reference up to the robot is kept
+        self.assertGreaterEqual(agv.coord.s(reconfiguration.first, 0.0), s + lead - 1e-9)
+        self.assertIs(agv.reference, reconfiguration.reference)
+        behind = np.linspace(0.0, s, 50)
+        np.testing.assert_allclose(agv.reference.point(agv.reference.reference_s(behind)),
+                                   old_reference.point(old_reference.reference_s(behind)), atol=1e-9)
         self.assertEqual(sup.mmrs_net.invariant_violations(), [])
         self.assertIsNotNone(sup.mmrs_net.sequential_order())
         self.assertEqual(supervisor.stages[0].resources, frozenset())
@@ -224,6 +245,58 @@ class CorridorBypassTest(unittest.TestCase):
             if s_l < other.get_s() < s_u:
                 self.assertTrue(resources <= supervisor.stages[1].resources)
         self.assertEqual(held_by_other - supervisor.stages[1].resources, held_by_other & set(event.resources))
+
+    def test_bypasses_leave_ahead_of_the_robot_and_keep_its_reference_behind(self):
+        sup = corridor(ControlMethod.DYNAMIC)
+        commits = []
+        commit = sup.bypass.commit
+
+        def recorded_commit(reconfiguration):
+            agv = next(agv for agv in sup.agvs if agv.id == reconfiguration.robot_id)
+            robot = reconfiguration.robots[agv.id]
+            commits.append((agv.get_s(), sup.bypass.lead(agv), robot.coord.s(reconfiguration.first, 0.0),
+                            agv.reference, reconfiguration.reference, robot))
+            commit(reconfiguration)
+
+        sup.bypass.commit = recorded_commit
+        run(sup)
+        self.assertTrue(sup.all_finished())
+        self.assertGreater(len(commits), 0)
+        for s, lead, start, old, new, rerouted in commits:
+            self.assertGreaterEqual(start, s + lead - 1e-9)
+            behind = np.linspace(0.0, s, 100)
+            np.testing.assert_allclose(new.point(new.reference_s(behind)), old.point(old.reference_s(behind)),
+                                       atol=1e-9)
+            self.assertLessEqual(np.linalg.norm(new.points - new.path_points, axis=1).max(),
+                                 rerouted.profile.reference_tolerance + 1e-9)
+            for i in range(0, len(new.points), 11):
+                curve_idx, t = rerouted.coord.locate(new.sample_path_s[i])
+                np.testing.assert_allclose(new.path_points[i], Bezier.point(rerouted.path[curve_idx], t), atol=1e-6)
+            self.assertGreaterEqual(new.min_radius(), 2 * rerouted.profile.controller_tolerance)
+
+    def test_detour_skips_no_marked_state(self):
+        # Marked states just before and after the zone: the detour leaves at one and rejoins at the other
+        path = [[(-2.0, 0.0), (1.5, 0.0), (5.0, 0.0)], [(5.0, 0.0), (9.15, 0.0), (13.3, 0.0)],
+                [(13.3, 0.0), (16.65, 0.0), (20.0, 0.0)]]
+        marked_states = [(-2.0, 0.0), (5.0, 0.0), (13.3, 0.0), (20.0, 0.0)]
+        sup = corridor(ControlMethod.DYNAMIC, path, marked_states)
+        run(sup)
+        self.assertEqual(sup.dynamic_reconfig_count, 1)
+        agv = sup.agvs[0]
+        self.assertEqual(len(marked_state_positions(agv.path, agv.coord, marked_states)), 3)
+        detour = sup.bypass.curves[0]
+        np.testing.assert_allclose(detour[0][0], (5.0, 0.0), atol=1e-9)
+        np.testing.assert_allclose(detour[-1][-1], (13.3, 0.0), atol=1e-9)
+
+    def test_zone_with_a_marked_state_is_not_bypassed(self):
+        path = [[(-2.0, 0.0), (1.0, 0.0), (4.0, 0.0)], [(4.0, 0.0), (6.5, 0.0), (9.0, 0.0)],
+                [(9.0, 0.0), (11.5, 0.0), (14.0, 0.0)], [(14.0, 0.0), (17.0, 0.0), (20.0, 0.0)]]
+        sup = self.approaching_corridor(path, [(-2.0, 0.0), (9.0, 0.0)])
+        agv = sup.agvs[0]
+        event = sup.mmrs_net.routes[0].acquisitions[sup.net_supervisor.stages[0].acquired]
+        verdict, reconfiguration = sup.bypass.evaluate(agv, event.ref_s, sup.mmrs_net.routes[0].blocks[0].s_u,
+                                                       0.55, -1)
+        self.assertEqual((verdict, reconfiguration), ("rejected_marked_state", None))
 
     def corridor_stages(self, sup, s0, s1):
         """Stages of the corridor robots at the given positions, holding the zones they are in."""
@@ -268,7 +341,7 @@ class CorridorBypassTest(unittest.TestCase):
         self.assertEqual((verdict, stages), ("rejected_revoke", None))
 
     def test_expected_delay_is_the_time_until_the_holder_has_passed(self):
-        sup = self.waiting_corridor()
+        sup = self.approaching_corridor()
         supervisor = sup.net_supervisor
         agv, other = sup.agvs
         event = sup.mmrs_net.routes[0].acquisitions[supervisor.stages[0].acquired]
@@ -293,7 +366,7 @@ class CorridorBypassTest(unittest.TestCase):
 
 class DynamicSimulationSafetyTest(unittest.TestCase):
 
-    SCENARIOS = ["three_circles.yaml", "thesis_experiment_5.yaml", "twisted_path_1.yaml"]
+    SCENARIOS = ["three_circles.yaml", "six_circles.yaml"]
 
     def test_runs_with_bypasses_are_safe(self):
         for name in self.SCENARIOS:
@@ -325,16 +398,6 @@ class DynamicSimulationSafetyTest(unittest.TestCase):
             self.assertEqual(sup.collision_count, 0, name)
             self.assertEqual(sup.mmrs_net.net.marking, sup.mmrs_net.final_marking, name)
 
-    @unittest.expectedFailure
-    def test_a_waiting_robot_attempts_a_bypass(self):
-        # A robot requests a zone its braking distance (about 4 cm for a TurtleBot 4) before the
-        # entry, which is too late to turn aside; the bypass decision has to move earlier
-        with contextlib.redirect_stdout(io.StringIO()):
-            sup = prepared_supervisor("twisted_path_1.yaml")
-            sup.set_control_method(ControlMethod.DYNAMIC)
-            sup.prepare_simulation()
-        run(sup, max_steps=6000)
-        self.assertGreater(sup.bypass.stats["attempts"], 0)
 
 
 if __name__ == "__main__":

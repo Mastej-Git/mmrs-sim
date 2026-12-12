@@ -20,10 +20,11 @@ class YamlAGVLoader:
 
         agvs = {}
         for agv_cfg in cfg["agvs"]:
+            marked_states = [tuple(p) for p in agv_cfg["marked_states"]]
             agv = AGV(
                 agv_id=int(agv_cfg["id"][3:]),
-                marked_states=[tuple(p) for p in agv_cfg["marked_states"]],
-                orientation=tuple(agv_cfg["orientation"]),
+                marked_states=marked_states,
+                orientation=AGV.start_heading(marked_states),
                 profile=load_profile(agv_cfg["profile"]),
                 color=agv_cfg["color"],
                 path_color=agv_cfg["path_color"],

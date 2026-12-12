@@ -13,7 +13,7 @@ from control.StageTransitionControl import StageTransitionControl
 from utils.YamlAGVLoader import YamlAGVLoader
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCENARIOS = ["two_parabolas_2.yaml", "three_robots_close_paths.yaml", "twisted_path_1.yaml", "six_circles.yaml"]
+SCENARIOS = ["two_parabolas_2.yaml", "three_robots_close_paths.yaml", "twisted_path_2.yaml", "six_circles.yaml"]
 
 
 def prepared_supervisor(scenario: str) -> StageTransitionControl:
@@ -30,7 +30,8 @@ def test_profile(radius: float, max_v: float = 1.0, max_a: float = 1.0) -> Robot
     """Profile whose safety radius is the former 1.1 radius margin."""
     return RobotProfile(name="test", radius=radius, wheel_separation=radius, wheel_radius=0.1 * radius,
                         max_wheel_speed=max_v, max_angular_speed=2 * max_v / radius, max_acceleration=max_a,
-                        tracking_tolerance=0.1 * radius, reference_ratio=1.0)
+                        tracking_tolerance=0.1 * radius, reference_tolerance=0.06 * radius,
+                        reference_ratio=1.0)
 
 
 def make_agv(path) -> AGV:

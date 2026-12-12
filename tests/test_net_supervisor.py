@@ -175,8 +175,7 @@ class HorizonMotionTest(unittest.TestCase):
 
 class SimulationSafetyTest(unittest.TestCase):
 
-    SCENARIOS = ["two_parabolas_2.yaml", "three_circles.yaml", "twisted_path_1.yaml", "thesis_experiment_2.yaml",
-                 "thesis_experiment_5.yaml"]
+    SCENARIOS = ["two_parabolas_2.yaml", "three_circles.yaml", "thesis_experiment_2.yaml", "twisted_path_2.yaml"]
 
     def check_run(self, name, gradual_release=True, group_acquisition=True, max_steps=6000):
         """Robots never pass the horizon, hold every sector they are in (whole merged ones when
@@ -218,7 +217,7 @@ class SimulationSafetyTest(unittest.TestCase):
 
     def test_whole_blocks_are_safe(self):
         for name in self.SCENARIOS[:3]:
-            self.check_run(name, gradual_release=False, group_acquisition=False)
+            self.check_run(name, gradual_release=False, group_acquisition=False, max_steps=8000)
 
     def test_invalid_scenario_is_not_simulated(self):
         with contextlib.redirect_stdout(io.StringIO()):

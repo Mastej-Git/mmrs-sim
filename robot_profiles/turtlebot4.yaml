@@ -7,4 +7,5 @@ max_wheel_speed: 0.306
 max_angular_speed: 1.9
 max_acceleration: 0.9
 tracking_tolerance: 0.05
+reference_tolerance: 0.03
 reference_ratio: 0.75

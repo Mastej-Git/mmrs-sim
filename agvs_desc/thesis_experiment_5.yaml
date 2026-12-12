@@ -3,7 +3,6 @@ agvs:
     marked_states:
       - [5.44, 10.2]
       - [5.44, 0.68]
-    orientation: [0, -1]
     profile: turtlebot4
     color: "#E36F10"
     path_color: "#CF8040"
@@ -12,7 +11,6 @@ agvs:
     marked_states:
       - [10.2, 5.44]
       - [0.68, 5.44]
-    orientation: [-1, 0]
     profile: turtlebot4
     color: "#106FE3"
     path_color: "#4080CF"
@@ -21,7 +19,6 @@ agvs:
     marked_states:
       - [7.48, 9.86]
       - [3.4, 1.02]
-    orientation: [-1, -1]
     profile: turtlebot4
     color: "#28a745"
     path_color: "#71c687"
@@ -30,7 +27,6 @@ agvs:
     marked_states:
       - [9.86, 7.48]
       - [1.02, 3.4]
-    orientation: [-1, -1]
     profile: turtlebot4
     color: "#dc3545"
     path_color: "#e57373"
@@ -39,7 +35,6 @@ agvs:
     marked_states:
       - [8.84, 8.84]
       - [2.04, 2.04]
-    orientation: [-1, -1]
     profile: turtlebot4
     color: "#6f42c1"
     path_color: "#9a7fd4"
@@ -48,7 +43,6 @@ agvs:
     marked_states:
       - [7.48, 1.02]
       - [3.4, 9.86]
-    orientation: [-1, 1]
     profile: turtlebot4
     color: "#9cc053"
     path_color: "#c1dd8b"
@@ -57,7 +51,6 @@ agvs:
     marked_states:
       - [9.86, 3.4]
       - [1.02, 7.48]
-    orientation: [-1, 1]
     profile: turtlebot4
     color: "#e713eb"
     path_color: "#ec60ef"
@@ -66,7 +59,6 @@ agvs:
     marked_states:
       - [8.84, 2.04]
       - [2.04, 8.84]
-    orientation: [-1, 1]
     profile: turtlebot4
     color: "#17d8e0"
     path_color: "#82e2e5"

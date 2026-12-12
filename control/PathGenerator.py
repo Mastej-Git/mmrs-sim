@@ -59,7 +59,7 @@ class PathGenerator:
 
             middle_point = start + radius * (ti_vec / np.linalg.norm(ti_vec))
 
-            angle = np.arccos(np.dot(ti_vec, pi_vec)/(np.linalg.norm(ti_vec)*np.linalg.norm(pi_vec)))
+            angle = np.arccos(np.clip(np.dot(ti_vec, pi_vec)/(np.linalg.norm(ti_vec)*np.linalg.norm(pi_vec)), -1.0, 1.0))
             
             if angle < np.pi/2 and angle > -np.pi/2:
                 tmp_list = [tuple(start.tolist()), tuple(middle_point.tolist()), tuple(end.tolist())]
