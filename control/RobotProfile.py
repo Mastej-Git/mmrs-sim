@@ -40,6 +40,10 @@ class RobotProfile:
         return self.reference_ratio * self.max_acceleration
 
     @property
+    def reference_angular_speed(self) -> float:
+        return self.reference_ratio * self.max_angular_speed
+
+    @property
     def controller_tolerance(self) -> float:
         """Largest distance of the robot from its reference the motion controller has to keep."""
         return self.tracking_tolerance - self.reference_tolerance

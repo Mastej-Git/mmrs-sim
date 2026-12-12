@@ -1,7 +1,6 @@
 import math
 
 import matplotlib.patches as patches
-from control import Bezier
 from control.RobotProfile import RobotProfile
 from control.RobotState import RobotState
 from control.StagePassControl import StagePassControl
@@ -32,11 +31,10 @@ class AGV:
         self.path_color = path_color
 
         self.path = []
-        # Curves at whose end the robot keeps its speed (inner joints of a bypass)
-        self.smooth_joints: set[int] = set()
         self.path_sectors = {}
         self.coord = PathCoordinate([])
         self._reference = None
+        self._position = None
         # Furthest s the net supervisor permits; unlimited when the robots are not coordinated
         self.horizon_s: float = math.inf
 
@@ -62,6 +60,7 @@ class AGV:
 
     def init_path_lengths(self):
         self.coord = PathCoordinate(self.path)
+        self._position = None
 
     @property
     def reference(self) -> TubeReference:
@@ -70,13 +69,12 @@ class AGV:
             self._reference = (self.coord, TubeReference(self.path, self.coord, self.marked_states, self.profile))
         return self._reference[1]
 
-    def reroute(self, path: list, smooth_joints: set[int], coord: PathCoordinate, reference: TubeReference) -> None:
+    def reroute(self, path: list, coord: PathCoordinate, reference: TubeReference) -> None:
         """Follow a path that is the current one up to the robot and beyond, from where the robot is."""
         s = self.get_s()
-        self.path, self.smooth_joints, self.coord = path, smooth_joints, coord
+        self.path, self.coord = path, coord
         self._reference = (coord, reference)
-        curve_idx, t = coord.locate(s)
-        self.update_position(t, curve_idx)
+        self.move_to(float(reference.reference_s(s)))
 
     def get_s(self) -> float:
         return self.coord.s(self.state.current_curve_idx, self.state.current_t)
@@ -90,41 +88,34 @@ class AGV:
         self.state.current_t = new_t
         self.state.current_curve_idx = curve_idx
 
+    def move_to(self, reference_s: float) -> None:
+        """Put the robot at the arc length reference_s along its reference; its path coordinate is
+        the one of the path point matching it."""
+        reference = self.reference
+        self.state.reference_s = reference_s
+        self._position = None
+        if reference_s >= reference.length:
+            self.update_position(1.0, len(self.path) - 1)
+            self.state.status = "finished"
+        else:
+            curve_idx, t = self.coord.locate(float(reference.path_s(reference_s)))
+            self.update_position(t, curve_idx)
+
     def get_render_pos(self) -> np.ndarray:
         if not self.path:
             return np.array(self.marked_states[0], dtype=float)
-        return Bezier.point(self.path[self.state.current_curve_idx], self.state.current_t)
+        if self._position is None:
+            self._position = self.reference.point(self.state.reference_s)
+        return self._position
 
     def step(self, dt):
-        if not self.path:
+        if not self.path or self.state.status == "finished":
             return
-
-        if self.state.current_curve_idx >= len(self.path) - 1 and self.state.current_t >= 1.0:
-            self.state.status = "finished"
-            self.state.current_t = 1.0
-            return
-
-        if self.state.status == "finished":
-            return
-
-        v_target = self.stage_pass.get_setpoint()
-        v_actual = self.motion_controller.compute_velocity(v_target, dt)
-        s = self.get_s()
-        distance = v_actual * dt
-        room = max(0.0, self.horizon_s - s)
-        if distance >= room:
-            distance = room
-            self.motion_controller.current_velocity = 0.0
-
-        if s + distance >= self.coord.total:
-            self.update_position(1.0, len(self.path) - 1)
-            self.state.status = "finished"
-        elif distance > 0.0:
-            curve_idx, t = self.coord.locate(s + distance)
-            self.update_position(t, curve_idx)
+        self.motion_controller.follow(*self.stage_pass.advance(dt))
 
     def reset(self):
         self.state.reset()
+        self._position = None
         self.motion_controller.reset()
         self.stage_pass.reset()
         self.horizon_s = math.inf

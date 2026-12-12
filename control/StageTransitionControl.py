@@ -97,7 +97,7 @@ class StageTransitionControl:
         if self.feasibility.verdict != "invalid":
             self.net_supervisor = NetSupervisor(self.mmrs_net, self.agvs)
         self._initial_layout = (
-            {agv.id: (agv.path, agv.smooth_joints, agv.coord, agv.path_sectors)
+            {agv.id: (agv.path, agv.coord, agv.path_sectors)
              for agv in self.agvs},
             {robot_id: list(labels) for robot_id, labels in self.curve_labels.items()},
             self.mmrs_net, self.net_supervisor)
@@ -108,7 +108,7 @@ class StageTransitionControl:
             return
         layouts, labels, self.mmrs_net, self.net_supervisor = self._initial_layout
         for agv in self.agvs:
-            agv.path, agv.smooth_joints, agv.coord, agv.path_sectors = layouts[agv.id]
+            agv.path, agv.coord, agv.path_sectors = layouts[agv.id]
         self.curve_labels = {robot_id: list(robot_labels) for robot_id, robot_labels in labels.items()}
 
     def create_paths(self) -> None:

@@ -223,6 +223,15 @@ class TubeReference:
         d1, d2 = self._evaluate(s, 1), self._evaluate(s, 2)
         return (d1[..., 0] * d2[..., 1] - d1[..., 1] * d2[..., 0]) / np.linalg.norm(d1, axis=-1) ** 3
 
+    def curvature_derivative(self, s) -> np.ndarray:
+        """Derivative of the signed curvature with respect to arc length."""
+        d1, d2, d3 = self._evaluate(s, 1), self._evaluate(s, 2), self._evaluate(s, 3)
+        norm = np.linalg.norm(d1, axis=-1)
+        cross12 = d1[..., 0] * d2[..., 1] - d1[..., 1] * d2[..., 0]
+        cross13 = d1[..., 0] * d3[..., 1] - d1[..., 1] * d3[..., 0]
+        dot12 = np.sum(d1 * d2, axis=-1)
+        return (cross13 / norm ** 3 - 3 * cross12 * dot12 / norm ** 5) / norm
+
     def min_radius(self, start: float = 0.0, end: float = math.inf) -> float:
         """Smallest radius of curvature between the path coordinates start and end, at the samples and
         halfway between them."""

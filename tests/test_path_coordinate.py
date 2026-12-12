@@ -4,7 +4,6 @@ import numpy as np
 
 from control import Bezier
 from control.PathCoordinate import PathCoordinate
-from tests.test_sector_layout import make_agv
 
 CURVED = [[(0.0, 0.0), (2.0, 3.0), (5.0, 1.0)], [(5.0, 1.0), (8.0, -1.0), (9.0, 2.0)],
           [(9.0, 2.0), (10.0, 5.0), (6.0, 6.0)]]
@@ -58,20 +57,6 @@ class CurvedPathCoordinateTest(unittest.TestCase):
         ds = self.coord.total / 2000
         points = [Bezier.point(CURVED[i], t) for i, t in (self.coord.locate(k * ds) for k in range(2001))]
         np.testing.assert_allclose(np.linalg.norm(np.diff(points, axis=0), axis=1), ds, rtol=5e-3)
-
-    def test_robot_moves_at_its_velocity(self):
-        agv = make_agv(CURVED)
-        dt = 0.01
-        position = agv.get_render_pos()
-        for _ in range(100000):
-            agv.step(dt)
-            if agv.state.status == "finished":
-                break
-            new_position = agv.get_render_pos()
-            self.assertAlmostEqual(np.linalg.norm(new_position - position),
-                                   agv.motion_controller.current_velocity * dt, delta=1e-4 * dt)
-            position = new_position
-        self.assertEqual(agv.state.status, "finished")
 
 
 if __name__ == "__main__":

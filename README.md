@@ -204,7 +204,7 @@ A robot starts facing its next marked state, so its path leaves the start in tha
 | `reference_ratio` | Share of the limits the reference profile may use; the rest is left to feedback |
 
 Two robots conflict where their path points are closer than `r_i + δ_i + r_j + δ_j`; the reference
-speed and acceleration are `reference_ratio` times the actuator limits.
+wheel speed, angular speed and wheel acceleration are `reference_ratio` times the actuator limits.
 
 ## Architecture
 
@@ -233,7 +233,7 @@ speed and acceleration are `reference_ratio` times the actuator limits.
 ┌─────────────────────────────────────────────────────────────┐
 │                   Robot Control Layer                       │
 │   StagePassControl (speed profile up to the horizon)        │
-│   + RobotMotionControl (acceleration limit)                 │
+│   + RobotMotionControl (ideal tracking of the reference)    │
 └─────────────────────────────────────────────────────────────┘
                               │
                               ▼
@@ -263,8 +263,8 @@ in private stretches.
 
 ### Tracking Reference
 
-The planned path has curvature jumps between its curves and, near the start, hooks with radii
-of a few millimetres, so the robot tracks a smooth reference kept in a tube around it. The path
+The planned path has curvature jumps between its curves, so the robot tracks a smooth reference
+kept in a tube around it. The path
 is sampled every $h = 1$ cm ($p_i$) and the reference points $x_i$ solve the convex problem
 
 $$\min_x \sum_i \lVert x_{i-1} - 2x_i + x_{i+1} \rVert^2 + w \sum_i \lVert x_i - p_i \rVert^2
@@ -277,7 +277,26 @@ closely as possible; the start pose and the end are kept. The controller has to 
 collision sectors hold. A corner of a hand-drawn path that cannot be rounded inside the tube to
 a radius of at least 2(δ − `reference_tolerance`) becomes a stop, where the robot turns in place.
 The samples map the arc length of the reference to that of the path, in which the supervisor
-works. The reference is not used by the motion control yet.
+works: the robot moves along the reference, and its position on the path is the path point
+matching its arc length.
+
+### Speed Profile
+
+At speed $v$ on a reference of curvature $\kappa$, a wheel at $b/2$ from the centre moves at
+$v(1 \pm \tfrac{b}{2}\kappa)$ and accelerates at $a(1 \pm \tfrac{b}{2}\kappa) \pm \tfrac{b}{2}\kappa' v^2$.
+With $u = v^2$ and the acceleration $a = \tfrac{1}{2}\,du/ds$ constant between the reference
+samples, the limits
+
+$$\left|v\left(1 \pm \tfrac{b}{2}\kappa\right)\right| \le v_w, \qquad |v\kappa| \le \omega_{max}, \qquad
+\left|a\left(1 \pm \tfrac{b}{2}\kappa\right) \pm \tfrac{b}{2}\kappa' u\right| \le a_w$$
+
+(the reference values of the profile) are linear in $(u, a)$ at every sample. The largest $u$ from
+which the robot can still keep them and stop where it has to — at the end, at the stops of the
+reference and at its horizon — is computed backwards over the samples, as the controllable sets
+of TOPP-RA (Pham & Pham, 2018). The robot accelerates as hard as the limits let it without
+exceeding it, so it slows down before tight curves and comes to rest exactly at the horizon,
+which is mapped from the path onto the reference. At a stop it turns in place as fast as its
+wheels allow.
 
 ### MMRS Petri Net
 
@@ -301,9 +320,7 @@ requests of robots that reached their request points and grants them first come,
 served when the acquisition is enabled and the marking after firing is **safe**: by a
 banker's check there is an order in which the robots can drive to their ends one at a time.
 A waiting robot holds nothing, and each robot may move up to its **horizon** — the entry of
-its next ungranted group — so the speed profile brakes to a stop there:
-
-$$v \le \min\left(v_{max},\ \sqrt{v_{end}^2 + 2 a_{max} d_{end}},\ \sqrt{2 a_{max} (s_{horizon} - s)}\right)$$
+its next ungranted group — where its speed profile lets it stop.
 
 Before the run the net is classified as **feasible** (a safe order exists), **infeasible**
 (no robot can finish) or **invalid** (a path starts or ends inside a collision sector).
@@ -312,8 +329,8 @@ Before the run the net is classified as **feasible** (a safe order exists), **in
 
 With the Dynamic method a robot holding nothing that approaches a zone it would not be granted
 now may leave its path for a detour around the zone: a quadratic B-spline offset to either side
-(turns up to 75°) that rejoins the path past the zone. The detour leaves the path at least the
-robot's braking distance plus 0.5 m ahead of it, so the robot can brake to a stop before its
+(turns up to 75°) that rejoins the path past the zone. The detour leaves the path at least 0.5 m past
+the point where the robot can stop from its current speed, so it can brake to a stop before its
 reference changes. It skips no marked state: it leaves after the last one before the zone and
 rejoins the path by the next one, and a zone containing a marked state is not bypassed. It is
 tried while the ramp onto the offset is at most 1.5 offsets long, again whenever the net marking
@@ -353,8 +370,9 @@ mmrs-simulator/
 │   ├── AGV.py                   # Robot model
 │   ├── RobotProfile.py          # Robot type: dimensions, limits, tracking tolerance
 │   ├── RobotState.py            # State management
-│   ├── RobotMotionControl.py    # Velocity control
-│   ├── StagePassControl.py      # Speed profile
+│   ├── RobotMotionControl.py    # Tracking of the reference (ideal for now)
+│   ├── StagePassControl.py      # Motion along the reference up to the horizon
+│   ├── SpeedProfile.py          # Time-optimal speed profile along the reference (TOPP-RA)
 │   ├── StageTransitionControl.py # Supervisor: layout, net, simulation step
 │   ├── Bezier.py                # Bézier curves of any degree (points, split, bounds, curvature)
 │   ├── PathGenerator.py         # Bézier paths

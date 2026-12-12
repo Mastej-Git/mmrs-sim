@@ -15,7 +15,7 @@ from control.RouteBypass import RAMP, bypass_polygon, marked_state_positions, qu
 from control.StageTransitionControl import ControlMethod, StageTransitionControl
 from tests.test_mmrs_net import crossing, reuse, robot, sector_spans
 from tests.test_net_supervisor import FakeRobot
-from tests.test_sector_layout import make_agv, prepared_supervisor, test_profile
+from tests.test_sector_layout import prepared_supervisor, test_profile
 
 STRAIGHT = [[(0.0, 0.0), (2.5, 0.0), (5.0, 0.0)], [(5.0, 0.0), (7.5, 0.0), (10.0, 0.0)],
             [(10.0, 0.0), (12.5, 0.0), (15.0, 0.0)]]
@@ -114,8 +114,8 @@ class GeometryTest(unittest.TestCase):
         coord = straight_coord()
         curves = [[(3.0, 0.0), (5.0, 1.0), (6.0, 1.0)], [(6.0, 1.0), (7.0, 1.0), (9.0, 0.0)]]
         counter = iter(range(100))
-        path, new_labels, smooth, first = replace_fragment(STRAIGHT, labels, set(), coord, 3.0, 9.0, curves,
-                                                           lambda: f"b{next(counter)}")
+        path, new_labels, first = replace_fragment(STRAIGHT, labels, coord, 3.0, 9.0, curves,
+                                                   lambda: f"b{next(counter)}")
         self.assertEqual(first, 1)
         np.testing.assert_allclose(path[0][0], (0.0, 0.0))
         np.testing.assert_allclose(path[0][2], (3.0, 0.0))
@@ -126,21 +126,6 @@ class GeometryTest(unittest.TestCase):
         self.assertEqual(new_labels[4], "2")
         self.assertEqual(len(set(new_labels)), len(new_labels))
         self.assertTrue({"0", "1"}.isdisjoint(new_labels))
-        # The split joints and the joint inside the detour are smooth, the original joint is not
-        self.assertEqual(smooth, {0, 1, 2})
-
-
-class SmoothJointTest(unittest.TestCase):
-
-    def test_robot_keeps_its_speed_through_a_smooth_joint(self):
-        def setpoint(smooth):
-            agv = make_agv([[(0.0, 0.0), (5.0, 0.0), (10.0, 0.0)], [(10.0, 0.0), (15.0, 0.0), (20.0, 0.0)]])
-            agv.smooth_joints = smooth
-            agv.horizon_s = math.inf
-            agv.update_position(0.995, 0)
-            return agv.stage_pass.get_setpoint()
-        self.assertAlmostEqual(setpoint({0}), 1.0)
-        self.assertLess(setpoint(set()), 0.5)
 
 
 class NetHelpersTest(unittest.TestCase):
@@ -359,7 +344,6 @@ class CorridorBypassTest(unittest.TestCase):
         self.assertEqual(sup.agvs[0].path, path)
         self.assertIs(sup.agvs[1].path_sectors, sectors)
         self.assertIs(sup.mmrs_net, mmrs)
-        self.assertEqual(sup.agvs[0].smooth_joints, set())
         self.assertEqual((sup.dynamic_reconfig_count, dict(sup.bypass.stats)), (0, {}))
         self.assertEqual(run(sup), first)
 

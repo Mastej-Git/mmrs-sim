@@ -260,29 +260,27 @@ class NetSupervisorTest(unittest.TestCase):
 class HorizonMotionTest(unittest.TestCase):
 
     def straight_agv(self):
-        agv = make_agv([[(0.0, 0.0), (5.0, 0.0), (10.0, 0.0)]])
-        agv.state.max_v = 2.0
-        return agv
+        return make_agv([[(0.0, 0.0), (5.0, 0.0), (10.0, 0.0)]])
 
-    def test_setpoint_allows_stopping_at_the_horizon(self):
+    def test_speed_allows_stopping_at_the_horizon(self):
         agv = self.straight_agv()
-        agv.horizon_s = 5.0
-        self.assertAlmostEqual(agv.stage_pass.get_setpoint(), 2.0)
-        agv.horizon_s = 0.5
-        self.assertLessEqual(agv.stage_pass.get_setpoint(), math.sqrt(2 * 1.0 * 0.5))
+        profile = agv.stage_pass.speed_profile
+        self.assertAlmostEqual(profile.speed_limit(5.0, profile.limit(9.0)), 1.0)
+        for s in (3.0, 3.5, 3.9, 4.0):
+            self.assertAlmostEqual(profile.speed_limit(s, profile.limit(4.0)), min(1.0, math.sqrt(2 * 1.0 * (4.0 - s))))
 
     def test_robot_stops_at_the_horizon(self):
         agv = self.straight_agv()
         agv.horizon_s = 4.0
-        speeds = []
+        speeds = [0.0]
         for _ in range(400):
             agv.step(0.05)
             speeds.append(agv.motion_controller.current_velocity)
-        self.assertAlmostEqual(agv.get_s(), 4.0, places=6)
+        self.assertAlmostEqual(agv.get_s(), 4.0, places=9)
         self.assertEqual(speeds[-1], 0.0)
-        # Braking follows the profile, the horizon clamp never cuts a fast robot
-        jumps = [a - b for a, b in zip(speeds, speeds[1:])]
-        self.assertLess(max(jumps), 1.5 * 0.05 + 0.2)
+        # The robot brakes within its acceleration limit, it is never cut at the horizon
+        changes = [b - a for a, b in zip(speeds, speeds[1:])]
+        self.assertLessEqual(max(abs(change) for change in changes), 1.0 * 0.05 + 1e-9)
 
 
 class SimulationSafetyTest(unittest.TestCase):

@@ -1,64 +1,48 @@
 import math
 
+from control.SpeedProfile import SpeedProfile
+
 
 class StagePassControl:
-    """
-    Translates the supervisor state (status and permitted horizon) into a
-    continuous-time velocity setpoint that is handed to RobotMotionControl.
-
-    Speed profile:
-      - Trapezoidal per curve: accelerate from min_speed at t=0, decelerate to
-        end_speed before t=1 (0 on the last curve, min_speed otherwise);
-        curves joined smoothly (robot.smooth_joints) count as one.
-      - Horizon-aware: brake to 0 at the furthest s the supervisor permits
-        (robot.horizon_s).
+    """Sets the motion of the robot along its reference from the supervisor state: as fast as its
+    speed profile lets it, always able to stop at the permitted horizon, robot.horizon_s mapped from
+    the path coordinate onto the reference.
     """
 
     def __init__(self, robot):
         self.robot = robot
         self.target_v = 0.0
-        self.min_speed_ratio = 0.3
+        self._profile = None
+        self._limit = None
+        # Time left of a turn in place at a stop of the reference
+        self._turning = 0.0
 
-    def get_setpoint(self):
-        status = self.robot.state.status
-        max_v = self.robot.state.max_v
+    @property
+    def speed_profile(self) -> SpeedProfile:
+        reference = self.robot.reference
+        if self._profile is None or self._profile[0] is not reference:
+            self._profile = (reference, SpeedProfile(reference, self.robot.profile))
+        return self._profile[1]
 
-        if status in ("iddling", "finished"):
+    def horizon(self) -> float:
+        """Arc length along the reference up to which the robot may move."""
+        horizon_s = self.robot.horizon_s
+        return math.inf if math.isinf(horizon_s) else float(self.robot.reference.reference_s(horizon_s))
+
+    def advance(self, dt: float) -> tuple[float, float]:
+        """Arc length along the reference and speed the robot reaches after dt."""
+        s = self.robot.state.reference_s
+        if self.robot.state.status in ("iddling", "finished"):
             self.target_v = 0.0
-        elif status == "running":
-            self.target_v = self._compute_adaptive_speed(max_v)
-
-        return self.target_v
-
-    def _compute_adaptive_speed(self, max_v):
-        current_curve_idx = self.robot.state.current_curve_idx
-
-        if not self.robot.path or current_curve_idx >= len(self.robot.path):
-            return max_v
-
-        coord = self.robot.coord
-        s = self.robot.get_s()
-        max_a = self.robot.state.max_a
-        min_speed = max_v * self.min_speed_ratio
-        last_idx = len(self.robot.path) - 1
-
-        end_idx = current_curve_idx
-        while end_idx < last_idx and end_idx in self.robot.smooth_joints:
-            end_idx += 1
-        remaining_dist = max(0.0, coord.offsets[end_idx] + coord.lengths[end_idx] - s)
-        end_speed = 0.0 if end_idx >= last_idx else min_speed
-
-        # Trapezoidal profile: max speed constrained by braking distance to end
-        max_speed_to_brake = math.sqrt(max(0.0, end_speed ** 2 + 2 * max_a * remaining_dist))
-        target_speed = min(max_speed_to_brake, max_v)
-
-        # Keep minimum speed on non-terminal sections unless forced to brake
-        near_end = current_curve_idx >= last_idx and s > coord.total - 0.1 * coord.lengths[last_idx]
-        if target_speed > 0 and not near_end:
-            target_speed = max(target_speed, min_speed)
-
-        room = max(0.0, self.robot.horizon_s - s)
-        return min(target_speed, math.sqrt(2 * max_a * room))
+            return s, 0.0
+        profile, horizon = self.speed_profile, self.horizon()
+        if self._limit is None or self._limit[0] is not profile or self._limit[1] != horizon:
+            self._limit = (profile, horizon, profile.limit(horizon))
+        s, self.target_v, self._turning = profile.advance(s, self.robot.motion_controller.current_velocity, dt,
+                                                          self._limit[2], self._turning)
+        return s, self.target_v
 
     def reset(self):
         self.target_v = 0.0
+        self._limit = None
+        self._turning = 0.0

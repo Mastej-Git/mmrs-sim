@@ -86,30 +86,25 @@ def marked_state_positions(path, coord, marked_states) -> list[float]:
             if np.linalg.norm(states - np.asarray(curve[-1], dtype=float), axis=1).min() < 1e-9]
 
 
-def replace_fragment(path, labels, smooth_joints, coord, s0: float, s1: float, curves,
-                     new_label) -> tuple[list, list, set, int]:
-    """Path with its stretch [s0, s1] replaced by curves, the labels of its curves, its smooth
-    joints and the index of the first replacing curve. Split curves get new labels; the
-    joints made by the split and between the replacing curves are smooth."""
+def replace_fragment(path, labels, coord, s0: float, s1: float, curves, new_label) -> tuple[list, list, int]:
+    """Path with its stretch [s0, s1] replaced by curves, the labels of its curves and the index of
+    the first replacing curve. Split curves get new labels."""
     k, t0 = coord.locate(s0)
     j, t1 = coord.locate(s1)
-    old = [(curve, label, i in smooth_joints) for i, (curve, label) in enumerate(zip(path, labels))]
+    old = list(zip(path, labels))
     head = old[:k]
     if t0 >= 1 - SPLIT_EPS:
         head.append(old[k])
     elif t0 > SPLIT_EPS:
-        head.append((Bezier.split(path[k], t0)[0], new_label(), True))
+        head.append((Bezier.split(path[k], t0)[0], new_label()))
     if t1 <= SPLIT_EPS:
-        tail, rejoin_smooth = old[j:], j > 0 and old[j - 1][2]
+        tail = old[j:]
     elif t1 < 1 - SPLIT_EPS:
-        tail, rejoin_smooth = [(Bezier.split(path[j], t1)[1], new_label(), old[j][2]), *old[j + 1:]], True
+        tail = [(Bezier.split(path[j], t1)[1], new_label()), *old[j + 1:]]
     else:
-        tail, rejoin_smooth = old[j + 1:], old[j][2]
-    middle = [(curve, new_label(), True) for curve in curves]
-    middle[-1] = (middle[-1][0], middle[-1][1], rejoin_smooth)
-    new = head + middle + tail
-    return ([curve for curve, _, _ in new], [label for _, label, _ in new],
-            {i for i, (_, _, smooth) in enumerate(new) if smooth}, len(head))
+        tail = old[j + 1:]
+    new = head + [(curve, new_label()) for curve in curves] + tail
+    return [curve for curve, _ in new], [label for _, label in new], len(head)
 
 
 @dataclass
@@ -178,10 +173,12 @@ class RouteBypass:
 
     @staticmethod
     def lead(agv) -> float:
-        """Distance ahead of the robot from which a detour may leave its path: its braking distance
-        from the current speed plus the stretch where the reference is smoothed into the detour."""
-        speed = agv.motion_controller.current_velocity
-        return speed * speed / (2 * agv.state.max_a) + TubeReference.BLEND_LENGTH
+        """Distance along the path ahead of the robot from which a detour may leave it: to where the
+        robot can stop from its current speed plus the stretch where the reference is smoothed into
+        the detour."""
+        stop = agv.stage_pass.speed_profile.stopping_point(agv.state.reference_s,
+                                                           agv.motion_controller.current_velocity)
+        return float(agv.reference.path_s(stop)) - agv.get_s() + TubeReference.BLEND_LENGTH
 
     def try_bypass(self, robot_id: int) -> bool:
         supervisor = self.sup.net_supervisor
@@ -258,12 +255,11 @@ class RouteBypass:
         extra = sum(Bezier.ArcLength(curve).length for curve in curves) - (s1 - s0)
         if extra / agv.state.max_v >= max_extra_time:
             return "rejected_cost", None
-        path, labels, smooth_joints, first = replace_fragment(agv.path, sup.curve_labels[robot_id],
-                                                              agv.smooth_joints, agv.coord, s0, s1,
-                                                              curves, self._new_label)
+        path, labels, first = replace_fragment(agv.path, sup.curve_labels[robot_id], agv.coord, s0, s1,
+                                               curves, self._new_label)
 
         robot = copy.copy(agv)
-        robot.path, robot.smooth_joints = path, smooth_joints
+        robot.path = path
         robot.init_path_lengths()
         all_labels = {**sup.curve_labels, robot_id: labels}
         paths = {robot_id: path}
@@ -358,7 +354,7 @@ class RouteBypass:
             if agv.id in reconfiguration.robots:
                 agv.path_sectors = reconfiguration.robots[agv.id].path_sectors
             if agv.id == robot_id:
-                agv.reroute(robot.path, robot.smooth_joints, robot.coord, reconfiguration.reference)
+                agv.reroute(robot.path, robot.coord, reconfiguration.reference)
         sup.curve_labels[robot_id] = reconfiguration.labels
 
         previous = sup.net_supervisor

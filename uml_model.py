@@ -197,7 +197,6 @@ class AGV {
     +color : str
     +path_color : str
     +path : list
-    +smooth_joints : set<int>
     +path_sectors : dict<int, list<Sector>>
     +coord : PathCoordinate
     +reference : TubeReference
@@ -211,7 +210,8 @@ class AGV {
     +get_s() : float
     +add_sector_to_curve(curve_idx, sector)
     +update_position(t, curve_idx)
-    +reroute(path, smooth_joints, coord, reference)
+    +move_to(reference_s)
+    +reroute(path, coord, reference)
     +get_render_pos() : ndarray
     +step(dt)
     +reset()
@@ -233,6 +233,7 @@ class RobotProfile {
     +controller_tolerance : float
     +reference_speed : float
     +reference_acceleration : float
+    +reference_angular_speed : float
 }
 
 class RobotState {
@@ -240,6 +241,7 @@ class RobotState {
     +radius : float
     +max_v : float
     +max_a : float
+    +reference_s : float
     +current_t : float
     +current_curve_idx : int
     +status : str
@@ -252,18 +254,37 @@ class RobotState {
 class StagePassControl {
     +robot : AGV
     +target_v : float
-    +min_speed_ratio : float
+    +speed_profile : SpeedProfile
     --
-    +get_setpoint() : float
-    -_compute_adaptive_speed(max_v) : float
+    +horizon() : float
+    +advance(dt) : (float, float)
     +reset()
+}
+
+class SpeedProfile {
+    +grid : list
+    +length : float
+    +controllable : list
+    --
+    +limit(horizon) : HorizonLimit
+    +max_acceleration(i, u) : float
+    +min_acceleration(i, u) : float
+    +speed_limit(s, limit) : float
+    +advance(s, v, dt, limit, turning) : (float, float, float)
+    +stopping_point(s, v) : float
+}
+
+class HorizonLimit {
+    +horizon : float
+    +first : int
+    +values : list
 }
 
 class RobotMotionControl {
     +robot : AGV
     +current_velocity : float
     --
-    +compute_velocity(target_speed, dt) : float
+    +follow(reference_s, speed)
     +reset()
 }
 
@@ -303,6 +324,7 @@ class TubeReference {
     +point(s) : ndarray
     +tangent(s) : ndarray
     +curvature(s) : ndarray
+    +curvature_derivative(s) : ndarray
     +min_radius(start, end) : float
     +path_s(s) : float
     +reference_s(path_s) : float
@@ -575,11 +597,14 @@ AGV o-- Sector
 ' --- Controllers reference their AGV ---
 StagePassControl --> AGV
 RobotMotionControl --> AGV
+StagePassControl *-- SpeedProfile
+SpeedProfile ..> HorizonLimit : creates
+SpeedProfile ..> TubeReference : curvature
+SpeedProfile ..> RobotProfile : limits
 
 ' --- Producers / dependencies ---
 CollisionSectorDetector ..> Sector : creates
 CollisionSectorDetector ..> Bezier
-AGV ..> Bezier
 TubeReference ..> PathCoordinate : samples the path
 TubeReference ..> Bezier
 TubeReference ..> RobotProfile : tolerances
@@ -616,6 +641,7 @@ RouteBypass ..> Reconfiguration : creates
 Reconfiguration *-- MMRSNet
 Reconfiguration *-- TubeReference
 RouteBypass ..> TubeReference : smooths around the detour
+RouteBypass ..> SpeedProfile : stopping point
 RouteBypass ..> NetSupervisor : replaces on commit
 Visualizer ..> RouteBypass : draws detours
 
