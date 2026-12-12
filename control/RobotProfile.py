@@ -16,10 +16,16 @@ class RobotProfile:
     max_wheel_speed: float
     max_angular_speed: float
     max_acceleration: float
-    # Largest lateral deviation from the path the motion controller has to keep
+    # Largest distance of the robot from its path; the collision sectors allow for it
     tracking_tolerance: float
+    # Largest distance from the path of the reference the robot tracks, a part of tracking_tolerance
+    reference_tolerance: float
     # Share of the limits the reference may use; the rest is left to feedback
     reference_ratio: float
+
+    def __post_init__(self):
+        if not 0.0 <= self.reference_tolerance <= self.tracking_tolerance:
+            raise ValueError("reference_tolerance must lie between 0 and tracking_tolerance")
 
     @property
     def safety_radius(self) -> float:
@@ -32,6 +38,11 @@ class RobotProfile:
     @property
     def reference_acceleration(self) -> float:
         return self.reference_ratio * self.max_acceleration
+
+    @property
+    def controller_tolerance(self) -> float:
+        """Largest distance of the robot from its reference the motion controller has to keep."""
+        return self.tracking_tolerance - self.reference_tolerance
 
 
 @lru_cache

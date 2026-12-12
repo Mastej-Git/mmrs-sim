@@ -43,6 +43,15 @@ def derivative(verts, t):
     return point(hodograph(verts), t)
 
 
+def curvature(verts, t):
+    """Signed curvature at t, positive where the curve turns left."""
+    if len(verts) < 3:
+        return np.zeros(np.shape(t))
+    first = hodograph(verts)
+    d1, d2 = point(first, t), point(hodograph(first), t)
+    return (d1[..., 0] * d2[..., 1] - d1[..., 1] * d2[..., 0]) / np.linalg.norm(d1, axis=-1) ** 3
+
+
 def unit_tangent(verts, t: float) -> np.ndarray:
     """Unit tangent at t; the chord direction where the derivative vanishes."""
     d = derivative(verts, t)

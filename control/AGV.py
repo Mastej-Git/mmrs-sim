@@ -7,6 +7,7 @@ from control.RobotState import RobotState
 from control.StagePassControl import StagePassControl
 from control.RobotMotionControl import RobotMotionControl
 from control.PathCoordinate import PathCoordinate
+from control.TubeReference import TubeReference
 import numpy as np
 
 
@@ -35,6 +36,7 @@ class AGV:
         self.smooth_joints: set[int] = set()
         self.path_sectors = {}
         self.coord = PathCoordinate([])
+        self._reference = None
         # Furthest s the net supervisor permits; unlimited when the robots are not coordinated
         self.horizon_s: float = math.inf
 
@@ -47,8 +49,34 @@ class AGV:
     def __str__(self):
         return f"AGV: marked_states: {self.marked_states}, radius: {self.radius}, color: {self.color}, path_color: {self.path_color}"
     
+    @staticmethod
+    def start_heading(marked_states) -> tuple[float, float]:
+        """Unit vector from the first marked state towards the next distinct one, the robot's initial heading."""
+        start = np.asarray(marked_states[0], dtype=float)
+        for state in marked_states[1:]:
+            direction = np.asarray(state, dtype=float) - start
+            norm = float(np.linalg.norm(direction))
+            if norm > 1e-9:
+                return float(direction[0]) / norm, float(direction[1]) / norm
+        return 1.0, 0.0
+
     def init_path_lengths(self):
         self.coord = PathCoordinate(self.path)
+
+    @property
+    def reference(self) -> TubeReference:
+        """Reference the motion controller tracks, built for the current path when first needed."""
+        if self._reference is None or self._reference[0] is not self.coord:
+            self._reference = (self.coord, TubeReference(self.path, self.coord, self.marked_states, self.profile))
+        return self._reference[1]
+
+    def reroute(self, path: list, smooth_joints: set[int], coord: PathCoordinate, reference: TubeReference) -> None:
+        """Follow a path that is the current one up to the robot and beyond, from where the robot is."""
+        s = self.get_s()
+        self.path, self.smooth_joints, self.coord = path, smooth_joints, coord
+        self._reference = (coord, reference)
+        curve_idx, t = coord.locate(s)
+        self.update_position(t, curve_idx)
 
     def get_s(self) -> float:
         return self.coord.s(self.state.current_curve_idx, self.state.current_t)

@@ -11,7 +11,6 @@ agvs:
       - [1.02, 10.2]
       - [1.02, 5.44]
       - [1.02, 0.34]
-    orientation: [0, -1]
     profile: turtlebot4
     color: "#12700EFF"
     path_color: "#17D220"
@@ -26,7 +25,6 @@ agvs:
       - [2.04, 26.52]
       - [2.04, 31.28]
       - [2.04, 36.38]
-    orientation: [0, 1]
     profile: turtlebot4
     color: "#12700EFF"
     path_color: "#17D220"
@@ -41,7 +39,6 @@ agvs:
       - [3.06, 10.2]
       - [3.06, 5.44]
       - [3.06, 0.34]
-    orientation: [0, -1]
     profile: turtlebot4
     color: "#12700EFF"
     path_color: "#17D220"
@@ -56,7 +53,6 @@ agvs:
       - [4.08, 26.52]
       - [4.08, 31.28]
       - [4.08, 36.38]
-    orientation: [0, 1]
     profile: turtlebot4
     color: "#12700EFF"
     path_color: "#17D220"
@@ -73,7 +69,6 @@ agvs:
       - [10.2, 1.02]
       - [5.44, 1.02]
       - [0.34, 1.02]
-    orientation: [-1, 0]
     profile: turtlebot4
     color: "#330DCEFF"
     path_color: "#2F75CB"
@@ -88,7 +83,6 @@ agvs:
       - [26.52, 2.04]
       - [31.28, 2.04]
       - [36.38, 2.04]
-    orientation: [1, 0]
     profile: turtlebot4
     color: "#330DCEFF"
     path_color: "#2F75CB"
@@ -103,7 +97,6 @@ agvs:
       - [10.2, 3.06]
       - [5.44, 3.06]
       - [0.34, 3.06]
-    orientation: [-1, 0]
     profile: turtlebot4
     color: "#330DCEFF"
     path_color: "#2F75CB"
@@ -118,7 +111,6 @@ agvs:
       - [26.52, 4.08]
       - [31.28, 4.08]
       - [36.38, 4.08]
-    orientation: [1, 0]
     profile: turtlebot4
     color: "#330DCEFF"
     path_color: "#2F75CB"
@@ -135,7 +127,6 @@ agvs:
       - [6.8, 10.2]
       - [6.8, 5.44]
       - [6.8, 0.34]
-    orientation: [0, -1]
     profile: turtlebot4
     color: "#E36F10"
     path_color: "#CF8040"
@@ -150,7 +141,6 @@ agvs:
       - [7.82, 26.52]
       - [7.82, 31.28]
       - [7.82, 36.38]
-    orientation: [0, 1]
     profile: turtlebot4
     color: "#E36F10"
     path_color: "#CF8040"
@@ -165,7 +155,6 @@ agvs:
       - [8.84, 10.2]
       - [8.84, 5.44]
       - [8.84, 0.34]
-    orientation: [0, -1]
     profile: turtlebot4
     color: "#E36F10"
     path_color: "#CF8040"
@@ -182,7 +171,6 @@ agvs:
       - [10.2, 6.8]
       - [5.44, 6.8]
       - [0.34, 6.8]
-    orientation: [-1, 0]
     profile: turtlebot4
     color: "#dc3545"
     path_color: "#e57373"
@@ -197,7 +185,6 @@ agvs:
       - [26.52, 7.82]
       - [31.28, 7.82]
       - [36.38, 7.82]
-    orientation: [1, 0]
     profile: turtlebot4
     color: "#dc3545"
     path_color: "#e57373"
@@ -212,7 +199,6 @@ agvs:
       - [10.2, 8.84]
       - [5.44, 8.84]
       - [0.34, 8.84]
-    orientation: [-1, 0]
     profile: turtlebot4
     color: "#dc3545"
     path_color: "#e57373"
@@ -229,7 +215,6 @@ agvs:
       - [11.56, 10.2]
       - [11.56, 5.44]
       - [11.56, 0.34]
-    orientation: [0, -1]
     profile: turtlebot4
     color: "#e713eb"
     path_color: "#ec60ef"
@@ -244,7 +229,6 @@ agvs:
       - [12.58, 26.52]
       - [12.58, 31.28]
       - [12.58, 36.38]
-    orientation: [0, 1]
     profile: turtlebot4
     color: "#e713eb"
     path_color: "#ec60ef"
@@ -259,7 +243,6 @@ agvs:
       - [13.6, 10.2]
       - [13.6, 5.44]
       - [13.6, 0.34]
-    orientation: [0, -1]
     profile: turtlebot4
     color: "#e713eb"
     path_color: "#ec60ef"
@@ -276,7 +259,6 @@ agvs:
       - [10.2, 11.56]
       - [5.44, 11.56]
       - [0.34, 11.56]
-    orientation: [-1, 0]
     profile: turtlebot4
     color: "#17d8e0"
     path_color: "#82e2e5"
@@ -291,7 +273,6 @@ agvs:
       - [26.52, 12.58]
       - [31.28, 12.58]
       - [36.38, 12.58]
-    orientation: [1, 0]
     profile: turtlebot4
     color: "#17d8e0"
     path_color: "#82e2e5"
@@ -306,7 +287,6 @@ agvs:
       - [10.2, 13.6]
       - [5.44, 13.6]
       - [0.34, 13.6]
-    orientation: [-1, 0]
     profile: turtlebot4
     color: "#17d8e0"
     path_color: "#82e2e5"
@@ -323,7 +303,6 @@ agvs:
       - [16.32, 10.2]
       - [16.32, 5.44]
       - [16.32, 0.34]
-    orientation: [0, -1]
     profile: turtlebot4
     color: "#6f42c1"
     path_color: "#9a7fd4"
@@ -338,7 +317,6 @@ agvs:
       - [17.34, 26.52]
       - [17.34, 31.28]
       - [17.34, 36.38]
-    orientation: [0, 1]
     profile: turtlebot4
     color: "#6f42c1"
     path_color: "#9a7fd4"
@@ -353,7 +331,6 @@ agvs:
       - [18.36, 10.2]
       - [18.36, 5.44]
       - [18.36, 0.34]
-    orientation: [0, -1]
     profile: turtlebot4
     color: "#6f42c1"
     path_color: "#9a7fd4"
@@ -368,7 +345,6 @@ agvs:
       - [19.38, 26.52]
       - [19.38, 31.28]
       - [19.38, 36.38]
-    orientation: [0, 1]
     profile: turtlebot4
     color: "#6f42c1"
     path_color: "#9a7fd4"
@@ -383,7 +359,6 @@ agvs:
       - [20.4, 10.2]
       - [20.4, 5.44]
       - [20.4, 0.34]
-    orientation: [0, -1]
     profile: turtlebot4
     color: "#6f42c1"
     path_color: "#9a7fd4"
@@ -400,7 +375,6 @@ agvs:
       - [10.2, 16.32]
       - [5.44, 16.32]
       - [0.34, 16.32]
-    orientation: [-1, 0]
     profile: turtlebot4
     color: "#9cc053"
     path_color: "#c1dd8b"
@@ -415,7 +389,6 @@ agvs:
       - [26.52, 17.34]
       - [31.28, 17.34]
       - [36.38, 17.34]
-    orientation: [1, 0]
     profile: turtlebot4
     color: "#9cc053"
     path_color: "#c1dd8b"
@@ -430,7 +403,6 @@ agvs:
       - [10.2, 18.36]
       - [5.44, 18.36]
       - [0.34, 18.36]
-    orientation: [-1, 0]
     profile: turtlebot4
     color: "#9cc053"
     path_color: "#c1dd8b"
@@ -445,7 +417,6 @@ agvs:
       - [26.52, 19.38]
       - [31.28, 19.38]
       - [36.38, 19.38]
-    orientation: [1, 0]
     profile: turtlebot4
     color: "#9cc053"
     path_color: "#c1dd8b"
@@ -460,7 +431,6 @@ agvs:
       - [10.2, 20.4]
       - [5.44, 20.4]
       - [0.34, 20.4]
-    orientation: [-1, 0]
     profile: turtlebot4
     color: "#9cc053"
     path_color: "#c1dd8b"
@@ -477,7 +447,6 @@ agvs:
       - [23.12, 10.2]
       - [23.12, 5.44]
       - [23.12, 0.34]
-    orientation: [0, -1]
     profile: turtlebot4
     color: "#8B4513"
     path_color: "#CD853F"
@@ -492,7 +461,6 @@ agvs:
       - [24.14, 26.52]
       - [24.14, 31.28]
       - [24.14, 36.38]
-    orientation: [0, 1]
     profile: turtlebot4
     color: "#8B4513"
     path_color: "#CD853F"
@@ -507,7 +475,6 @@ agvs:
       - [25.16, 10.2]
       - [25.16, 5.44]
       - [25.16, 0.34]
-    orientation: [0, -1]
     profile: turtlebot4
     color: "#8B4513"
     path_color: "#CD853F"
@@ -524,7 +491,6 @@ agvs:
       - [10.2, 23.12]
       - [5.44, 23.12]
       - [0.34, 23.12]
-    orientation: [-1, 0]
     profile: turtlebot4
     color: "#FF1493"
     path_color: "#FF69B4"
@@ -539,7 +505,6 @@ agvs:
       - [26.52, 24.14]
       - [31.28, 24.14]
       - [36.38, 24.14]
-    orientation: [1, 0]
     profile: turtlebot4
     color: "#FF1493"
     path_color: "#FF69B4"
@@ -554,7 +519,6 @@ agvs:
       - [10.2, 25.16]
       - [5.44, 25.16]
       - [0.34, 25.16]
-    orientation: [-1, 0]
     profile: turtlebot4
     color: "#FF1493"
     path_color: "#FF69B4"
@@ -571,7 +535,6 @@ agvs:
       - [27.88, 10.2]
       - [27.88, 5.44]
       - [27.88, 0.34]
-    orientation: [0, -1]
     profile: turtlebot4
     color: "#00CED1"
     path_color: "#AFEEEE"
@@ -586,7 +549,6 @@ agvs:
       - [28.9, 26.52]
       - [28.9, 31.28]
       - [28.9, 36.38]
-    orientation: [0, 1]
     profile: turtlebot4
     color: "#00CED1"
     path_color: "#AFEEEE"
@@ -601,7 +563,6 @@ agvs:
       - [29.92, 10.2]
       - [29.92, 5.44]
       - [29.92, 0.34]
-    orientation: [0, -1]
     profile: turtlebot4
     color: "#00CED1"
     path_color: "#AFEEEE"
@@ -618,7 +579,6 @@ agvs:
       - [10.2, 27.88]
       - [5.44, 27.88]
       - [0.34, 27.88]
-    orientation: [-1, 0]
     profile: turtlebot4
     color: "#FFD700"
     path_color: "#FFEC8B"
@@ -633,7 +593,6 @@ agvs:
       - [26.52, 28.9]
       - [31.28, 28.9]
       - [36.38, 28.9]
-    orientation: [1, 0]
     profile: turtlebot4
     color: "#FFD700"
     path_color: "#FFEC8B"
@@ -648,7 +607,6 @@ agvs:
       - [10.2, 29.92]
       - [5.44, 29.92]
       - [0.34, 29.92]
-    orientation: [-1, 0]
     profile: turtlebot4
     color: "#FFD700"
     path_color: "#FFEC8B"
@@ -665,7 +623,6 @@ agvs:
       - [32.64, 10.2]
       - [32.64, 5.44]
       - [32.64, 0.34]
-    orientation: [0, -1]
     profile: turtlebot4
     color: "#4B0082"
     path_color: "#9370DB"
@@ -680,7 +637,6 @@ agvs:
       - [33.66, 26.52]
       - [33.66, 31.28]
       - [33.66, 36.38]
-    orientation: [0, 1]
     profile: turtlebot4
     color: "#4B0082"
     path_color: "#9370DB"
@@ -695,7 +651,6 @@ agvs:
       - [34.68, 10.2]
       - [34.68, 5.44]
       - [34.68, 0.34]
-    orientation: [0, -1]
     profile: turtlebot4
     color: "#4B0082"
     path_color: "#9370DB"
@@ -710,7 +665,6 @@ agvs:
       - [35.7, 26.52]
       - [35.7, 31.28]
       - [35.7, 36.38]
-    orientation: [0, 1]
     profile: turtlebot4
     color: "#4B0082"
     path_color: "#9370DB"
@@ -727,7 +681,6 @@ agvs:
       - [10.2, 32.64]
       - [5.44, 32.64]
       - [0.34, 32.64]
-    orientation: [-1, 0]
     profile: turtlebot4
     color: "#556B2F"
     path_color: "#9ACD32"
@@ -742,7 +695,6 @@ agvs:
       - [26.52, 33.66]
       - [31.28, 33.66]
       - [36.38, 33.66]
-    orientation: [1, 0]
     profile: turtlebot4
     color: "#556B2F"
     path_color: "#9ACD32"
@@ -757,7 +709,6 @@ agvs:
       - [10.2, 34.68]
       - [5.44, 34.68]
       - [0.34, 34.68]
-    orientation: [-1, 0]
     profile: turtlebot4
     color: "#556B2F"
     path_color: "#9ACD32"
@@ -772,7 +723,6 @@ agvs:
       - [26.52, 35.7]
       - [31.28, 35.7]
       - [36.38, 35.7]
-    orientation: [1, 0]
     profile: turtlebot4
     color: "#556B2F"
     path_color: "#9ACD32"

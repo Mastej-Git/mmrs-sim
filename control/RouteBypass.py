@@ -8,9 +8,12 @@ import numpy as np
 from control import Bezier
 from control.MMRSNet import POSITION_EPS, MMRSNet, Stage
 from control.NetSupervisor import NetSupervisor
+from control.TubeReference import TubeReference
 
 # A split this close to a curve end keeps the whole curve
 SPLIT_EPS = 1e-6
+# Longest ramp of a detour onto and off the path, as a multiple of its offset
+RAMP = 1.5
 ACCEPTED = "accepted"
 
 
@@ -41,15 +44,16 @@ def path_frame(path, coord, s: float) -> tuple[np.ndarray, np.ndarray]:
 
 
 def bypass_polygon(path, coord, s0: float, s_l: float, s_u: float, offset: float, side: int,
-                   max_turn: float, max_points: int) -> tuple[list | None, float]:
+                   max_turn: float, max_points: int, rejoin_by: float = math.inf) -> tuple[list | None, float]:
     """Control polygon of a detour that leaves the path at s0, passes the zone [s_l, s_u]
-    offset to one side (+1 left, -1 right) and rejoins the path, and the s where it rejoins.
+    offset to one side (+1 left, -1 right) and rejoins the path not later than rejoin_by,
+    and the s where it rejoins.
 
     The detour leaves and rejoins the path along its tangent. None if the polygon turns
     by more than max_turn at a vertex.
     """
     ramp_in = s_l - s0
-    s1 = min(s_u + max(ramp_in, 1.5 * offset), coord.total)
+    s1 = min(s_u + max(ramp_in, RAMP * offset), coord.total, rejoin_by)
     ramp_out = s1 - s_u
     start, start_tangent = path_frame(path, coord, s0)
     end, end_tangent = path_frame(path, coord, s1)
@@ -71,6 +75,15 @@ def bypass_polygon(path, coord, s0: float, s_l: float, s_u: float, offset: float
         if np.dot(u, v) < math.cos(max_turn) * np.linalg.norm(u) * np.linalg.norm(v):
             return None, s1
     return polygon, s1
+
+
+def marked_state_positions(path, coord, marked_states) -> list[float]:
+    """Path coordinates of the curve ends that are marked states."""
+    states = np.asarray(marked_states, dtype=float).reshape(-1, 2)
+    if not len(states):
+        return []
+    return [offset + length for curve, offset, length in zip(path, coord.offsets, coord.lengths)
+            if np.linalg.norm(states - np.asarray(curve[-1], dtype=float), axis=1).min() < 1e-9]
 
 
 def replace_fragment(path, labels, smooth_joints, coord, s0: float, s1: float, curves,
@@ -109,21 +122,28 @@ class Reconfiguration:
     robots: dict
     mmrs: MMRSNet
     stages: dict[int, Stage]
+    reference: TubeReference
 
 
 class RouteBypass:
     """Dynamic reconfiguration: a detour inserted into the MMRS net as one transaction.
 
-    When a request of a robot holding nothing is refused before the robot reaches the
-    blocked zone, a detour around the zone may replace the stretch of its path up to a
-    point past the zone. It is tried only if the robot would otherwise wait at the zone
-    longer than the detour takes in addition. The detour's conflicts are detected, the
-    sector layouts of the robots it concerns and the net are rebuilt, and every robot is
-    mapped to a stage of the new net by its position: it holds the zones it is inside and
-    keeps the permission it had.
+    When a robot holding nothing approaches a zone whose acquisition would not be granted
+    now, a detour around the zone may replace the stretch of its path up to a point past the
+    zone. The detour leaves the path at least lead() ahead of the robot, so the robot can
+    brake to a stop before its reference changes, and it skips no marked state: it leaves
+    after the last one before the zone and rejoins by the next one, and a zone with a marked
+    state is not bypassed. It is tried, again whenever the marking changes, while its ramp
+    onto the offset is not longer than the ramp off it, and only if the robot would
+    otherwise wait at the zone longer than the detour takes in addition.
+    The detour's conflicts are detected, the sector layouts of the robots it concerns and
+    the net are rebuilt, and every robot is mapped to a stage of the new net by its
+    position: it holds the zones it is inside and keeps the permission it had.
     The new net is committed only if no resource is needed by two robots, no permission is
-    revoked, the marking is safe (banker's check) and the robot can go on along the detour
-    with free resources; otherwise it is discarded and nothing changes.
+    revoked, the marking is safe (banker's check), the robot can go on along the detour
+    with free resources and its reference, smoothed again around the detour, has no stop and
+    no radius below twice the controller tolerance; otherwise it is discarded and nothing
+    changes.
     """
 
     # Detour offsets as multiples of the largest conflict distance of the robot, tried in order
@@ -150,40 +170,48 @@ class RouteBypass:
         return f"b{self._labels}"
 
     def update(self) -> bool:
-        """Try a bypass for every robot with a refused request; True if the net was replaced."""
+        """Try a bypass for every robot approaching a zone it would not be granted; True if the net was replaced."""
         changed = False
-        for robot_id in list(self.sup.net_supervisor.requests):
+        for robot_id in list(self.sup.net_supervisor.agvs):
             changed |= self.try_bypass(robot_id)
         return changed
 
+    @staticmethod
+    def lead(agv) -> float:
+        """Distance ahead of the robot from which a detour may leave its path: its braking distance
+        from the current speed plus the stretch where the reference is smoothed into the detour."""
+        speed = agv.motion_controller.current_velocity
+        return speed * speed / (2 * agv.state.max_a) + TubeReference.BLEND_LENGTH
+
     def try_bypass(self, robot_id: int) -> bool:
         supervisor = self.sup.net_supervisor
-        if robot_id not in supervisor.requests:
-            return False
         agv = supervisor.agvs[robot_id]
         stage = supervisor.stages[robot_id]
+        if stage.resources or stage.acquire is None or agv.state.status == "finished":
+            return False
         route = supervisor.mmrs.routes[robot_id]
         event = route.acquisitions[stage.acquired]
-        s0 = agv.get_s()
-        if stage.resources or event.ref_s - s0 < agv.radius:
+        reach = agv.safety_radius + max(other.safety_radius for other in self.sup.agvs)
+        ramp = event.ref_s - agv.get_s() - self.lead(agv)
+        if not 0.0 < ramp <= RAMP * self.OFFSETS[0] * reach:
             return False
-        zone_end = max((block.s_u for block in route.blocks if abs(block.s_l - event.ref_s) <= POSITION_EPS),
-                       default=None)
-        key = (robot_id, self._route_version[robot_id], stage.acquired)
-        if zone_end is None or key in self._attempted:
+        key = (robot_id, self._route_version[robot_id], stage.acquired, supervisor.version)
+        if key in self._attempted:
             return False
         self._attempted.add(key)
+        zone_end = max((block.s_u for block in route.blocks if abs(block.s_l - event.ref_s) <= POSITION_EPS),
+                       default=None)
+        if zone_end is None or supervisor.grantable(robot_id):
+            return False
         delay = self.expected_delay(robot_id, event.resources, event.ref_s)
         if delay <= 0.0:
             self.stats["short_wait"] += 1
             return False
         self.stats["attempts"] += 1
 
-        reach = agv.safety_radius + max(other.safety_radius for other in self.sup.agvs)
         for factor in self.OFFSETS:
             for side in self.SIDES:
-                verdict, reconfiguration = self.evaluate(agv, s0, event.ref_s, zone_end, factor * reach, side,
-                                                         delay)
+                verdict, reconfiguration = self.evaluate(agv, event.ref_s, zone_end, factor * reach, side, delay)
                 self.stats[verdict] += 1
                 if reconfiguration is not None:
                     self.commit(reconfiguration)
@@ -210,14 +238,20 @@ class RouteBypass:
         agv = supervisor.agvs[robot_id]
         return free_at - (entry_s - agv.get_s()) / agv.state.max_v
 
-    def evaluate(self, agv, s0: float, s_l: float, s_u: float, offset: float, side: int,
+    def evaluate(self, agv, s_l: float, s_u: float, offset: float, side: int,
                  max_extra_time: float = math.inf) -> tuple[str, Reconfiguration | None]:
-        """Build the candidate net for a detour of agv around [s_l, s_u] and check it; the
-        current layout and net are not changed."""
+        """Build the candidate net for a detour of agv around [s_l, s_u], leaving lead() ahead of
+        the robot, and check it; the current layout and net are not changed."""
         sup = self.sup
         robot_id = agv.id
-        polygon, s1 = bypass_polygon(agv.path, agv.coord, s0, s_l, s_u, offset, side,
-                                     self.MAX_TURN, self.MAX_OFFSET_POINTS)
+        marked = marked_state_positions(agv.path, agv.coord, agv.marked_states)
+        if any(s_l - POSITION_EPS <= m <= s_u + POSITION_EPS for m in marked):
+            return "rejected_marked_state", None
+        s0 = max([agv.get_s() + self.lead(agv), *(m for m in marked if m < s_l)])
+        if s0 >= s_l:
+            return "rejected_geometry", None
+        polygon, s1 = bypass_polygon(agv.path, agv.coord, s0, s_l, s_u, offset, side, self.MAX_TURN,
+                                     self.MAX_OFFSET_POINTS, min((m for m in marked if m > s_u), default=math.inf))
         if polygon is None:
             return "rejected_geometry", None
         curves = quadratic_bspline(polygon)
@@ -247,15 +281,20 @@ class RouteBypass:
         if mmrs.endpoint_violations():
             return "rejected_endpoint", None
 
+        # The path behind the detour is kept, so every robot keeps its coordinate
         positions = {other.id: other.get_s() for other in sup.agvs}
-        positions[robot_id] = robot.coord.s(first, 0.0)
         verdict, stages = self.map_stages(mmrs, robots, positions, robot_id)
         if stages is None:
             return verdict, None
-        verdict = self.check(mmrs, stages, robot_id, robot.coord.s(first + len(curves) - 1, 1.0))
+        end_s = robot.coord.s(first + len(curves) - 1, 1.0)
+        verdict = self.check(mmrs, stages, robot_id, end_s)
         if verdict != ACCEPTED:
             return verdict, None
-        return ACCEPTED, Reconfiguration(robot_id, curves, labels, first, robots, mmrs, stages)
+        reference = agv.reference.rerouted(path, robot.coord, s0, s1, end_s)
+        blend = TubeReference.BLEND_LENGTH
+        if reference is None or reference.min_radius(s0 - blend, end_s + blend) < 2 * agv.profile.controller_tolerance:
+            return "rejected_reference", None
+        return ACCEPTED, Reconfiguration(robot_id, curves, labels, first, robots, mmrs, stages, reference)
 
     @staticmethod
     def check(mmrs: MMRSNet, stages: dict[int, Stage], robot_id: int, end_s: float) -> str:
@@ -319,9 +358,7 @@ class RouteBypass:
             if agv.id in reconfiguration.robots:
                 agv.path_sectors = reconfiguration.robots[agv.id].path_sectors
             if agv.id == robot_id:
-                agv.path, agv.coord = robot.path, robot.coord
-                agv.smooth_joints = robot.smooth_joints
-                agv.update_position(0.0, reconfiguration.first)
+                agv.reroute(robot.path, robot.smooth_joints, robot.coord, reconfiguration.reference)
         sup.curve_labels[robot_id] = reconfiguration.labels
 
         previous = sup.net_supervisor

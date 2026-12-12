@@ -50,11 +50,6 @@ def _dist(a, b):
     return math.hypot(a[0] - b[0], a[1] - b[1])
 
 
-def _normalise(vx, vy):
-    n = math.hypot(vx, vy)
-    return (vx / n, vy / n) if n > 1e-9 else (1.0, 0.0)
-
-
 def _sample_point(lo, hi, rng):
     return (round(rng.uniform(lo, hi), 2), round(rng.uniform(lo, hi), 2))
 
@@ -89,17 +84,18 @@ def _sample_waypoints(start, end, n_intermediate, lo, hi, rng):
 def _build_agvs(configs, path_creator):
     agvs = []
     for cfg in configs:
+        marked_states = [tuple(p) for p in cfg["marked_states"]]
         agv = AGV(
             agv_id=cfg["_id_int"],
-            marked_states=[tuple(p) for p in cfg["marked_states"]],
-            orientation=tuple(cfg["orientation"]),
+            marked_states=marked_states,
+            orientation=AGV.start_heading(marked_states),
             profile=load_profile(cfg["profile"]),
             color=cfg["color"],
             path_color=cfg["path_color"],
         )
         # PathGenerator mutates its input list — always pass a copy
         ms_copy = [tuple(p) for p in cfg["marked_states"]]
-        agv.path = path_creator.create_path(ms_copy, tuple(cfg["orientation"]), agv.radius)
+        agv.path = path_creator.create_path(ms_copy, agv.orientation, agv.radius)
         agv.init_path_lengths()
         agvs.append(agv)
     return agvs
@@ -204,17 +200,14 @@ def generate_scenario(
             ):
                 continue
 
-            # 2. build marked_states and orientation
+            # 2. build marked_states
             marked_states = _sample_waypoints(start, end, n_intermediate, lo, hi, rng)
-            p_next = marked_states[1]
-            ox, oy = _normalise(p_next[0] - start[0], p_next[1] - start[1])
             color, path_color = _COLOURS[robot_idx % len(_COLOURS)]
 
             cfg = {
                 "_id_int": robot_idx,
                 "id": f"agv{robot_idx}",
                 "marked_states": marked_states,
-                "orientation": [round(ox, 3), round(oy, 3)],
                 "profile": profile.name,
                 "color": color,
                 "path_color": path_color,

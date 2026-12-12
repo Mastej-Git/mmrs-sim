@@ -200,15 +200,18 @@ class AGV {
     +smooth_joints : set<int>
     +path_sectors : dict<int, list<Sector>>
     +coord : PathCoordinate
+    +reference : TubeReference
     +horizon_s : float
     +state : RobotState
     +stage_pass : StagePassControl
     +motion_controller : RobotMotionControl
     --
+    +{static} start_heading(marked_states) : tuple
     +init_path_lengths()
     +get_s() : float
     +add_sector_to_curve(curve_idx, sector)
     +update_position(t, curve_idx)
+    +reroute(path, smooth_joints, coord, reference)
     +get_render_pos() : ndarray
     +step(dt)
     +reset()
@@ -223,9 +226,11 @@ class RobotProfile {
     +max_angular_speed : float
     +max_acceleration : float
     +tracking_tolerance : float
+    +reference_tolerance : float
     +reference_ratio : float
     --
     +safety_radius : float
+    +controller_tolerance : float
     +reference_speed : float
     +reference_acceleration : float
 }
@@ -281,6 +286,29 @@ class PathCoordinate {
     +locate(s) : tuple
 }
 
+class TubeReference {
+    +SPACING : float
+    +SMOOTHING_LENGTH : float
+    +MARKED_STATE_TOLERANCE : float
+    +BLEND_LENGTH : float
+    +points : ndarray
+    +path_points : ndarray
+    +sample_s : ndarray
+    +sample_path_s : ndarray
+    +length : float
+    +splines : list<CubicSpline>
+    +offsets : list
+    +stops : list
+    --
+    +point(s) : ndarray
+    +tangent(s) : ndarray
+    +curvature(s) : ndarray
+    +min_radius(start, end) : float
+    +path_s(s) : float
+    +reference_s(path_s) : float
+    +rerouted(path, coord, start, old_end, new_end) : TubeReference
+}
+
 class ArcLength {
     +PIECES : int
     +length : float
@@ -301,6 +329,7 @@ class CollisionSectorDetector {
 class Bezier <<module>> {
     +point(verts, t) : ndarray
     +derivative(verts, t) : ndarray
+    +curvature(verts, t) : ndarray
     +unit_tangent(verts, t) : ndarray
     +hodograph(verts) : ndarray
     +split(verts, t) : tuple
@@ -401,6 +430,7 @@ class NetSupervisor {
     --
     +update()
     +horizon(robot_id) : float
+    +grantable(robot_id) : bool
     +take_over(previous, stages, dropped)
     +reset()
     -_advance(robot_id)
@@ -464,9 +494,10 @@ class RouteBypass {
     +curves : dict<robot_id, list>
     --
     +update() : bool
+    +{static} lead(agv) : float
     +try_bypass(robot_id) : bool
     +expected_delay(robot_id, resources, entry_s) : float
-    +evaluate(agv, s0, s_l, s_u, offset, side, max_extra_time) : (str, Reconfiguration)
+    +evaluate(agv, s_l, s_u, offset, side, max_extra_time) : (str, Reconfiguration)
     +map_stages(mmrs, robots, positions, bypassing) : (str, dict)
     +{static} check(mmrs, stages, robot_id, end_s) : str
     +commit(reconfiguration)
@@ -480,6 +511,7 @@ class Reconfiguration {
     +robots : dict<robot_id, AGV>
     +mmrs : MMRSNet
     +stages : dict<robot_id, Stage>
+    +reference : TubeReference
 }
 
 class FeasibilityReport {
@@ -536,6 +568,7 @@ AGV o-- RobotProfile
 AGV *-- StagePassControl
 AGV *-- RobotMotionControl
 AGV *-- PathCoordinate
+AGV *-- TubeReference
 PathCoordinate *-- ArcLength
 AGV o-- Sector
 
@@ -547,6 +580,9 @@ RobotMotionControl --> AGV
 CollisionSectorDetector ..> Sector : creates
 CollisionSectorDetector ..> Bezier
 AGV ..> Bezier
+TubeReference ..> PathCoordinate : samples the path
+TubeReference ..> Bezier
+TubeReference ..> RobotProfile : tolerances
 RouteBypass ..> Bezier
 Visualizer ..> Bezier
 YamlAGVLoader ..> AGV : creates
@@ -578,6 +614,8 @@ StageTransitionControl *-- RouteBypass
 RouteBypass --> StageTransitionControl : rebuilds layouts
 RouteBypass ..> Reconfiguration : creates
 Reconfiguration *-- MMRSNet
+Reconfiguration *-- TubeReference
+RouteBypass ..> TubeReference : smooths around the detour
 RouteBypass ..> NetSupervisor : replaces on commit
 Visualizer ..> RouteBypass : draws detours
 

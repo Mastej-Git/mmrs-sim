@@ -55,6 +55,12 @@ class NetSupervisor:
     def horizon(self, robot_id: int) -> float:
         return self.mmrs.routes[robot_id].horizon(self.stages[robot_id])
 
+    def grantable(self, robot_id: int) -> bool:
+        """Whether the next acquisition of the robot is enabled and leaves a safe marking."""
+        name = self.stages[robot_id].acquire
+        return (name is not None and self.net.is_enabled(name)
+                and self.mmrs.sequential_order(self.net.fire(name)) is not None)
+
     def update(self) -> None:
         """One cycle: fire passed releases, collect and grant requests, hand horizons to the robots."""
         for robot_id in self.agvs:

@@ -9,7 +9,6 @@ agvs:
       - [2.1462, 2.1462]
       - [4.25, 1.275]
       - [6.3537, 2.1462]
-    orientation: [0, -1]
     profile: turtlebot4
     color: "#E36F10"
     path_color: "#CF8040"
@@ -33,7 +32,6 @@ agvs:
       - [5.4736, 5.4736]
       - [6.375, 5.1]
       - [7.2764, 5.4736]
-    orientation: [0, -1]
     profile: turtlebot4
     color: "#106FE3"     
     path_color: "#4080CF"
@@ -57,7 +55,6 @@ agvs:
       - [5.7009, 7.049]
       - [5.95, 7.65]
       - [5.7009, 8.2509]
-    orientation: [-1, 0]
     profile: turtlebot4
     color: "#28a745"     
     path_color: "#71c687"

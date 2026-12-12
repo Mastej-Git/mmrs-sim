@@ -1,132 +1,79 @@
 {
  "meta": {
-  "commit": "5cbcc9d",
-  "describe": "fixed-thesis-state-bfgc",
-  "branch": "HEAD",
-  "modified": [],
-  "created": "2026-12-07T15:49:27",
+  "commit": "31d5c15",
+  "describe": "fixed-thesis-state-bfgc-15-g31d5c15",
+  "branch": "73-repo-clean-up",
+  "modified": [
+   " M README.md",
+   " M agvs_desc/six_circles.yaml",
+   " D agvs_desc/twisted_path_1.yaml",
+   " M agvs_desc/twisted_path_2.yaml",
+   " M agvs_desc/two_parabolas_uerror.yaml",
+   " M control/AGV.py",
+   " M control/Bezier.py",
+   " M control/RobotProfile.py",
+   " D docs/figures/deadlock.png",
+   " D docs/figures/path_bezier.png",
+   " D docs/figures/sim1.png",
+   " D docs/figures/stats.png",
+   " M robot_profiles/turtlebot4.yaml",
+   " M tests/test_bezier.py",
+   " M tests/test_mmrs_net.py",
+   " M tests/test_net_supervisor.py",
+   " M tests/test_route_bypass.py",
+   " M tests/test_sector_layout.py",
+   " M uml_model.py"
+  ],
+  "created": "2026-12-12T11:50:51",
   "dt": 0.05,
   "max_time": 600.0,
   "stall_time": 60.0,
+  "gradual_release": true,
+  "group_acquisition": true,
   "hash_seed": "0",
-  "wall_time": 425.4
+  "wall_time": 19.5
  },
  "runs": [
   {
    "scenario": "simple_deadlock.yaml",
    "mode": "DEFAULT",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 323,
-   "makespan": 16.15,
-   "flowtime": 43.25,
+   "steps": 594,
+   "makespan": 29.7,
+   "flowtime": 87.45,
    "finished_robots": 3,
    "robots": 3,
-   "wait_time": 3.0,
+   "wait_time": 0.0,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": null,
    "leaked_resources": 0,
    "leaked_by": {},
    "parked_resources": 0,
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 13.65,
-    "1": 13.45,
-    "2": 16.15
+    "0": 28.85,
+    "1": 28.9,
+    "2": 29.7
    },
    "unfinished": [],
    "wall_time": 0.07
   },
   {
    "scenario": "simple_deadlock.yaml",
-   "mode": "ONLY_OFFLINE",
+   "mode": "DYNAMIC",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 323,
-   "makespan": 16.15,
-   "flowtime": 43.25,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 3.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 13.65,
-    "1": 13.45,
-    "2": 16.15
-   },
-   "unfinished": [],
-   "wall_time": 0.15
-  },
-  {
-   "scenario": "simple_deadlock.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "finished",
-   "steps": 351,
-   "makespan": 17.55,
-   "flowtime": 48.55,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 18.9,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 3,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 17.55,
-    "1": 15.65,
-    "2": 15.35
-   },
-   "unfinished": [],
-   "wall_time": 0.07
-  },
-  {
-   "scenario": "simple_deadlock.yaml",
-   "mode": "OFFLINE_DYNAMIC",
-   "outcome": "finished",
-   "steps": 351,
-   "makespan": 17.55,
-   "flowtime": 48.55,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 18.9,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 3,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 17.55,
-    "1": 15.65,
-    "2": 15.35
-   },
-   "unfinished": [],
-   "wall_time": 0.15
-  },
-  {
-   "scenario": "simple_deadlock.yaml",
-   "mode": "NO_COLLISION",
-   "outcome": "finished",
-   "steps": 245,
-   "makespan": 12.25,
-   "flowtime": 36.25,
+   "steps": 594,
+   "makespan": 29.7,
+   "flowtime": 87.45,
    "finished_robots": 3,
    "robots": 3,
    "wait_time": 0.0,
@@ -134,26 +81,59 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": {},
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 28.85,
+    "1": 28.9,
+    "2": 29.7
+   },
+   "unfinished": [],
+   "wall_time": 0.08
+  },
+  {
+   "scenario": "simple_deadlock.yaml",
+   "mode": "NO_COLLISION",
+   "outcome": "finished",
+   "steps": 594,
+   "makespan": 29.7,
+   "flowtime": 87.45,
+   "finished_robots": 3,
+   "robots": 3,
+   "wait_time": 0.0,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
    "leaked_resources": null,
    "leaked_by": {},
    "parked_resources": null,
    "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
-    "0": 12.15,
-    "1": 12.25,
-    "2": 11.85
+    "0": 28.85,
+    "1": 28.9,
+    "2": 29.7
    },
    "unfinished": [],
-   "wall_time": 0.02
+   "wall_time": 0.05
   },
   {
    "scenario": "single_agv.yaml",
    "mode": "DEFAULT",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 2174,
-   "makespan": 108.7,
-   "flowtime": 108.7,
+   "steps": 1764,
+   "makespan": 88.2,
+   "flowtime": 88.2,
    "finished_robots": 1,
    "robots": 1,
    "wait_time": 0.0,
@@ -161,24 +141,28 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": null,
    "leaked_resources": 0,
    "leaked_by": {},
    "parked_resources": 0,
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 108.7
+    "0": 88.2
    },
    "unfinished": [],
-   "wall_time": 0.04
+   "wall_time": 0.05
   },
   {
    "scenario": "single_agv.yaml",
-   "mode": "ONLY_OFFLINE",
+   "mode": "DYNAMIC",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 2174,
-   "makespan": 108.7,
-   "flowtime": 108.7,
+   "steps": 1764,
+   "makespan": 88.2,
+   "flowtime": 88.2,
    "finished_robots": 1,
    "robots": 1,
    "wait_time": 0.0,
@@ -186,74 +170,26 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": {},
    "leaked_resources": 0,
    "leaked_by": {},
    "parked_resources": 0,
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 108.7
+    "0": 88.2
    },
    "unfinished": [],
-   "wall_time": 0.04
-  },
-  {
-   "scenario": "single_agv.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "finished",
-   "steps": 2174,
-   "makespan": 108.7,
-   "flowtime": 108.7,
-   "finished_robots": 1,
-   "robots": 1,
-   "wait_time": 0.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 108.7
-   },
-   "unfinished": [],
-   "wall_time": 0.04
-  },
-  {
-   "scenario": "single_agv.yaml",
-   "mode": "OFFLINE_DYNAMIC",
-   "outcome": "finished",
-   "steps": 2174,
-   "makespan": 108.7,
-   "flowtime": 108.7,
-   "finished_robots": 1,
-   "robots": 1,
-   "wait_time": 0.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 108.7
-   },
-   "unfinished": [],
-   "wall_time": 0.04
+   "wall_time": 0.05
   },
   {
    "scenario": "single_agv.yaml",
    "mode": "NO_COLLISION",
    "outcome": "finished",
-   "steps": 2174,
-   "makespan": 108.7,
-   "flowtime": 108.7,
+   "steps": 1764,
+   "makespan": 88.2,
+   "flowtime": 88.2,
    "finished_robots": 1,
    "robots": 1,
    "wait_time": 0.0,
@@ -261,432 +197,255 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
    "leaked_resources": null,
    "leaked_by": {},
    "parked_resources": null,
    "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
-    "0": 108.7
+    "0": 88.2
    },
    "unfinished": [],
-   "wall_time": 0.03
+   "wall_time": 0.05
   },
   {
    "scenario": "six_circles.yaml",
    "mode": "DEFAULT",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 789,
-   "makespan": 39.45,
-   "flowtime": 129.3,
+   "steps": 1743,
+   "makespan": 87.15,
+   "flowtime": 256.75,
    "finished_robots": 6,
    "robots": 6,
-   "wait_time": 18.5,
+   "wait_time": 15.25,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "leaked_resources": 8,
-   "leaked_by": {
-    "0": [
-     "res_0_1_x_1_2",
-     "res_0_1_x_1_3",
-     "res_0_1_x_2_2",
-     "res_0_1_x_2_3",
-     "res_0_1_x_2_4",
-     "res_0_1_x_2_5",
-     "res_0_2_x_2_2",
-     "res_0_2_x_2_3"
-    ]
-   },
+   "safety_denials": 0,
+   "bypass_stats": null,
+   "leaked_resources": 0,
+   "leaked_by": {},
    "parked_resources": 0,
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 39.45,
-    "1": 28.75,
-    "2": 13.3,
-    "3": 13.3,
-    "4": 13.3,
-    "5": 21.2
+    "0": 87.15,
+    "1": 40.9,
+    "2": 24.55,
+    "3": 24.55,
+    "4": 31.85,
+    "5": 47.75
    },
    "unfinished": [],
-   "wall_time": 0.65
+   "wall_time": 0.33
   },
   {
    "scenario": "six_circles.yaml",
-   "mode": "ONLY_OFFLINE",
+   "mode": "DYNAMIC",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 841,
-   "makespan": 42.05,
-   "flowtime": 131.9,
+   "steps": 1743,
+   "makespan": 87.15,
+   "flowtime": 256.75,
    "finished_robots": 6,
    "robots": 6,
-   "wait_time": 18.5,
+   "wait_time": 15.25,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "leaked_resources": 8,
-   "leaked_by": {
-    "0": [
-     "res_0_1_x_1_2",
-     "res_0_1_x_1_3",
-     "res_0_1_x_2_2",
-     "res_0_1_x_2_3",
-     "res_0_1_x_2_4",
-     "res_0_1_x_2_5",
-     "res_0_2_x_2_2",
-     "res_0_2_x_2_3"
-    ]
-   },
+   "safety_denials": 0,
+   "bypass_stats": {},
+   "leaked_resources": 0,
+   "leaked_by": {},
    "parked_resources": 0,
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 42.05,
-    "1": 28.75,
-    "2": 13.3,
-    "3": 13.3,
-    "4": 13.3,
-    "5": 21.2
+    "0": 87.15,
+    "1": 40.9,
+    "2": 24.55,
+    "3": 24.55,
+    "4": 31.85,
+    "5": 47.75
    },
    "unfinished": [],
-   "wall_time": 6.67
-  },
-  {
-   "scenario": "six_circles.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "finished",
-   "steps": 789,
-   "makespan": 39.45,
-   "flowtime": 129.3,
-   "finished_robots": 6,
-   "robots": 6,
-   "wait_time": 18.5,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 8,
-   "leaked_by": {
-    "0": [
-     "res_0_1_x_1_2",
-     "res_0_1_x_1_3",
-     "res_0_1_x_2_2",
-     "res_0_1_x_2_3",
-     "res_0_1_x_2_4",
-     "res_0_1_x_2_5",
-     "res_0_2_x_2_2",
-     "res_0_2_x_2_3"
-    ]
-   },
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 39.45,
-    "1": 28.75,
-    "2": 13.3,
-    "3": 13.3,
-    "4": 13.3,
-    "5": 21.2
-   },
-   "unfinished": [],
-   "wall_time": 0.65
-  },
-  {
-   "scenario": "six_circles.yaml",
-   "mode": "OFFLINE_DYNAMIC",
-   "outcome": "finished",
-   "steps": 841,
-   "makespan": 42.05,
-   "flowtime": 131.9,
-   "finished_robots": 6,
-   "robots": 6,
-   "wait_time": 18.5,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 8,
-   "leaked_by": {
-    "0": [
-     "res_0_1_x_1_2",
-     "res_0_1_x_1_3",
-     "res_0_1_x_2_2",
-     "res_0_1_x_2_3",
-     "res_0_1_x_2_4",
-     "res_0_1_x_2_5",
-     "res_0_2_x_2_2",
-     "res_0_2_x_2_3"
-    ]
-   },
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 42.05,
-    "1": 28.75,
-    "2": 13.3,
-    "3": 13.3,
-    "4": 13.3,
-    "5": 21.2
-   },
-   "unfinished": [],
-   "wall_time": 6.74
+   "wall_time": 0.33
   },
   {
    "scenario": "six_circles.yaml",
    "mode": "NO_COLLISION",
    "outcome": "finished",
-   "steps": 620,
-   "makespan": 31.0,
-   "flowtime": 109.45,
+   "steps": 1658,
+   "makespan": 82.9,
+   "flowtime": 240.45,
    "finished_robots": 6,
    "robots": 6,
    "wait_time": 0.0,
-   "collisions": 2,
+   "collisions": 4,
    "collisions_with_parked": 0,
    "collision_events": [
     {
-     "time": 6.4,
+     "time": 3.3,
+     "pair": "0-1",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 10.25,
+     "pair": "1-4",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 13.8,
      "pair": "0-2",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 7.15,
+     "time": 18.55,
      "pair": "1-2",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     }
    ],
    "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
    "leaked_resources": null,
    "leaked_by": {},
    "parked_resources": null,
    "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
-    "0": 31.0,
-    "1": 17.35,
-    "2": 13.3,
-    "3": 13.3,
-    "4": 13.3,
-    "5": 21.2
+    "0": 82.9,
+    "1": 36.15,
+    "2": 24.55,
+    "3": 24.55,
+    "4": 24.55,
+    "5": 47.75
    },
    "unfinished": [],
-   "wall_time": 0.13
+   "wall_time": 0.22
   },
   {
    "scenario": "small_croslines.yaml",
    "mode": "DEFAULT",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 556,
-   "makespan": 27.8,
-   "flowtime": 432.65,
+   "steps": 2552,
+   "makespan": 127.6,
+   "flowtime": 2283.95,
    "finished_robots": 20,
    "robots": 20,
-   "wait_time": 45.35,
+   "wait_time": 122.0,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": null,
    "leaked_resources": 0,
    "leaked_by": {},
    "parked_resources": 0,
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 18.3,
-    "1": 18.3,
-    "2": 18.3,
-    "3": 18.3,
-    "4": 21.95,
-    "5": 21.95,
-    "6": 21.95,
-    "7": 21.95,
-    "8": 18.3,
-    "9": 22.45,
-    "10": 18.3,
-    "11": 22.5,
-    "12": 26.75,
-    "13": 27.7,
-    "14": 26.85,
-    "15": 27.8,
-    "16": 18.3,
-    "17": 22.2,
-    "18": 18.3,
-    "19": 22.2
+    "0": 107.95,
+    "1": 107.95,
+    "2": 107.95,
+    "3": 107.95,
+    "4": 123.25,
+    "5": 115.85,
+    "6": 115.85,
+    "7": 123.3,
+    "8": 107.95,
+    "9": 107.95,
+    "10": 107.95,
+    "11": 107.95,
+    "12": 123.35,
+    "13": 115.9,
+    "14": 115.95,
+    "15": 123.3,
+    "16": 107.95,
+    "17": 120.1,
+    "18": 107.95,
+    "19": 127.6
    },
    "unfinished": [],
-   "wall_time": 3.57
+   "wall_time": 4.23
   },
   {
    "scenario": "small_croslines.yaml",
-   "mode": "ONLY_OFFLINE",
+   "mode": "DYNAMIC",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 556,
-   "makespan": 27.8,
-   "flowtime": 436.1,
+   "steps": 2552,
+   "makespan": 127.6,
+   "flowtime": 2283.95,
    "finished_robots": 20,
    "robots": 20,
-   "wait_time": 39.25,
+   "wait_time": 122.0,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": {},
    "leaked_resources": 0,
    "leaked_by": {},
    "parked_resources": 0,
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 23.85,
-    "1": 18.3,
-    "2": 21.65,
-    "3": 18.3,
-    "4": 24.35,
-    "5": 18.3,
-    "6": 21.4,
-    "7": 18.3,
-    "8": 18.3,
-    "9": 22.45,
-    "10": 18.3,
-    "11": 22.5,
-    "12": 26.75,
-    "13": 27.7,
-    "14": 26.85,
-    "15": 27.8,
-    "16": 18.3,
-    "17": 22.2,
-    "18": 18.3,
-    "19": 22.2
+    "0": 107.95,
+    "1": 107.95,
+    "2": 107.95,
+    "3": 107.95,
+    "4": 123.25,
+    "5": 115.85,
+    "6": 115.85,
+    "7": 123.3,
+    "8": 107.95,
+    "9": 107.95,
+    "10": 107.95,
+    "11": 107.95,
+    "12": 123.35,
+    "13": 115.9,
+    "14": 115.95,
+    "15": 123.3,
+    "16": 107.95,
+    "17": 120.1,
+    "18": 107.95,
+    "19": 127.6
    },
    "unfinished": [],
-   "wall_time": 20.8
-  },
-  {
-   "scenario": "small_croslines.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "finished",
-   "steps": 501,
-   "makespan": 25.05,
-   "flowtime": 396.85,
-   "finished_robots": 20,
-   "robots": 20,
-   "wait_time": 51.15,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 8,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 18.3,
-    "1": 18.3,
-    "2": 18.3,
-    "3": 18.3,
-    "4": 21.95,
-    "5": 19.95,
-    "6": 21.95,
-    "7": 19.5,
-    "8": 18.3,
-    "9": 18.3,
-    "10": 18.4,
-    "11": 18.3,
-    "12": 21.25,
-    "13": 25.05,
-    "14": 21.25,
-    "15": 25.05,
-    "16": 18.3,
-    "17": 18.3,
-    "18": 18.3,
-    "19": 19.5
-   },
-   "unfinished": [],
-   "wall_time": 2.36
-  },
-  {
-   "scenario": "small_croslines.yaml",
-   "mode": "OFFLINE_DYNAMIC",
-   "outcome": "finished",
-   "steps": 501,
-   "makespan": 25.05,
-   "flowtime": 403.6,
-   "finished_robots": 20,
-   "robots": 20,
-   "wait_time": 47.3,
-   "collisions": 1,
-   "collisions_with_parked": 0,
-   "collision_events": [
-    {
-     "time": 3.35,
-     "pair": "2-7",
-     "status": [
-      "iddling",
-      "running"
-     ],
-     "bypass": [
-      true,
-      false
-     ]
-    }
-   ],
-   "dynamic_reconfigs": 8,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 22.05,
-    "1": 18.3,
-    "2": 20.6,
-    "3": 18.3,
-    "4": 24.35,
-    "5": 18.75,
-    "6": 21.4,
-    "7": 19.55,
-    "8": 18.3,
-    "9": 18.3,
-    "10": 18.4,
-    "11": 18.3,
-    "12": 21.25,
-    "13": 25.05,
-    "14": 21.25,
-    "15": 25.05,
-    "16": 18.3,
-    "17": 18.3,
-    "18": 18.3,
-    "19": 19.5
-   },
-   "unfinished": [],
-   "wall_time": 20.15
+   "wall_time": 3.37
   },
   {
    "scenario": "small_croslines.yaml",
    "mode": "NO_COLLISION",
    "outcome": "finished",
-   "steps": 366,
-   "makespan": 18.3,
-   "flowtime": 366.0,
+   "steps": 2159,
+   "makespan": 107.95,
+   "flowtime": 2159.0,
    "finished_robots": 20,
    "robots": 20,
    "wait_time": 0.0,
@@ -694,1792 +453,911 @@
    "collisions_with_parked": 0,
    "collision_events": [
     {
-     "time": 11.95,
+     "time": 65.9,
      "pair": "15-19",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     }
    ],
    "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
    "leaked_resources": null,
    "leaked_by": {},
    "parked_resources": null,
    "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
-    "0": 18.3,
-    "1": 18.3,
-    "2": 18.3,
-    "3": 18.3,
-    "4": 18.3,
-    "5": 18.3,
-    "6": 18.3,
-    "7": 18.3,
-    "8": 18.3,
-    "9": 18.3,
-    "10": 18.3,
-    "11": 18.3,
-    "12": 18.3,
-    "13": 18.3,
-    "14": 18.3,
-    "15": 18.3,
-    "16": 18.3,
-    "17": 18.3,
-    "18": 18.3,
-    "19": 18.3
+    "0": 107.95,
+    "1": 107.95,
+    "2": 107.95,
+    "3": 107.95,
+    "4": 107.95,
+    "5": 107.95,
+    "6": 107.95,
+    "7": 107.95,
+    "8": 107.95,
+    "9": 107.95,
+    "10": 107.95,
+    "11": 107.95,
+    "12": 107.95,
+    "13": 107.95,
+    "14": 107.95,
+    "15": 107.95,
+    "16": 107.95,
+    "17": 107.95,
+    "18": 107.95,
+    "19": 107.95
+   },
+   "unfinished": [],
+   "wall_time": 3.0
+  },
+  {
+   "scenario": "small_croslines2.yaml",
+   "mode": "DEFAULT",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
+   "outcome": "finished",
+   "steps": 1732,
+   "makespan": 86.6,
+   "flowtime": 2078.4,
+   "finished_robots": 24,
+   "robots": 24,
+   "wait_time": 0.0,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": null,
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 86.6,
+    "1": 86.6,
+    "2": 86.6,
+    "3": 86.6,
+    "4": 86.6,
+    "5": 86.6,
+    "6": 86.6,
+    "7": 86.6,
+    "8": 86.6,
+    "9": 86.6,
+    "10": 86.6,
+    "11": 86.6,
+    "12": 86.6,
+    "13": 86.6,
+    "14": 86.6,
+    "15": 86.6,
+    "16": 86.6,
+    "17": 86.6,
+    "18": 86.6,
+    "19": 86.6,
+    "20": 86.6,
+    "21": 86.6,
+    "22": 86.6,
+    "23": 86.6
+   },
+   "unfinished": [],
+   "wall_time": 4.42
+  },
+  {
+   "scenario": "small_croslines2.yaml",
+   "mode": "DYNAMIC",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
+   "outcome": "finished",
+   "steps": 1732,
+   "makespan": 86.6,
+   "flowtime": 2078.4,
+   "finished_robots": 24,
+   "robots": 24,
+   "wait_time": 0.0,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": {},
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 86.6,
+    "1": 86.6,
+    "2": 86.6,
+    "3": 86.6,
+    "4": 86.6,
+    "5": 86.6,
+    "6": 86.6,
+    "7": 86.6,
+    "8": 86.6,
+    "9": 86.6,
+    "10": 86.6,
+    "11": 86.6,
+    "12": 86.6,
+    "13": 86.6,
+    "14": 86.6,
+    "15": 86.6,
+    "16": 86.6,
+    "17": 86.6,
+    "18": 86.6,
+    "19": 86.6,
+    "20": 86.6,
+    "21": 86.6,
+    "22": 86.6,
+    "23": 86.6
+   },
+   "unfinished": [],
+   "wall_time": 4.63
+  },
+  {
+   "scenario": "small_croslines2.yaml",
+   "mode": "NO_COLLISION",
+   "outcome": "finished",
+   "steps": 1732,
+   "makespan": 86.6,
+   "flowtime": 2078.4,
+   "finished_robots": 24,
+   "robots": 24,
+   "wait_time": 0.0,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
+   "leaked_resources": null,
+   "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
+   "double_held_steps": null,
+   "finish_times": {
+    "0": 86.6,
+    "1": 86.6,
+    "2": 86.6,
+    "3": 86.6,
+    "4": 86.6,
+    "5": 86.6,
+    "6": 86.6,
+    "7": 86.6,
+    "8": 86.6,
+    "9": 86.6,
+    "10": 86.6,
+    "11": 86.6,
+    "12": 86.6,
+    "13": 86.6,
+    "14": 86.6,
+    "15": 86.6,
+    "16": 86.6,
+    "17": 86.6,
+    "18": 86.6,
+    "19": 86.6,
+    "20": 86.6,
+    "21": 86.6,
+    "22": 86.6,
+    "23": 86.6
+   },
+   "unfinished": [],
+   "wall_time": 3.61
+  },
+  {
+   "scenario": "small_croslines3.yaml",
+   "mode": "DEFAULT",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
+   "outcome": "finished",
+   "steps": 1755,
+   "makespan": 87.75,
+   "flowtime": 2076.65,
+   "finished_robots": 24,
+   "robots": 24,
+   "wait_time": 1.0,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": null,
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 86.45,
+    "1": 86.45,
+    "2": 86.45,
+    "3": 86.45,
+    "4": 86.5,
+    "5": 86.5,
+    "6": 86.5,
+    "7": 86.5,
+    "8": 86.45,
+    "9": 86.45,
+    "10": 86.45,
+    "11": 86.45,
+    "12": 86.5,
+    "13": 86.5,
+    "14": 86.5,
+    "15": 87.75,
+    "16": 86.45,
+    "17": 86.45,
+    "18": 86.45,
+    "19": 86.45,
+    "20": 86.5,
+    "21": 86.5,
+    "22": 86.5,
+    "23": 86.5
+   },
+   "unfinished": [],
+   "wall_time": 4.36
+  },
+  {
+   "scenario": "small_croslines3.yaml",
+   "mode": "DYNAMIC",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
+   "outcome": "finished",
+   "steps": 1755,
+   "makespan": 87.75,
+   "flowtime": 2076.65,
+   "finished_robots": 24,
+   "robots": 24,
+   "wait_time": 1.0,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": {},
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 86.45,
+    "1": 86.45,
+    "2": 86.45,
+    "3": 86.45,
+    "4": 86.5,
+    "5": 86.5,
+    "6": 86.5,
+    "7": 86.5,
+    "8": 86.45,
+    "9": 86.45,
+    "10": 86.45,
+    "11": 86.45,
+    "12": 86.5,
+    "13": 86.5,
+    "14": 86.5,
+    "15": 87.75,
+    "16": 86.45,
+    "17": 86.45,
+    "18": 86.45,
+    "19": 86.45,
+    "20": 86.5,
+    "21": 86.5,
+    "22": 86.5,
+    "23": 86.5
+   },
+   "unfinished": [],
+   "wall_time": 4.14
+  },
+  {
+   "scenario": "small_croslines3.yaml",
+   "mode": "NO_COLLISION",
+   "outcome": "finished",
+   "steps": 1730,
+   "makespan": 86.5,
+   "flowtime": 2075.4,
+   "finished_robots": 24,
+   "robots": 24,
+   "wait_time": 0.0,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
+   "leaked_resources": null,
+   "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
+   "double_held_steps": null,
+   "finish_times": {
+    "0": 86.45,
+    "1": 86.45,
+    "2": 86.45,
+    "3": 86.45,
+    "4": 86.5,
+    "5": 86.5,
+    "6": 86.5,
+    "7": 86.5,
+    "8": 86.45,
+    "9": 86.45,
+    "10": 86.45,
+    "11": 86.45,
+    "12": 86.5,
+    "13": 86.5,
+    "14": 86.5,
+    "15": 86.5,
+    "16": 86.45,
+    "17": 86.45,
+    "18": 86.45,
+    "19": 86.45,
+    "20": 86.5,
+    "21": 86.5,
+    "22": 86.5,
+    "23": 86.5
+   },
+   "unfinished": [],
+   "wall_time": 3.75
+  },
+  {
+   "scenario": "small_croslines4.yaml",
+   "mode": "DEFAULT",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
+   "outcome": "finished",
+   "steps": 1818,
+   "makespan": 90.9,
+   "flowtime": 2451.5,
+   "finished_robots": 28,
+   "robots": 28,
+   "wait_time": 23.8,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": null,
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 86.65,
+    "1": 86.65,
+    "2": 86.65,
+    "3": 86.65,
+    "4": 86.65,
+    "5": 86.65,
+    "6": 86.65,
+    "7": 86.65,
+    "8": 86.65,
+    "9": 86.65,
+    "10": 86.65,
+    "11": 86.65,
+    "12": 86.65,
+    "13": 86.65,
+    "14": 90.9,
+    "15": 90.85,
+    "16": 90.85,
+    "17": 90.85,
+    "18": 90.85,
+    "19": 90.9,
+    "20": 86.65,
+    "21": 86.65,
+    "22": 86.65,
+    "23": 86.65,
+    "24": 86.65,
+    "25": 86.65,
+    "26": 86.65,
+    "27": 86.65
+   },
+   "unfinished": [],
+   "wall_time": 5.57
+  },
+  {
+   "scenario": "small_croslines4.yaml",
+   "mode": "DYNAMIC",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
+   "outcome": "finished",
+   "steps": 1818,
+   "makespan": 90.9,
+   "flowtime": 2451.5,
+   "finished_robots": 28,
+   "robots": 28,
+   "wait_time": 23.8,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": {},
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 86.65,
+    "1": 86.65,
+    "2": 86.65,
+    "3": 86.65,
+    "4": 86.65,
+    "5": 86.65,
+    "6": 86.65,
+    "7": 86.65,
+    "8": 86.65,
+    "9": 86.65,
+    "10": 86.65,
+    "11": 86.65,
+    "12": 86.65,
+    "13": 86.65,
+    "14": 90.9,
+    "15": 90.85,
+    "16": 90.85,
+    "17": 90.85,
+    "18": 90.85,
+    "19": 90.9,
+    "20": 86.65,
+    "21": 86.65,
+    "22": 86.65,
+    "23": 86.65,
+    "24": 86.65,
+    "25": 86.65,
+    "26": 86.65,
+    "27": 86.65
+   },
+   "unfinished": [],
+   "wall_time": 5.69
+  },
+  {
+   "scenario": "small_croslines4.yaml",
+   "mode": "NO_COLLISION",
+   "outcome": "finished",
+   "steps": 1733,
+   "makespan": 86.65,
+   "flowtime": 2426.2,
+   "finished_robots": 28,
+   "robots": 28,
+   "wait_time": 0.0,
+   "collisions": 6,
+   "collisions_with_parked": 0,
+   "collision_events": [
+    {
+     "time": 27.4,
+     "pair": "11-16",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 31.85,
+     "pair": "9-18",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 36.3,
+     "pair": "13-14",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 48.3,
+     "pair": "10-17",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 52.75,
+     "pair": "12-15",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 57.2,
+     "pair": "8-19",
+     "status": [
+      "running",
+      "running"
+     ]
+    }
+   ],
+   "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
+   "leaked_resources": null,
+   "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
+   "double_held_steps": null,
+   "finish_times": {
+    "0": 86.65,
+    "1": 86.65,
+    "2": 86.65,
+    "3": 86.65,
+    "4": 86.65,
+    "5": 86.65,
+    "6": 86.65,
+    "7": 86.65,
+    "8": 86.65,
+    "9": 86.65,
+    "10": 86.65,
+    "11": 86.65,
+    "12": 86.65,
+    "13": 86.65,
+    "14": 86.65,
+    "15": 86.65,
+    "16": 86.65,
+    "17": 86.65,
+    "18": 86.65,
+    "19": 86.65,
+    "20": 86.65,
+    "21": 86.65,
+    "22": 86.65,
+    "23": 86.65,
+    "24": 86.65,
+    "25": 86.65,
+    "26": 86.65,
+    "27": 86.65
+   },
+   "unfinished": [],
+   "wall_time": 4.94
+  },
+  {
+   "scenario": "thesis_experiment_1.yaml",
+   "mode": "DEFAULT",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
+   "outcome": "finished",
+   "steps": 3027,
+   "makespan": 151.35,
+   "flowtime": 420.45,
+   "finished_robots": 3,
+   "robots": 3,
+   "wait_time": 18.25,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": null,
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 151.35,
+    "1": 142.1,
+    "2": 127.0
+   },
+   "unfinished": [],
+   "wall_time": 0.35
+  },
+  {
+   "scenario": "thesis_experiment_1.yaml",
+   "mode": "DYNAMIC",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
+   "outcome": "finished",
+   "steps": 3027,
+   "makespan": 151.35,
+   "flowtime": 420.45,
+   "finished_robots": 3,
+   "robots": 3,
+   "wait_time": 18.25,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": {},
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 151.35,
+    "1": 142.1,
+    "2": 127.0
+   },
+   "unfinished": [],
+   "wall_time": 0.36
+  },
+  {
+   "scenario": "thesis_experiment_1.yaml",
+   "mode": "NO_COLLISION",
+   "outcome": "finished",
+   "steps": 2961,
+   "makespan": 148.05,
+   "flowtime": 401.05,
+   "finished_robots": 3,
+   "robots": 3,
+   "wait_time": 0.0,
+   "collisions": 1,
+   "collisions_with_parked": 0,
+   "collision_events": [
+    {
+     "time": 99.15,
+     "pair": "0-2",
+     "status": [
+      "running",
+      "running"
+     ]
+    }
+   ],
+   "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
+   "leaked_resources": null,
+   "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
+   "double_held_steps": null,
+   "finish_times": {
+    "0": 148.05,
+    "1": 142.1,
+    "2": 110.9
+   },
+   "unfinished": [],
+   "wall_time": 0.23
+  },
+  {
+   "scenario": "thesis_experiment_2.yaml",
+   "mode": "DEFAULT",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
+   "outcome": "finished",
+   "steps": 3953,
+   "makespan": 197.65,
+   "flowtime": 770.35,
+   "finished_robots": 5,
+   "robots": 5,
+   "wait_time": 81.55,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": null,
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 169.2,
+    "1": 197.65,
+    "2": 155.15,
+    "3": 103.8,
+    "4": 144.55
+   },
+   "unfinished": [],
+   "wall_time": 0.94
+  },
+  {
+   "scenario": "thesis_experiment_2.yaml",
+   "mode": "DYNAMIC",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
+   "outcome": "finished",
+   "steps": 3953,
+   "makespan": 197.65,
+   "flowtime": 770.35,
+   "finished_robots": 5,
+   "robots": 5,
+   "wait_time": 81.55,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": {},
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 169.2,
+    "1": 197.65,
+    "2": 155.15,
+    "3": 103.8,
+    "4": 144.55
    },
    "unfinished": [],
    "wall_time": 1.02
   },
   {
-   "scenario": "small_croslines2.yaml",
-   "mode": "DEFAULT",
-   "outcome": "finished",
-   "steps": 848,
-   "makespan": 42.4,
-   "flowtime": 867.25,
-   "finished_robots": 24,
-   "robots": 24,
-   "wait_time": 93.3,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 4,
-   "leaked_by": {
-    "14": [
-     "res_10_1_x_14_2",
-     "res_11_2_x_14_2",
-     "res_8_1_x_14_2",
-     "res_9_2_x_14_2"
-    ]
-   },
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 31.45,
-    "1": 31.45,
-    "2": 31.45,
-    "3": 31.45,
-    "4": 36.85,
-    "5": 37.25,
-    "6": 36.85,
-    "7": 37.25,
-    "8": 34.4,
-    "9": 37.5,
-    "10": 34.45,
-    "11": 37.55,
-    "12": 31.45,
-    "13": 37.4,
-    "14": 35.0,
-    "15": 37.4,
-    "16": 36.95,
-    "17": 34.8,
-    "18": 36.95,
-    "19": 34.8,
-    "20": 39.9,
-    "21": 42.4,
-    "22": 39.9,
-    "23": 42.4
-   },
-   "unfinished": [],
-   "wall_time": 9.44
-  },
-  {
-   "scenario": "small_croslines2.yaml",
-   "mode": "ONLY_OFFLINE",
-   "outcome": "finished",
-   "steps": 848,
-   "makespan": 42.4,
-   "flowtime": 865.3,
-   "finished_robots": 24,
-   "robots": 24,
-   "wait_time": 78.85,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 4,
-   "leaked_by": {
-    "14": [
-     "res_10_1_x_14_2",
-     "res_11_2_x_14_2",
-     "res_8_1_x_14_2",
-     "res_9_2_x_14_2"
-    ]
-   },
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 41.2,
-    "1": 31.45,
-    "2": 35.4,
-    "3": 31.45,
-    "4": 40.4,
-    "5": 31.45,
-    "6": 35.95,
-    "7": 31.45,
-    "8": 34.4,
-    "9": 37.5,
-    "10": 34.45,
-    "11": 37.55,
-    "12": 31.45,
-    "13": 37.4,
-    "14": 35.0,
-    "15": 37.4,
-    "16": 36.95,
-    "17": 31.45,
-    "18": 36.95,
-    "19": 31.45,
-    "20": 39.9,
-    "21": 42.4,
-    "22": 39.9,
-    "23": 42.4
-   },
-   "unfinished": [],
-   "wall_time": 50.24
-  },
-  {
-   "scenario": "small_croslines2.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "finished",
-   "steps": 848,
-   "makespan": 42.4,
-   "flowtime": 867.25,
-   "finished_robots": 24,
-   "robots": 24,
-   "wait_time": 93.3,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 4,
-   "leaked_by": {
-    "14": [
-     "res_10_1_x_14_2",
-     "res_11_2_x_14_2",
-     "res_8_1_x_14_2",
-     "res_9_2_x_14_2"
-    ]
-   },
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 31.45,
-    "1": 31.45,
-    "2": 31.45,
-    "3": 31.45,
-    "4": 36.85,
-    "5": 37.25,
-    "6": 36.85,
-    "7": 37.25,
-    "8": 34.4,
-    "9": 37.5,
-    "10": 34.45,
-    "11": 37.55,
-    "12": 31.45,
-    "13": 37.4,
-    "14": 35.0,
-    "15": 37.4,
-    "16": 36.95,
-    "17": 34.8,
-    "18": 36.95,
-    "19": 34.8,
-    "20": 39.9,
-    "21": 42.4,
-    "22": 39.9,
-    "23": 42.4
-   },
-   "unfinished": [],
-   "wall_time": 9.23
-  },
-  {
-   "scenario": "small_croslines2.yaml",
-   "mode": "OFFLINE_DYNAMIC",
-   "outcome": "finished",
-   "steps": 848,
-   "makespan": 42.4,
-   "flowtime": 863.65,
-   "finished_robots": 24,
-   "robots": 24,
-   "wait_time": 82.4,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 1,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 41.2,
-    "1": 31.45,
-    "2": 35.4,
-    "3": 31.45,
-    "4": 40.4,
-    "5": 31.45,
-    "6": 35.95,
-    "7": 31.45,
-    "8": 34.4,
-    "9": 37.5,
-    "10": 34.45,
-    "11": 37.55,
-    "12": 31.45,
-    "13": 37.4,
-    "14": 33.35,
-    "15": 37.4,
-    "16": 36.95,
-    "17": 31.45,
-    "18": 36.95,
-    "19": 31.45,
-    "20": 39.9,
-    "21": 42.4,
-    "22": 39.9,
-    "23": 42.4
-   },
-   "unfinished": [],
-   "wall_time": 49.22
-  },
-  {
-   "scenario": "small_croslines2.yaml",
+   "scenario": "thesis_experiment_2.yaml",
    "mode": "NO_COLLISION",
    "outcome": "finished",
-   "steps": 629,
-   "makespan": 31.45,
-   "flowtime": 754.8,
-   "finished_robots": 24,
-   "robots": 24,
-   "wait_time": 0.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": null,
-   "leaked_by": {},
-   "parked_resources": null,
-   "parked_by": {},
-   "double_held_steps": null,
-   "finish_times": {
-    "0": 31.45,
-    "1": 31.45,
-    "2": 31.45,
-    "3": 31.45,
-    "4": 31.45,
-    "5": 31.45,
-    "6": 31.45,
-    "7": 31.45,
-    "8": 31.45,
-    "9": 31.45,
-    "10": 31.45,
-    "11": 31.45,
-    "12": 31.45,
-    "13": 31.45,
-    "14": 31.45,
-    "15": 31.45,
-    "16": 31.45,
-    "17": 31.45,
-    "18": 31.45,
-    "19": 31.45,
-    "20": 31.45,
-    "21": 31.45,
-    "22": 31.45,
-    "23": 31.45
-   },
-   "unfinished": [],
-   "wall_time": 2.42
-  },
-  {
-   "scenario": "small_croslines3.yaml",
-   "mode": "DEFAULT",
-   "outcome": "finished",
-   "steps": 834,
-   "makespan": 41.7,
-   "flowtime": 842.95,
-   "finished_robots": 24,
-   "robots": 24,
-   "wait_time": 86.35,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 8,
-   "leaked_by": {
-    "3": [
-     "res_3_1_x_12_2",
-     "res_3_1_x_13_0",
-     "res_3_1_x_14_2",
-     "res_3_1_x_15_0"
-    ],
-    "14": [
-     "res_10_1_x_14_1",
-     "res_11_1_x_14_1",
-     "res_8_1_x_14_1",
-     "res_9_1_x_14_1"
-    ]
-   },
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 31.0,
-    "1": 41.65,
-    "2": 31.0,
-    "3": 41.7,
-    "4": 36.4,
-    "5": 36.95,
-    "6": 36.45,
-    "7": 36.95,
-    "8": 40.0,
-    "9": 36.6,
-    "10": 40.05,
-    "11": 36.6,
-    "12": 32.55,
-    "13": 31.0,
-    "14": 32.45,
-    "15": 31.0,
-    "16": 31.0,
-    "17": 31.0,
-    "18": 31.0,
-    "19": 31.0,
-    "20": 37.95,
-    "21": 35.35,
-    "22": 37.95,
-    "23": 35.35
-   },
-   "unfinished": [],
-   "wall_time": 8.17
-  },
-  {
-   "scenario": "small_croslines3.yaml",
-   "mode": "ONLY_OFFLINE",
-   "outcome": "finished",
-   "steps": 819,
-   "makespan": 40.95,
-   "flowtime": 847.05,
-   "finished_robots": 24,
-   "robots": 24,
-   "wait_time": 71.1,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 4,
-   "leaked_by": {
-    "14": [
-     "res_10_1_x_14_1",
-     "res_11_1_x_14_1",
-     "res_8_1_x_14_1",
-     "res_9_1_x_14_1"
-    ]
-   },
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 39.7,
-    "1": 31.0,
-    "2": 35.15,
-    "3": 31.0,
-    "4": 38.6,
-    "5": 31.0,
-    "6": 35.05,
-    "7": 31.0,
-    "8": 40.0,
-    "9": 36.6,
-    "10": 40.05,
-    "11": 36.6,
-    "12": 31.0,
-    "13": 31.6,
-    "14": 32.45,
-    "15": 31.6,
-    "16": 40.75,
-    "17": 36.0,
-    "18": 40.8,
-    "19": 37.75,
-    "20": 31.0,
-    "21": 36.4,
-    "22": 31.0,
-    "23": 40.95
-   },
-   "unfinished": [],
-   "wall_time": 40.38
-  },
-  {
-   "scenario": "small_croslines3.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "stalled",
-   "steps": 1940,
-   "makespan": null,
-   "flowtime": null,
-   "finished_robots": 20,
-   "robots": 24,
-   "wait_time": 366.65,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 14,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 36.95,
-    "1": 31.35,
-    "2": 37.0,
-    "3": 30.3,
-    "4": 36.3,
-    "5": 35.35,
-    "6": 36.3,
-    "7": 35.4,
-    "8": 33.85,
-    "9": 33.15,
-    "12": 33.25,
-    "13": 31.0,
-    "16": 31.0,
-    "17": 31.0,
-    "18": 31.0,
-    "19": 31.0,
-    "20": 30.3,
-    "21": 35.35,
-    "22": 32.55,
-    "23": 35.35
-   },
-   "unfinished": [
-    {
-     "id": 10,
-     "curve": 1,
-     "t": 0.3359,
-     "status": "iddling",
-     "bypass_active": true,
-     "held": [],
-     "requested": [
-      "res_10_1_x_12_1",
-      "res_10_1_x_13_1",
-      "res_10_1_x_14_1",
-      "res_10_1_x_15_1"
-     ]
-    },
-    {
-     "id": 11,
-     "curve": 1,
-     "t": 0.2809,
-     "status": "iddling",
-     "bypass_active": true,
-     "held": [],
-     "requested": [
-      "res_11_1_x_12_1",
-      "res_11_1_x_13_1",
-      "res_11_1_x_14_1",
-      "res_11_1_x_15_1"
-     ]
-    },
-    {
-     "id": 14,
-     "curve": 1,
-     "t": 0.2905,
-     "status": "iddling",
-     "bypass_active": true,
-     "held": [],
-     "requested": [
-      "res_10_1_x_14_1",
-      "res_11_1_x_14_1",
-      "res_8_1_x_14_1",
-      "res_9_1_x_14_1"
-     ]
-    },
-    {
-     "id": 15,
-     "curve": 1,
-     "t": 0.7852,
-     "status": "running",
-     "bypass_active": false,
-     "held": [
-      "res_10_1_x_15_1",
-      "res_11_1_x_15_1",
-      "res_8_1_x_15_1",
-      "res_9_1_x_15_1"
-     ],
-     "requested": [
-      "res_10_1_x_15_1",
-      "res_11_1_x_15_1",
-      "res_8_1_x_15_1",
-      "res_9_1_x_15_1"
-     ]
-    }
-   ],
-   "wall_time": 9.92
-  },
-  {
-   "scenario": "small_croslines3.yaml",
-   "mode": "OFFLINE_DYNAMIC",
-   "outcome": "stalled",
-   "steps": 1977,
-   "makespan": null,
-   "flowtime": null,
-   "finished_robots": 20,
-   "robots": 24,
-   "wait_time": 352.75,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 16,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 38.25,
-    "1": 31.0,
-    "2": 34.55,
-    "3": 31.0,
-    "4": 38.6,
-    "5": 31.0,
-    "6": 35.05,
-    "7": 31.95,
-    "8": 33.85,
-    "9": 33.15,
-    "12": 33.25,
-    "13": 31.0,
-    "16": 33.0,
-    "17": 35.95,
-    "18": 33.35,
-    "19": 36.45,
-    "20": 31.0,
-    "21": 36.85,
-    "22": 31.1,
-    "23": 38.85
-   },
-   "unfinished": [
-    {
-     "id": 10,
-     "curve": 1,
-     "t": 0.3359,
-     "status": "iddling",
-     "bypass_active": true,
-     "held": [],
-     "requested": [
-      "res_10_1_x_12_1",
-      "res_10_1_x_13_1",
-      "res_10_1_x_14_1",
-      "res_10_1_x_15_1"
-     ]
-    },
-    {
-     "id": 11,
-     "curve": 1,
-     "t": 0.2809,
-     "status": "iddling",
-     "bypass_active": true,
-     "held": [],
-     "requested": [
-      "res_11_1_x_12_1",
-      "res_11_1_x_13_1",
-      "res_11_1_x_14_1",
-      "res_11_1_x_15_1"
-     ]
-    },
-    {
-     "id": 14,
-     "curve": 1,
-     "t": 0.2905,
-     "status": "iddling",
-     "bypass_active": true,
-     "held": [],
-     "requested": [
-      "res_10_1_x_14_1",
-      "res_11_1_x_14_1",
-      "res_8_1_x_14_1",
-      "res_9_1_x_14_1"
-     ]
-    },
-    {
-     "id": 15,
-     "curve": 1,
-     "t": 0.7852,
-     "status": "running",
-     "bypass_active": false,
-     "held": [
-      "res_10_1_x_15_1",
-      "res_11_1_x_15_1",
-      "res_8_1_x_15_1",
-      "res_9_1_x_15_1"
-     ],
-     "requested": [
-      "res_10_1_x_15_1",
-      "res_11_1_x_15_1",
-      "res_8_1_x_15_1",
-      "res_9_1_x_15_1"
-     ]
-    }
-   ],
-   "wall_time": 41.64
-  },
-  {
-   "scenario": "small_croslines3.yaml",
-   "mode": "NO_COLLISION",
-   "outcome": "finished",
-   "steps": 620,
-   "makespan": 31.0,
-   "flowtime": 744.0,
-   "finished_robots": 24,
-   "robots": 24,
+   "steps": 3204,
+   "makespan": 160.2,
+   "flowtime": 686.6,
+   "finished_robots": 5,
+   "robots": 5,
    "wait_time": 0.0,
    "collisions": 3,
    "collisions_with_parked": 0,
    "collision_events": [
     {
-     "time": 5.55,
-     "pair": "6-18",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 6.85,
-     "pair": "3-21",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 16.95,
-     "pair": "11-15",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    }
-   ],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": null,
-   "leaked_by": {},
-   "parked_resources": null,
-   "parked_by": {},
-   "double_held_steps": null,
-   "finish_times": {
-    "0": 31.0,
-    "1": 31.0,
-    "2": 31.0,
-    "3": 31.0,
-    "4": 31.0,
-    "5": 31.0,
-    "6": 31.0,
-    "7": 31.0,
-    "8": 31.0,
-    "9": 31.0,
-    "10": 31.0,
-    "11": 31.0,
-    "12": 31.0,
-    "13": 31.0,
-    "14": 31.0,
-    "15": 31.0,
-    "16": 31.0,
-    "17": 31.0,
-    "18": 31.0,
-    "19": 31.0,
-    "20": 31.0,
-    "21": 31.0,
-    "22": 31.0,
-    "23": 31.0
-   },
-   "unfinished": [],
-   "wall_time": 2.41
-  },
-  {
-   "scenario": "small_croslines4.yaml",
-   "mode": "DEFAULT",
-   "outcome": "finished",
-   "steps": 851,
-   "makespan": 42.55,
-   "flowtime": 996.6,
-   "finished_robots": 28,
-   "robots": 28,
-   "wait_time": 95.4,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 6,
-   "leaked_by": {
-    "12": [
-     "res_10_1_x_12_1",
-     "res_8_1_x_12_1",
-     "res_9_2_x_12_1"
-    ],
-    "18": [
-     "res_10_2_x_18_1",
-     "res_8_2_x_18_1",
-     "res_9_1_x_18_1"
-    ]
-   },
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 31.45,
-    "1": 31.45,
-    "2": 31.45,
-    "3": 31.45,
-    "4": 36.55,
-    "5": 37.5,
-    "6": 36.55,
-    "7": 37.5,
-    "8": 33.95,
-    "9": 36.2,
-    "10": 34.0,
-    "11": 31.45,
-    "12": 40.3,
-    "13": 31.95,
-    "14": 35.55,
-    "15": 33.95,
-    "16": 35.55,
-    "17": 36.05,
-    "18": 39.7,
-    "19": 36.05,
-    "20": 37.5,
-    "21": 31.45,
-    "22": 37.5,
-    "23": 31.45,
-    "24": 37.5,
-    "25": 42.55,
-    "26": 37.5,
-    "27": 42.55
-   },
-   "unfinished": [],
-   "wall_time": 13.22
-  },
-  {
-   "scenario": "small_croslines4.yaml",
-   "mode": "ONLY_OFFLINE",
-   "outcome": "finished",
-   "steps": 870,
-   "makespan": 43.5,
-   "flowtime": 995.1,
-   "finished_robots": 28,
-   "robots": 28,
-   "wait_time": 64.95,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 6,
-   "leaked_by": {
-    "12": [
-     "res_10_1_x_12_1",
-     "res_8_1_x_12_1",
-     "res_9_2_x_12_1"
-    ],
-    "18": [
-     "res_10_2_x_18_1",
-     "res_8_2_x_18_1",
-     "res_9_1_x_18_1"
-    ]
-   },
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 43.5,
-    "1": 31.45,
-    "2": 36.0,
-    "3": 31.45,
-    "4": 42.05,
-    "5": 31.45,
-    "6": 35.65,
-    "7": 31.45,
-    "8": 31.95,
-    "9": 36.2,
-    "10": 31.95,
-    "11": 31.45,
-    "12": 40.3,
-    "13": 31.95,
-    "14": 35.55,
-    "15": 31.45,
-    "16": 35.55,
-    "17": 36.05,
-    "18": 39.7,
-    "19": 36.05,
-    "20": 35.45,
-    "21": 36.55,
-    "22": 35.45,
-    "23": 40.5,
-    "24": 31.45,
-    "25": 39.6,
-    "26": 31.45,
-    "27": 43.5
-   },
-   "unfinished": [],
-   "wall_time": 73.63
-  },
-  {
-   "scenario": "small_croslines4.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "finished",
-   "steps": 803,
-   "makespan": 40.15,
-   "flowtime": 968.65,
-   "finished_robots": 28,
-   "robots": 28,
-   "wait_time": 177.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 20,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 31.45,
-    "1": 31.45,
-    "2": 33.55,
-    "3": 31.45,
-    "4": 36.55,
-    "5": 36.55,
-    "6": 36.55,
-    "7": 36.6,
-    "8": 31.9,
-    "9": 31.45,
-    "10": 31.45,
-    "11": 35.45,
-    "12": 35.05,
-    "13": 33.25,
-    "14": 33.7,
-    "15": 31.45,
-    "16": 33.3,
-    "17": 35.05,
-    "18": 37.9,
-    "19": 36.6,
-    "20": 32.35,
-    "21": 31.45,
-    "22": 35.0,
-    "23": 31.45,
-    "24": 38.7,
-    "25": 40.15,
-    "26": 38.7,
-    "27": 40.15
-   },
-   "unfinished": [],
-   "wall_time": 9.62
-  },
-  {
-   "scenario": "small_croslines4.yaml",
-   "mode": "OFFLINE_DYNAMIC",
-   "outcome": "finished",
-   "steps": 841,
-   "makespan": 42.05,
-   "flowtime": 975.2,
-   "finished_robots": 28,
-   "robots": 28,
-   "wait_time": 145.85,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 21,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 42.0,
-    "1": 31.45,
-    "2": 36.5,
-    "3": 31.45,
-    "4": 42.05,
-    "5": 31.45,
-    "6": 35.65,
-    "7": 31.45,
-    "8": 31.9,
-    "9": 31.45,
-    "10": 31.45,
-    "11": 35.45,
-    "12": 35.05,
-    "13": 33.25,
-    "14": 33.7,
-    "15": 31.45,
-    "16": 33.3,
-    "17": 35.05,
-    "18": 37.9,
-    "19": 36.6,
-    "20": 33.55,
-    "21": 36.7,
-    "22": 33.55,
-    "23": 39.35,
-    "24": 31.45,
-    "25": 37.7,
-    "26": 32.35,
-    "27": 42.0
-   },
-   "unfinished": [],
-   "wall_time": 73.11
-  },
-  {
-   "scenario": "small_croslines4.yaml",
-   "mode": "NO_COLLISION",
-   "outcome": "finished",
-   "steps": 629,
-   "makespan": 31.45,
-   "flowtime": 880.6,
-   "finished_robots": 28,
-   "robots": 28,
-   "wait_time": 0.0,
-   "collisions": 6,
-   "collisions_with_parked": 0,
-   "collision_events": [
-    {
-     "time": 11.8,
-     "pair": "11-16",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 13.1,
-     "pair": "9-18",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 14.15,
-     "pair": "13-14",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 19.25,
-     "pair": "10-17",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 20.6,
-     "pair": "12-15",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 21.65,
-     "pair": "8-19",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    }
-   ],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": null,
-   "leaked_by": {},
-   "parked_resources": null,
-   "parked_by": {},
-   "double_held_steps": null,
-   "finish_times": {
-    "0": 31.45,
-    "1": 31.45,
-    "2": 31.45,
-    "3": 31.45,
-    "4": 31.45,
-    "5": 31.45,
-    "6": 31.45,
-    "7": 31.45,
-    "8": 31.45,
-    "9": 31.45,
-    "10": 31.45,
-    "11": 31.45,
-    "12": 31.45,
-    "13": 31.45,
-    "14": 31.45,
-    "15": 31.45,
-    "16": 31.45,
-    "17": 31.45,
-    "18": 31.45,
-    "19": 31.45,
-    "20": 31.45,
-    "21": 31.45,
-    "22": 31.45,
-    "23": 31.45,
-    "24": 31.45,
-    "25": 31.45,
-    "26": 31.45,
-    "27": 31.45
-   },
-   "unfinished": [],
-   "wall_time": 3.49
-  },
-  {
-   "scenario": "thesis_experiment_1.yaml",
-   "mode": "DEFAULT",
-   "outcome": "finished",
-   "steps": 1036,
-   "makespan": 51.8,
-   "flowtime": 145.15,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 7.15,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 51.8,
-    "1": 46.9,
-    "2": 46.45
-   },
-   "unfinished": [],
-   "wall_time": 0.56
-  },
-  {
-   "scenario": "thesis_experiment_1.yaml",
-   "mode": "ONLY_OFFLINE",
-   "outcome": "finished",
-   "steps": 1070,
-   "makespan": 53.5,
-   "flowtime": 149.7,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 5.35,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 49.25,
-    "1": 53.5,
-    "2": 46.95
-   },
-   "unfinished": [],
-   "wall_time": 1.93
-  },
-  {
-   "scenario": "thesis_experiment_1.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "finished",
-   "steps": 1029,
-   "makespan": 51.45,
-   "flowtime": 140.85,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 15.25,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 2,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 51.45,
-    "1": 46.9,
-    "2": 42.5
-   },
-   "unfinished": [],
-   "wall_time": 0.51
-  },
-  {
-   "scenario": "thesis_experiment_1.yaml",
-   "mode": "OFFLINE_DYNAMIC",
-   "outcome": "finished",
-   "steps": 1008,
-   "makespan": 50.4,
-   "flowtime": 141.7,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 5.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 1,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 48.05,
-    "1": 50.4,
-    "2": 43.25
-   },
-   "unfinished": [],
-   "wall_time": 1.99
-  },
-  {
-   "scenario": "thesis_experiment_1.yaml",
-   "mode": "NO_COLLISION",
-   "outcome": "finished",
-   "steps": 957,
-   "makespan": 47.85,
-   "flowtime": 131.75,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 0.0,
-   "collisions": 3,
-   "collisions_with_parked": 0,
-   "collision_events": [
-    {
-     "time": 14.4,
-     "pair": "0-2",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 33.5,
-     "pair": "1-2",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 34.15,
-     "pair": "0-2",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    }
-   ],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": null,
-   "leaked_by": {},
-   "parked_resources": null,
-   "parked_by": {},
-   "double_held_steps": null,
-   "finish_times": {
-    "0": 47.85,
-    "1": 46.6,
-    "2": 37.3
-   },
-   "unfinished": [],
-   "wall_time": 0.07
-  },
-  {
-   "scenario": "thesis_experiment_2.yaml",
-   "mode": "DEFAULT",
-   "outcome": "stalled",
-   "steps": 2044,
-   "makespan": null,
-   "flowtime": null,
-   "finished_robots": 1,
-   "robots": 5,
-   "wait_time": 313.85,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 9,
-   "leaked_by": {
-    "3": [
-     "res_0_2_x_3_4",
-     "res_0_4_x_3_4",
-     "res_0_6_x_3_4",
-     "res_1_6_x_3_4",
-     "res_2_3_x_3_4",
-     "res_2_5_x_3_4",
-     "res_3_4_x_4_2",
-     "res_3_4_x_4_4",
-     "res_3_4_x_4_6"
-    ]
-   },
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "3": 42.2
-   },
-   "unfinished": [
-    {
-     "id": 0,
-     "curve": 2,
-     "t": 0.5666,
-     "status": "iddling",
-     "bypass_active": false,
-     "held": [],
-     "requested": [
-      "res_0_1_x_4_0",
-      "res_0_2_x_1_0",
-      "res_0_2_x_2_0",
-      "res_0_2_x_2_1",
-      "res_0_2_x_2_3",
-      "res_0_2_x_2_4",
-      "res_0_2_x_2_5",
-      "res_0_2_x_3_2",
-      "res_0_2_x_3_4",
-      "res_0_2_x_4_0",
-      "res_0_2_x_4_2",
-      "res_0_3_x_2_0",
-      "res_0_4_x_3_4"
-     ]
-    },
-    {
-     "id": 1,
-     "curve": 6,
-     "t": 0.6579,
-     "status": "iddling",
-     "bypass_active": false,
-     "held": [],
-     "requested": [
-      "res_0_8_x_1_6",
-      "res_1_6_x_2_0",
-      "res_1_6_x_3_4",
-      "res_1_6_x_4_4"
-     ]
-    },
-    {
-     "id": 2,
-     "curve": 4,
-     "t": 0.124,
-     "status": "iddling",
-     "bypass_active": false,
-     "held": [],
-     "requested": [
-      "res_0_2_x_2_4",
-      "res_0_2_x_2_5",
-      "res_2_5_x_3_4"
-     ]
-    },
-    {
-     "id": 4,
-     "curve": 2,
-     "t": 0.7968,
-     "status": "iddling",
-     "bypass_active": false,
-     "held": [],
-     "requested": [
-      "res_0_2_x_4_2",
-      "res_0_4_x_4_4",
-      "res_0_6_x_4_6",
-      "res_0_6_x_4_7",
-      "res_0_7_x_4_5",
-      "res_0_7_x_4_6",
-      "res_0_8_x_4_4",
-      "res_0_8_x_4_5",
-      "res_0_8_x_4_6",
-      "res_1_2_x_4_2",
-      "res_1_2_x_4_3",
-      "res_1_2_x_4_4",
-      "res_1_4_x_4_7",
-      "res_1_6_x_4_4",
-      "res_1_6_x_4_7",
-      "res_2_0_x_4_2",
-      "res_2_0_x_4_4",
-      "res_2_0_x_4_5",
-      "res_2_0_x_4_6",
-      "res_2_3_x_4_2",
-      "res_2_5_x_4_3",
-      "res_2_5_x_4_4",
-      "res_2_7_x_4_6",
-      "res_2_7_x_4_7",
-      "res_3_4_x_4_2",
-      "res_3_4_x_4_4",
-      "res_3_4_x_4_6"
-     ]
-    }
-   ],
-   "wall_time": 9.09
-  },
-  {
-   "scenario": "thesis_experiment_2.yaml",
-   "mode": "ONLY_OFFLINE",
-   "outcome": "finished",
-   "steps": 1803,
-   "makespan": 90.15,
-   "flowtime": 394.4,
-   "finished_robots": 5,
-   "robots": 5,
-   "wait_time": 139.25,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 10,
-   "leaked_by": {
-    "3": [
-     "res_0_2_x_3_6",
-     "res_0_4_x_3_6",
-     "res_0_6_x_3_6",
-     "res_1_8_x_3_6",
-     "res_2_3_x_3_6",
-     "res_2_5_x_3_6",
-     "res_3_6_x_4_2",
-     "res_3_6_x_4_4",
-     "res_3_6_x_4_6"
-    ],
-    "4": [
-     "res_2_0_x_4_0"
-    ]
-   },
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 81.8,
-    "1": 59.55,
-    "2": 90.0,
-    "3": 90.15,
-    "4": 72.9
-   },
-   "unfinished": [],
-   "wall_time": 11.12
-  },
-  {
-   "scenario": "thesis_experiment_2.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "finished",
-   "steps": 1765,
-   "makespan": 88.25,
-   "flowtime": 320.2,
-   "finished_robots": 5,
-   "robots": 5,
-   "wait_time": 91.25,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 3,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 69.0,
-    "1": 88.25,
-    "2": 74.4,
-    "3": 34.25,
-    "4": 54.3
-   },
-   "unfinished": [],
-   "wall_time": 3.03
-  },
-  {
-   "scenario": "thesis_experiment_2.yaml",
-   "mode": "OFFLINE_DYNAMIC",
-   "outcome": "finished",
-   "steps": 1543,
-   "makespan": 77.15,
-   "flowtime": 320.5,
-   "finished_robots": 5,
-   "robots": 5,
-   "wait_time": 81.35,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 4,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 71.75,
-    "1": 71.65,
-    "2": 77.15,
-    "3": 41.05,
-    "4": 58.9
-   },
-   "unfinished": [],
-   "wall_time": 9.01
-  },
-  {
-   "scenario": "thesis_experiment_2.yaml",
-   "mode": "NO_COLLISION",
-   "outcome": "finished",
-   "steps": 1040,
-   "makespan": 52.0,
-   "flowtime": 227.1,
-   "finished_robots": 5,
-   "robots": 5,
-   "wait_time": 0.0,
-   "collisions": 4,
-   "collisions_with_parked": 0,
-   "collision_events": [
-    {
-     "time": 5.45,
+     "time": 10.6,
      "pair": "1-4",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 16.0,
-     "pair": "0-2",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 36.7,
+     "time": 107.5,
      "pair": "2-4",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 37.3,
+     "time": 110.2,
      "pair": "0-4",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     }
    ],
    "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
    "leaked_resources": null,
    "leaked_by": {},
    "parked_resources": null,
    "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
-    "0": 52.0,
-    "1": 50.75,
-    "2": 44.3,
-    "3": 33.7,
-    "4": 46.35
+    "0": 160.2,
+    "1": 155.45,
+    "2": 133.5,
+    "3": 96.4,
+    "4": 141.05
    },
    "unfinished": [],
-   "wall_time": 0.19
+   "wall_time": 0.49
   },
   {
    "scenario": "thesis_experiment_3.yaml",
    "mode": "DEFAULT",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 851,
-   "makespan": 42.55,
-   "flowtime": 996.6,
+   "steps": 1818,
+   "makespan": 90.9,
+   "flowtime": 2451.5,
    "finished_robots": 28,
    "robots": 28,
-   "wait_time": 95.4,
+   "wait_time": 23.8,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "leaked_resources": 6,
-   "leaked_by": {
-    "12": [
-     "res_10_1_x_12_1",
-     "res_8_1_x_12_1",
-     "res_9_2_x_12_1"
-    ],
-    "18": [
-     "res_10_2_x_18_1",
-     "res_8_2_x_18_1",
-     "res_9_1_x_18_1"
-    ]
-   },
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 31.45,
-    "1": 31.45,
-    "2": 31.45,
-    "3": 31.45,
-    "4": 36.55,
-    "5": 37.5,
-    "6": 36.55,
-    "7": 37.5,
-    "8": 33.95,
-    "9": 36.2,
-    "10": 34.0,
-    "11": 31.45,
-    "12": 40.3,
-    "13": 31.95,
-    "14": 35.55,
-    "15": 33.95,
-    "16": 35.55,
-    "17": 36.05,
-    "18": 39.7,
-    "19": 36.05,
-    "20": 37.5,
-    "21": 31.45,
-    "22": 37.5,
-    "23": 31.45,
-    "24": 37.5,
-    "25": 42.55,
-    "26": 37.5,
-    "27": 42.55
-   },
-   "unfinished": [],
-   "wall_time": 13.03
-  },
-  {
-   "scenario": "thesis_experiment_3.yaml",
-   "mode": "ONLY_OFFLINE",
-   "outcome": "finished",
-   "steps": 870,
-   "makespan": 43.5,
-   "flowtime": 995.1,
-   "finished_robots": 28,
-   "robots": 28,
-   "wait_time": 64.95,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 6,
-   "leaked_by": {
-    "12": [
-     "res_10_1_x_12_1",
-     "res_8_1_x_12_1",
-     "res_9_2_x_12_1"
-    ],
-    "18": [
-     "res_10_2_x_18_1",
-     "res_8_2_x_18_1",
-     "res_9_1_x_18_1"
-    ]
-   },
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 43.5,
-    "1": 31.45,
-    "2": 36.0,
-    "3": 31.45,
-    "4": 42.05,
-    "5": 31.45,
-    "6": 35.65,
-    "7": 31.45,
-    "8": 31.95,
-    "9": 36.2,
-    "10": 31.95,
-    "11": 31.45,
-    "12": 40.3,
-    "13": 31.95,
-    "14": 35.55,
-    "15": 31.45,
-    "16": 35.55,
-    "17": 36.05,
-    "18": 39.7,
-    "19": 36.05,
-    "20": 35.45,
-    "21": 36.55,
-    "22": 35.45,
-    "23": 40.5,
-    "24": 31.45,
-    "25": 39.6,
-    "26": 31.45,
-    "27": 43.5
-   },
-   "unfinished": [],
-   "wall_time": 73.42
-  },
-  {
-   "scenario": "thesis_experiment_3.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "finished",
-   "steps": 803,
-   "makespan": 40.15,
-   "flowtime": 968.65,
-   "finished_robots": 28,
-   "robots": 28,
-   "wait_time": 177.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 20,
+   "safety_denials": 0,
+   "bypass_stats": null,
    "leaked_resources": 0,
    "leaked_by": {},
    "parked_resources": 0,
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 31.45,
-    "1": 31.45,
-    "2": 33.55,
-    "3": 31.45,
-    "4": 36.55,
-    "5": 36.55,
-    "6": 36.55,
-    "7": 36.6,
-    "8": 31.9,
-    "9": 31.45,
-    "10": 31.45,
-    "11": 35.45,
-    "12": 35.05,
-    "13": 33.25,
-    "14": 33.7,
-    "15": 31.45,
-    "16": 33.3,
-    "17": 35.05,
-    "18": 37.9,
-    "19": 36.6,
-    "20": 32.35,
-    "21": 31.45,
-    "22": 35.0,
-    "23": 31.45,
-    "24": 38.7,
-    "25": 40.15,
-    "26": 38.7,
-    "27": 40.15
+    "0": 86.65,
+    "1": 86.65,
+    "2": 86.65,
+    "3": 86.65,
+    "4": 86.65,
+    "5": 86.65,
+    "6": 86.65,
+    "7": 86.65,
+    "8": 86.65,
+    "9": 86.65,
+    "10": 86.65,
+    "11": 86.65,
+    "12": 86.65,
+    "13": 86.65,
+    "14": 90.9,
+    "15": 90.85,
+    "16": 90.85,
+    "17": 90.85,
+    "18": 90.85,
+    "19": 90.9,
+    "20": 86.65,
+    "21": 86.65,
+    "22": 86.65,
+    "23": 86.65,
+    "24": 86.65,
+    "25": 86.65,
+    "26": 86.65,
+    "27": 86.65
    },
    "unfinished": [],
-   "wall_time": 9.79
+   "wall_time": 5.84
   },
   {
    "scenario": "thesis_experiment_3.yaml",
-   "mode": "OFFLINE_DYNAMIC",
+   "mode": "DYNAMIC",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 841,
-   "makespan": 42.05,
-   "flowtime": 975.2,
+   "steps": 1818,
+   "makespan": 90.9,
+   "flowtime": 2451.5,
    "finished_robots": 28,
    "robots": 28,
-   "wait_time": 145.85,
+   "wait_time": 23.8,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
-   "dynamic_reconfigs": 21,
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": {},
    "leaked_resources": 0,
    "leaked_by": {},
    "parked_resources": 0,
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 42.0,
-    "1": 31.45,
-    "2": 36.5,
-    "3": 31.45,
-    "4": 42.05,
-    "5": 31.45,
-    "6": 35.65,
-    "7": 31.45,
-    "8": 31.9,
-    "9": 31.45,
-    "10": 31.45,
-    "11": 35.45,
-    "12": 35.05,
-    "13": 33.25,
-    "14": 33.7,
-    "15": 31.45,
-    "16": 33.3,
-    "17": 35.05,
-    "18": 37.9,
-    "19": 36.6,
-    "20": 33.55,
-    "21": 36.7,
-    "22": 33.55,
-    "23": 39.35,
-    "24": 31.45,
-    "25": 37.7,
-    "26": 32.35,
-    "27": 42.0
+    "0": 86.65,
+    "1": 86.65,
+    "2": 86.65,
+    "3": 86.65,
+    "4": 86.65,
+    "5": 86.65,
+    "6": 86.65,
+    "7": 86.65,
+    "8": 86.65,
+    "9": 86.65,
+    "10": 86.65,
+    "11": 86.65,
+    "12": 86.65,
+    "13": 86.65,
+    "14": 90.9,
+    "15": 90.85,
+    "16": 90.85,
+    "17": 90.85,
+    "18": 90.85,
+    "19": 90.9,
+    "20": 86.65,
+    "21": 86.65,
+    "22": 86.65,
+    "23": 86.65,
+    "24": 86.65,
+    "25": 86.65,
+    "26": 86.65,
+    "27": 86.65
    },
    "unfinished": [],
-   "wall_time": 73.71
+   "wall_time": 6.01
   },
   {
    "scenario": "thesis_experiment_3.yaml",
    "mode": "NO_COLLISION",
    "outcome": "finished",
-   "steps": 629,
-   "makespan": 31.45,
-   "flowtime": 880.6,
+   "steps": 1733,
+   "makespan": 86.65,
+   "flowtime": 2426.2,
    "finished_robots": 28,
    "robots": 28,
    "wait_time": 0.0,
@@ -2487,552 +1365,258 @@
    "collisions_with_parked": 0,
    "collision_events": [
     {
-     "time": 11.8,
+     "time": 27.4,
      "pair": "11-16",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 13.1,
+     "time": 31.85,
      "pair": "9-18",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 14.15,
+     "time": 36.3,
      "pair": "13-14",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 19.25,
+     "time": 48.3,
      "pair": "10-17",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 20.6,
+     "time": 52.75,
      "pair": "12-15",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 21.65,
+     "time": 57.2,
      "pair": "8-19",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     }
    ],
    "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
    "leaked_resources": null,
    "leaked_by": {},
    "parked_resources": null,
    "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
-    "0": 31.45,
-    "1": 31.45,
-    "2": 31.45,
-    "3": 31.45,
-    "4": 31.45,
-    "5": 31.45,
-    "6": 31.45,
-    "7": 31.45,
-    "8": 31.45,
-    "9": 31.45,
-    "10": 31.45,
-    "11": 31.45,
-    "12": 31.45,
-    "13": 31.45,
-    "14": 31.45,
-    "15": 31.45,
-    "16": 31.45,
-    "17": 31.45,
-    "18": 31.45,
-    "19": 31.45,
-    "20": 31.45,
-    "21": 31.45,
-    "22": 31.45,
-    "23": 31.45,
-    "24": 31.45,
-    "25": 31.45,
-    "26": 31.45,
-    "27": 31.45
+    "0": 86.65,
+    "1": 86.65,
+    "2": 86.65,
+    "3": 86.65,
+    "4": 86.65,
+    "5": 86.65,
+    "6": 86.65,
+    "7": 86.65,
+    "8": 86.65,
+    "9": 86.65,
+    "10": 86.65,
+    "11": 86.65,
+    "12": 86.65,
+    "13": 86.65,
+    "14": 86.65,
+    "15": 86.65,
+    "16": 86.65,
+    "17": 86.65,
+    "18": 86.65,
+    "19": 86.65,
+    "20": 86.65,
+    "21": 86.65,
+    "22": 86.65,
+    "23": 86.65,
+    "24": 86.65,
+    "25": 86.65,
+    "26": 86.65,
+    "27": 86.65
    },
    "unfinished": [],
-   "wall_time": 3.6
+   "wall_time": 4.9
   },
   {
    "scenario": "thesis_experiment_4.yaml",
    "mode": "DEFAULT",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 1361,
-   "makespan": 68.05,
-   "flowtime": 3030.15,
+   "steps": 3335,
+   "makespan": 166.75,
+   "flowtime": 8056.95,
    "finished_robots": 50,
    "robots": 50,
-   "wait_time": 148.15,
+   "wait_time": 137.75,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
-   "leaked_resources": 20,
-   "leaked_by": {
-    "18": [
-     "res_18_3_x_20_4",
-     "res_18_3_x_21_2",
-     "res_18_3_x_22_4",
-     "res_18_3_x_23_2",
-     "res_18_3_x_24_4"
-    ],
-    "33": [
-     "res_20_2_x_33_3",
-     "res_21_4_x_33_3",
-     "res_22_2_x_33_3",
-     "res_23_4_x_33_3",
-     "res_24_2_x_33_3"
-    ],
-    "34": [
-     "res_20_2_x_34_3",
-     "res_21_4_x_34_3",
-     "res_22_2_x_34_3",
-     "res_23_4_x_34_3",
-     "res_24_2_x_34_3"
-    ],
-    "35": [
-     "res_20_2_x_35_3",
-     "res_21_4_x_35_3",
-     "res_22_2_x_35_3",
-     "res_23_4_x_35_3",
-     "res_24_2_x_35_3"
-    ]
-   },
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 57.0,
-    "1": 57.0,
-    "2": 57.0,
-    "3": 57.0,
-    "4": 62.05,
-    "5": 63.0,
-    "6": 62.05,
-    "7": 63.0,
-    "8": 57.0,
-    "9": 59.45,
-    "10": 57.0,
-    "11": 61.0,
-    "12": 61.55,
-    "13": 61.0,
-    "14": 57.0,
-    "15": 57.45,
-    "16": 57.0,
-    "17": 61.05,
-    "18": 61.6,
-    "19": 61.05,
-    "20": 57.5,
-    "21": 57.5,
-    "22": 57.5,
-    "23": 57.5,
-    "24": 57.5,
-    "25": 63.55,
-    "26": 63.55,
-    "27": 63.55,
-    "28": 63.55,
-    "29": 63.55,
-    "30": 57.45,
-    "31": 61.1,
-    "32": 57.45,
-    "33": 61.6,
-    "34": 65.15,
-    "35": 61.6,
-    "36": 59.45,
-    "37": 61.1,
-    "38": 59.45,
-    "39": 61.55,
-    "40": 65.1,
-    "41": 61.55,
-    "42": 57.0,
-    "43": 63.0,
-    "44": 57.0,
-    "45": 63.0,
-    "46": 63.0,
-    "47": 68.05,
-    "48": 63.0,
-    "49": 68.05
-   },
-   "unfinished": [],
-   "wall_time": 68.94
-  },
-  {
-   "scenario": "thesis_experiment_4.yaml",
-   "mode": "ONLY_OFFLINE",
-   "outcome": "finished",
-   "steps": 1530,
-   "makespan": 76.5,
-   "flowtime": 3058.0,
-   "finished_robots": 50,
-   "robots": 50,
-   "wait_time": 117.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 20,
-   "leaked_by": {
-    "18": [
-     "res_18_3_x_20_4",
-     "res_18_3_x_21_2",
-     "res_18_3_x_22_4",
-     "res_18_3_x_23_2",
-     "res_18_3_x_24_4"
-    ],
-    "33": [
-     "res_20_2_x_33_3",
-     "res_21_4_x_33_3",
-     "res_22_2_x_33_3",
-     "res_23_4_x_33_3",
-     "res_24_2_x_33_3"
-    ],
-    "34": [
-     "res_20_2_x_34_3",
-     "res_21_4_x_34_3",
-     "res_22_2_x_34_3",
-     "res_23_4_x_34_3",
-     "res_24_2_x_34_3"
-    ],
-    "35": [
-     "res_20_2_x_35_3",
-     "res_21_4_x_35_3",
-     "res_22_2_x_35_3",
-     "res_23_4_x_35_3",
-     "res_24_2_x_35_3"
-    ]
-   },
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 71.65,
-    "1": 61.45,
-    "2": 57.0,
-    "3": 61.5,
-    "4": 74.6,
-    "5": 57.0,
-    "6": 61.15,
-    "7": 57.0,
-    "8": 57.0,
-    "9": 57.0,
-    "10": 57.0,
-    "11": 61.0,
-    "12": 61.55,
-    "13": 61.0,
-    "14": 57.0,
-    "15": 57.45,
-    "16": 57.0,
-    "17": 61.05,
-    "18": 61.6,
-    "19": 61.05,
-    "20": 57.5,
-    "21": 57.5,
-    "22": 57.5,
-    "23": 57.5,
-    "24": 57.5,
-    "25": 63.55,
-    "26": 63.55,
-    "27": 63.55,
-    "28": 63.55,
-    "29": 63.55,
-    "30": 57.45,
-    "31": 61.1,
-    "32": 57.45,
-    "33": 61.6,
-    "34": 65.15,
-    "35": 61.6,
-    "36": 57.0,
-    "37": 61.1,
-    "38": 57.0,
-    "39": 61.55,
-    "40": 65.1,
-    "41": 61.55,
-    "42": 62.05,
-    "43": 60.9,
-    "44": 62.05,
-    "45": 73.45,
-    "46": 57.0,
-    "47": 65.1,
-    "48": 57.0,
-    "49": 76.5
-   },
-   "unfinished": [],
-   "wall_time": 425.4
-  },
-  {
-   "scenario": "thesis_experiment_4.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "finished",
-   "steps": 1322,
-   "makespan": 66.1,
-   "flowtime": 3038.35,
-   "finished_robots": 50,
-   "robots": 50,
-   "wait_time": 337.05,
-   "collisions": 4,
-   "collisions_with_parked": 0,
-   "collision_events": [
-    {
-     "time": 2.15,
-     "pair": "0-49",
-     "status": [
-      "running",
-      "iddling"
-     ],
-     "bypass": [
-      false,
-      true
-     ]
-    },
-    {
-     "time": 2.15,
-     "pair": "4-45",
-     "status": [
-      "running",
-      "iddling"
-     ],
-     "bypass": [
-      false,
-      true
-     ]
-    },
-    {
-     "time": 39.2,
-     "pair": "14-19",
-     "status": [
-      "iddling",
-      "iddling"
-     ],
-     "bypass": [
-      true,
-      true
-     ]
-    },
-    {
-     "time": 46.7,
-     "pair": "8-13",
-     "status": [
-      "iddling",
-      "iddling"
-     ],
-     "bypass": [
-      true,
-      true
-     ]
-    }
-   ],
-   "dynamic_reconfigs": 37,
+   "safety_denials": 0,
+   "bypass_stats": null,
    "leaked_resources": 0,
    "leaked_by": {},
    "parked_resources": 0,
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 58.75,
-    "1": 64.7,
-    "2": 57.3,
-    "3": 64.75,
-    "4": 63.8,
-    "5": 63.85,
-    "6": 63.8,
-    "7": 63.9,
-    "8": 61.7,
-    "9": 57.0,
-    "10": 57.5,
-    "11": 58.85,
-    "12": 61.7,
-    "13": 58.85,
-    "14": 61.75,
-    "15": 58.1,
-    "16": 57.5,
-    "17": 59.35,
-    "18": 62.45,
-    "19": 58.9,
-    "20": 58.9,
-    "21": 58.9,
-    "22": 58.9,
-    "23": 58.9,
-    "24": 58.9,
-    "25": 63.55,
-    "26": 63.55,
-    "27": 63.55,
-    "28": 63.55,
-    "29": 63.55,
-    "30": 57.0,
-    "31": 61.85,
-    "32": 57.5,
-    "33": 61.75,
-    "34": 64.5,
-    "35": 62.05,
-    "36": 57.0,
-    "37": 62.6,
-    "38": 57.0,
-    "39": 61.85,
-    "40": 60.0,
-    "41": 62.55,
-    "42": 58.7,
-    "43": 59.5,
-    "44": 57.0,
-    "45": 61.05,
-    "46": 59.65,
-    "47": 66.1,
-    "48": 57.85,
-    "49": 66.1
+    "0": 158.2,
+    "1": 158.2,
+    "2": 158.2,
+    "3": 158.2,
+    "4": 162.4,
+    "5": 162.45,
+    "6": 162.45,
+    "7": 162.45,
+    "8": 158.2,
+    "9": 162.2,
+    "10": 158.2,
+    "11": 162.45,
+    "12": 162.4,
+    "13": 162.4,
+    "14": 158.2,
+    "15": 162.2,
+    "16": 158.2,
+    "17": 162.45,
+    "18": 162.4,
+    "19": 162.4,
+    "20": 158.2,
+    "21": 162.25,
+    "22": 162.3,
+    "23": 158.2,
+    "24": 158.2,
+    "25": 162.55,
+    "26": 162.5,
+    "27": 162.45,
+    "28": 162.4,
+    "29": 162.4,
+    "30": 162.2,
+    "31": 158.2,
+    "32": 158.2,
+    "33": 162.45,
+    "34": 162.4,
+    "35": 162.4,
+    "36": 162.2,
+    "37": 158.2,
+    "38": 158.2,
+    "39": 162.45,
+    "40": 162.4,
+    "41": 162.4,
+    "42": 158.2,
+    "43": 162.5,
+    "44": 158.2,
+    "45": 162.4,
+    "46": 162.45,
+    "47": 166.75,
+    "48": 162.45,
+    "49": 166.6
    },
    "unfinished": [],
-   "wall_time": 56.14
+   "wall_time": 19.49
   },
   {
    "scenario": "thesis_experiment_4.yaml",
-   "mode": "OFFLINE_DYNAMIC",
+   "mode": "DYNAMIC",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 1494,
-   "makespan": 74.7,
-   "flowtime": 3059.7,
+   "steps": 3335,
+   "makespan": 166.75,
+   "flowtime": 8056.95,
    "finished_robots": 50,
    "robots": 50,
-   "wait_time": 305.1,
-   "collisions": 2,
+   "wait_time": 137.75,
+   "collisions": 0,
    "collisions_with_parked": 0,
-   "collision_events": [
-    {
-     "time": 39.2,
-     "pair": "14-19",
-     "status": [
-      "iddling",
-      "iddling"
-     ],
-     "bypass": [
-      true,
-      true
-     ]
-    },
-    {
-     "time": 46.7,
-     "pair": "8-13",
-     "status": [
-      "iddling",
-      "iddling"
-     ],
-     "bypass": [
-      true,
-      true
-     ]
-    }
-   ],
-   "dynamic_reconfigs": 40,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": {},
    "leaked_resources": 0,
    "leaked_by": {},
    "parked_resources": 0,
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 71.65,
-    "1": 61.15,
-    "2": 57.0,
-    "3": 61.2,
-    "4": 74.6,
-    "5": 57.5,
-    "6": 61.15,
-    "7": 57.0,
-    "8": 61.7,
-    "9": 57.0,
-    "10": 57.5,
-    "11": 58.85,
-    "12": 61.7,
-    "13": 58.85,
-    "14": 61.75,
-    "15": 58.1,
-    "16": 57.5,
-    "17": 59.35,
-    "18": 62.45,
-    "19": 58.9,
-    "20": 58.9,
-    "21": 58.9,
-    "22": 58.9,
-    "23": 58.9,
-    "24": 58.9,
-    "25": 63.55,
-    "26": 63.55,
-    "27": 63.55,
-    "28": 63.55,
-    "29": 63.55,
-    "30": 57.0,
-    "31": 61.85,
-    "32": 57.5,
-    "33": 61.75,
-    "34": 64.5,
-    "35": 62.05,
-    "36": 57.0,
-    "37": 62.6,
-    "38": 57.0,
-    "39": 61.85,
-    "40": 60.0,
-    "41": 62.55,
-    "42": 60.85,
-    "43": 63.3,
-    "44": 62.7,
-    "45": 71.65,
-    "46": 57.0,
-    "47": 59.7,
-    "48": 57.0,
-    "49": 74.7
+    "0": 158.2,
+    "1": 158.2,
+    "2": 158.2,
+    "3": 158.2,
+    "4": 162.4,
+    "5": 162.45,
+    "6": 162.45,
+    "7": 162.45,
+    "8": 158.2,
+    "9": 162.2,
+    "10": 158.2,
+    "11": 162.45,
+    "12": 162.4,
+    "13": 162.4,
+    "14": 158.2,
+    "15": 162.2,
+    "16": 158.2,
+    "17": 162.45,
+    "18": 162.4,
+    "19": 162.4,
+    "20": 158.2,
+    "21": 162.25,
+    "22": 162.3,
+    "23": 158.2,
+    "24": 158.2,
+    "25": 162.55,
+    "26": 162.5,
+    "27": 162.45,
+    "28": 162.4,
+    "29": 162.4,
+    "30": 162.2,
+    "31": 158.2,
+    "32": 158.2,
+    "33": 162.45,
+    "34": 162.4,
+    "35": 162.4,
+    "36": 162.2,
+    "37": 158.2,
+    "38": 158.2,
+    "39": 162.45,
+    "40": 162.4,
+    "41": 162.4,
+    "42": 158.2,
+    "43": 162.5,
+    "44": 158.2,
+    "45": 162.4,
+    "46": 162.45,
+    "47": 166.75,
+    "48": 162.45,
+    "49": 166.6
    },
    "unfinished": [],
-   "wall_time": 417.04
+   "wall_time": 19.41
   },
   {
    "scenario": "thesis_experiment_4.yaml",
    "mode": "NO_COLLISION",
    "outcome": "finished",
-   "steps": 1140,
-   "makespan": 57.0,
-   "flowtime": 2850.0,
+   "steps": 3164,
+   "makespan": 158.2,
+   "flowtime": 7910.0,
    "finished_robots": 50,
    "robots": 50,
    "wait_time": 0.0,
@@ -3040,598 +1624,412 @@
    "collisions_with_parked": 0,
    "collision_events": [
     {
-     "time": 2.55,
+     "time": 2.1,
      "pair": "0-49",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 2.55,
+     "time": 2.1,
      "pair": "4-45",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 4.4,
+     "time": 6.55,
      "pair": "1-5",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 4.4,
+     "time": 6.55,
      "pair": "44-48",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 5.65,
+     "time": 10.95,
      "pair": "2-47",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 5.65,
+     "time": 10.95,
      "pair": "6-43",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 6.65,
+     "time": 15.4,
      "pair": "3-7",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 6.65,
+     "time": 15.4,
      "pair": "42-46",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 11.8,
-     "pair": "38-41",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 13.1,
-     "pair": "9-12",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 14.15,
-     "pair": "36-39",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 19.25,
-     "pair": "32-35",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 20.6,
-     "pair": "15-18",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 21.65,
-     "pair": "30-33",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
      "time": 27.4,
+     "pair": "38-41",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 31.85,
+     "pair": "9-12",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 36.3,
+     "pair": "36-39",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 48.3,
+     "pair": "32-35",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 52.75,
+     "pair": "15-18",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 57.2,
+     "pair": "30-33",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 69.2,
      "pair": "24-29",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 29.0,
+     "time": 73.65,
      "pair": "21-26",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 30.25,
+     "time": 78.1,
      "pair": "22-27",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 31.3,
+     "time": 82.55,
      "pair": "23-28",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 32.2,
+     "time": 87.0,
      "pair": "20-25",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 37.25,
+     "time": 98.95,
      "pair": "16-19",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 38.6,
+     "time": 103.4,
      "pair": "31-34",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 39.65,
+     "time": 107.85,
      "pair": "14-17",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 44.8,
+     "time": 119.85,
      "pair": "10-13",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 46.1,
+     "time": 124.3,
      "pair": "37-40",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 47.15,
+     "time": 128.75,
      "pair": "8-11",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 52.4,
+     "time": 140.75,
      "pair": "3-46",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 52.4,
+     "time": 140.75,
      "pair": "7-42",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 53.8,
+     "time": 145.2,
      "pair": "2-6",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 53.8,
+     "time": 145.2,
      "pair": "43-47",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 54.85,
+     "time": 149.65,
      "pair": "1-48",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 54.85,
+     "time": 149.65,
      "pair": "5-44",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 55.75,
+     "time": 154.1,
      "pair": "0-4",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 55.75,
+     "time": 154.1,
      "pair": "45-49",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     }
    ],
    "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
    "leaked_resources": null,
    "leaked_by": {},
    "parked_resources": null,
    "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
-    "0": 57.0,
-    "1": 57.0,
-    "2": 57.0,
-    "3": 57.0,
-    "4": 57.0,
-    "5": 57.0,
-    "6": 57.0,
-    "7": 57.0,
-    "8": 57.0,
-    "9": 57.0,
-    "10": 57.0,
-    "11": 57.0,
-    "12": 57.0,
-    "13": 57.0,
-    "14": 57.0,
-    "15": 57.0,
-    "16": 57.0,
-    "17": 57.0,
-    "18": 57.0,
-    "19": 57.0,
-    "20": 57.0,
-    "21": 57.0,
-    "22": 57.0,
-    "23": 57.0,
-    "24": 57.0,
-    "25": 57.0,
-    "26": 57.0,
-    "27": 57.0,
-    "28": 57.0,
-    "29": 57.0,
-    "30": 57.0,
-    "31": 57.0,
-    "32": 57.0,
-    "33": 57.0,
-    "34": 57.0,
-    "35": 57.0,
-    "36": 57.0,
-    "37": 57.0,
-    "38": 57.0,
-    "39": 57.0,
-    "40": 57.0,
-    "41": 57.0,
-    "42": 57.0,
-    "43": 57.0,
-    "44": 57.0,
-    "45": 57.0,
-    "46": 57.0,
-    "47": 57.0,
-    "48": 57.0,
-    "49": 57.0
+    "0": 158.2,
+    "1": 158.2,
+    "2": 158.2,
+    "3": 158.2,
+    "4": 158.2,
+    "5": 158.2,
+    "6": 158.2,
+    "7": 158.2,
+    "8": 158.2,
+    "9": 158.2,
+    "10": 158.2,
+    "11": 158.2,
+    "12": 158.2,
+    "13": 158.2,
+    "14": 158.2,
+    "15": 158.2,
+    "16": 158.2,
+    "17": 158.2,
+    "18": 158.2,
+    "19": 158.2,
+    "20": 158.2,
+    "21": 158.2,
+    "22": 158.2,
+    "23": 158.2,
+    "24": 158.2,
+    "25": 158.2,
+    "26": 158.2,
+    "27": 158.2,
+    "28": 158.2,
+    "29": 158.2,
+    "30": 158.2,
+    "31": 158.2,
+    "32": 158.2,
+    "33": 158.2,
+    "34": 158.2,
+    "35": 158.2,
+    "36": 158.2,
+    "37": 158.2,
+    "38": 158.2,
+    "39": 158.2,
+    "40": 158.2,
+    "41": 158.2,
+    "42": 158.2,
+    "43": 158.2,
+    "44": 158.2,
+    "45": 158.2,
+    "46": 158.2,
+    "47": 158.2,
+    "48": 158.2,
+    "49": 158.2
    },
    "unfinished": [],
-   "wall_time": 19.51
+   "wall_time": 16.68
   },
   {
    "scenario": "thesis_experiment_5.yaml",
    "mode": "DEFAULT",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 1325,
-   "makespan": 66.25,
-   "flowtime": 379.15,
+   "steps": 1919,
+   "makespan": 95.95,
+   "flowtime": 552.05,
    "finished_robots": 8,
    "robots": 8,
-   "wait_time": 139.05,
+   "wait_time": 211.7,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": null,
    "leaked_resources": 0,
    "leaked_by": {},
    "parked_resources": 0,
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 29.0,
-    "1": 34.0,
-    "2": 44.55,
-    "3": 50.0,
-    "4": 39.0,
-    "5": 55.45,
-    "6": 60.9,
-    "7": 66.25
+    "0": 79.95,
+    "1": 72.65,
+    "2": 95.95,
+    "3": 57.8,
+    "4": 42.15,
+    "5": 65.6,
+    "6": 88.15,
+    "7": 49.8
    },
    "unfinished": [],
-   "wall_time": 2.34
+   "wall_time": 0.57
   },
   {
    "scenario": "thesis_experiment_5.yaml",
-   "mode": "ONLY_OFFLINE",
+   "mode": "DYNAMIC",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 1325,
-   "makespan": 66.25,
-   "flowtime": 379.15,
+   "steps": 1919,
+   "makespan": 95.95,
+   "flowtime": 552.05,
    "finished_robots": 8,
    "robots": 8,
-   "wait_time": 139.05,
+   "wait_time": 211.7,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": {},
    "leaked_resources": 0,
    "leaked_by": {},
    "parked_resources": 0,
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 29.0,
-    "1": 34.0,
-    "2": 44.55,
-    "3": 50.0,
-    "4": 39.0,
-    "5": 55.45,
-    "6": 60.9,
-    "7": 66.25
+    "0": 79.95,
+    "1": 72.65,
+    "2": 95.95,
+    "3": 57.8,
+    "4": 42.15,
+    "5": 65.6,
+    "6": 88.15,
+    "7": 49.8
    },
    "unfinished": [],
-   "wall_time": 2.87
-  },
-  {
-   "scenario": "thesis_experiment_5.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "finished",
-   "steps": 1013,
-   "makespan": 50.65,
-   "flowtime": 323.0,
-   "finished_robots": 8,
-   "robots": 8,
-   "wait_time": 145.65,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 7,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 28.9,
-    "1": 37.6,
-    "2": 34.4,
-    "3": 45.1,
-    "4": 39.0,
-    "5": 50.65,
-    "6": 42.25,
-    "7": 45.1
-   },
-   "unfinished": [],
-   "wall_time": 1.57
-  },
-  {
-   "scenario": "thesis_experiment_5.yaml",
-   "mode": "OFFLINE_DYNAMIC",
-   "outcome": "finished",
-   "steps": 1013,
-   "makespan": 50.65,
-   "flowtime": 323.0,
-   "finished_robots": 8,
-   "robots": 8,
-   "wait_time": 145.65,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 7,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 28.9,
-    "1": 37.6,
-    "2": 34.4,
-    "3": 45.1,
-    "4": 39.0,
-    "5": 50.65,
-    "6": 42.25,
-    "7": 45.1
-   },
-   "unfinished": [],
-   "wall_time": 1.98
+   "wall_time": 0.58
   },
   {
    "scenario": "thesis_experiment_5.yaml",
    "mode": "NO_COLLISION",
    "outcome": "finished",
-   "steps": 591,
-   "makespan": 29.55,
-   "flowtime": 234.4,
+   "steps": 854,
+   "makespan": 42.7,
+   "flowtime": 338.6,
    "finished_robots": 8,
    "robots": 8,
    "wait_time": 0.0,
@@ -3639,772 +2037,476 @@
    "collisions_with_parked": 0,
    "collision_events": [
     {
-     "time": 18.6,
+     "time": 17.4,
      "pair": "2-4",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 18.6,
+     "time": 17.4,
      "pair": "3-4",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 18.6,
+     "time": 17.4,
      "pair": "5-7",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 18.6,
+     "time": 17.4,
      "pair": "6-7",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 18.85,
+     "time": 17.6,
      "pair": "0-2",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 18.85,
+     "time": 17.6,
      "pair": "1-3",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 18.85,
+     "time": 17.6,
      "pair": "1-6",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 19.3,
+     "time": 19.1,
      "pair": "0-4",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 19.3,
+     "time": 19.1,
      "pair": "1-4",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 19.3,
+     "time": 19.1,
      "pair": "1-7",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 19.6,
+     "time": 19.35,
      "pair": "3-6",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 19.65,
-     "pair": "0-1",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 19.7,
+     "time": 19.55,
      "pair": "2-3",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 19.7,
+     "time": 19.55,
      "pair": "5-6",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
      "time": 19.85,
+     "pair": "0-1",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 19.9,
      "pair": "0-3",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 19.85,
-     "pair": "0-7",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 19.85,
+     "time": 19.9,
      "pair": "1-2",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 19.85,
+     "time": 19.9,
      "pair": "1-5",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 19.85,
+     "time": 19.9,
      "pair": "3-7",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 19.85,
+     "time": 19.9,
      "pair": "4-6",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 19.85,
+     "time": 20.05,
      "pair": "4-7",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 19.95,
-     "pair": "0-6",
+     "time": 20.2,
+     "pair": "0-7",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 20.0,
-     "pair": "0-5",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 20.05,
-     "pair": "2-7",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 20.05,
-     "pair": "4-5",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 20.1,
-     "pair": "2-6",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 20.1,
-     "pair": "3-5",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
      "time": 20.25,
+     "pair": "0-6",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 20.35,
+     "pair": "2-6",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 20.35,
+     "pair": "3-5",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 20.4,
+     "pair": "0-5",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 20.4,
+     "pair": "2-7",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 20.4,
+     "pair": "4-5",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 20.6,
      "pair": "2-5",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     }
    ],
    "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
    "leaked_resources": null,
    "leaked_by": {},
    "parked_resources": null,
    "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
-    "0": 28.9,
-    "1": 28.9,
-    "2": 29.55,
-    "3": 29.55,
-    "4": 29.2,
-    "5": 29.55,
-    "6": 29.55,
-    "7": 29.2
+    "0": 41.75,
+    "1": 41.75,
+    "2": 42.7,
+    "3": 42.7,
+    "4": 42.15,
+    "5": 42.7,
+    "6": 42.7,
+    "7": 42.15
    },
    "unfinished": [],
-   "wall_time": 0.27
+   "wall_time": 0.28
   },
   {
    "scenario": "thesis_experiment_6.yaml",
    "mode": "DEFAULT",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 3388,
-   "makespan": 169.4,
-   "flowtime": 616.75,
+   "steps": 4511,
+   "makespan": 225.55,
+   "flowtime": 821.0,
    "finished_robots": 6,
    "robots": 6,
-   "wait_time": 377.8,
+   "wait_time": 484.85,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": null,
    "leaked_resources": 0,
    "leaked_by": {},
    "parked_resources": 0,
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 64.85,
-    "1": 118.6,
-    "2": 140.6,
-    "3": 169.4,
-    "4": 88.4,
-    "5": 34.9
+    "0": 225.55,
+    "1": 90.45,
+    "2": 184.25,
+    "3": 153.25,
+    "4": 118.1,
+    "5": 49.4
    },
    "unfinished": [],
-   "wall_time": 13.07
+   "wall_time": 0.79
   },
   {
    "scenario": "thesis_experiment_6.yaml",
-   "mode": "ONLY_OFFLINE",
+   "mode": "DYNAMIC",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 3388,
-   "makespan": 169.4,
-   "flowtime": 616.75,
+   "steps": 4511,
+   "makespan": 225.55,
+   "flowtime": 821.0,
    "finished_robots": 6,
    "robots": 6,
-   "wait_time": 377.8,
+   "wait_time": 484.85,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": {},
    "leaked_resources": 0,
    "leaked_by": {},
    "parked_resources": 0,
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 64.85,
-    "1": 118.6,
-    "2": 140.6,
-    "3": 169.4,
-    "4": 88.4,
-    "5": 34.9
+    "0": 225.55,
+    "1": 90.45,
+    "2": 184.25,
+    "3": 153.25,
+    "4": 118.1,
+    "5": 49.4
    },
    "unfinished": [],
-   "wall_time": 14.39
-  },
-  {
-   "scenario": "thesis_experiment_6.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "finished",
-   "steps": 3388,
-   "makespan": 169.4,
-   "flowtime": 616.75,
-   "finished_robots": 6,
-   "robots": 6,
-   "wait_time": 377.8,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 64.85,
-    "1": 118.6,
-    "2": 140.6,
-    "3": 169.4,
-    "4": 88.4,
-    "5": 34.9
-   },
-   "unfinished": [],
-   "wall_time": 12.79
-  },
-  {
-   "scenario": "thesis_experiment_6.yaml",
-   "mode": "OFFLINE_DYNAMIC",
-   "outcome": "finished",
-   "steps": 3388,
-   "makespan": 169.4,
-   "flowtime": 616.75,
-   "finished_robots": 6,
-   "robots": 6,
-   "wait_time": 377.8,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 64.85,
-    "1": 118.6,
-    "2": 140.6,
-    "3": 169.4,
-    "4": 88.4,
-    "5": 34.9
-   },
-   "unfinished": [],
-   "wall_time": 13.55
+   "wall_time": 0.83
   },
   {
    "scenario": "thesis_experiment_6.yaml",
    "mode": "NO_COLLISION",
    "outcome": "finished",
-   "steps": 852,
-   "makespan": 42.6,
-   "flowtime": 235.0,
+   "steps": 1217,
+   "makespan": 60.85,
+   "flowtime": 334.8,
    "finished_robots": 6,
    "robots": 6,
    "wait_time": 0.0,
-   "collisions": 22,
+   "collisions": 16,
    "collisions_with_parked": 0,
    "collision_events": [
     {
-     "time": 7.05,
+     "time": 9.05,
      "pair": "4-5",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 10.5,
-     "pair": "1-4",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 10.55,
-     "pair": "0-4",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 10.65,
+     "time": 14.2,
      "pair": "0-1",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 10.65,
-     "pair": "2-5",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 11.15,
+     "time": 15.6,
      "pair": "1-2",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 11.2,
-     "pair": "2-4",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 11.5,
+     "time": 15.65,
      "pair": "0-3",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 11.75,
-     "pair": "3-4",
+     "time": 16.3,
+     "pair": "2-3",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 11.85,
+     "time": 16.65,
      "pair": "0-2",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 11.85,
-     "pair": "2-3",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 11.95,
-     "pair": "0-2",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 12.35,
-     "pair": "3-5",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 19.7,
-     "pair": "2-3",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 25.1,
-     "pair": "0-3",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 27.45,
-     "pair": "4-5",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 28.65,
-     "pair": "2-4",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 29.8,
-     "pair": "3-5",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 30.45,
-     "pair": "1-2",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 31.2,
-     "pair": "0-1",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 32.65,
-     "pair": "2-3",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 33.15,
+     "time": 17.85,
      "pair": "1-3",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
+     ]
+    },
+    {
+     "time": 22.25,
+     "pair": "2-3",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 25.65,
+     "pair": "1-2",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 30.6,
+     "pair": "0-3",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 36.45,
+     "pair": "4-5",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 37.4,
+     "pair": "0-1",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 42.65,
+     "pair": "0-2",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 44.2,
+     "pair": "2-3",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 44.3,
+     "pair": "0-3",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 44.4,
+     "pair": "1-3",
+     "status": [
+      "running",
+      "running"
      ]
     }
    ],
    "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
    "leaked_resources": null,
    "leaked_by": {},
    "parked_resources": null,
    "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
-    "0": 41.95,
-    "1": 42.6,
-    "2": 38.65,
-    "3": 41.7,
-    "4": 35.2,
-    "5": 34.9
+    "0": 59.95,
+    "1": 60.85,
+    "2": 55.15,
+    "3": 59.45,
+    "4": 50.0,
+    "5": 49.4
    },
    "unfinished": [],
    "wall_time": 0.21
@@ -4412,1031 +2514,72 @@
   {
    "scenario": "three_agvs.yaml",
    "mode": "DEFAULT",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 666,
-   "makespan": 33.3,
-   "flowtime": 74.1,
+   "steps": 1217,
+   "makespan": 60.85,
+   "flowtime": 115.6,
    "finished_robots": 3,
    "robots": 3,
-   "wait_time": 16.55,
+   "wait_time": 12.2,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": null,
    "leaked_resources": 0,
    "leaked_by": {},
    "parked_resources": 0,
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 33.3,
-    "1": 29.1,
-    "2": 11.7
+    "0": 60.85,
+    "1": 37.45,
+    "2": 17.3
    },
    "unfinished": [],
-   "wall_time": 0.24
+   "wall_time": 0.14
   },
   {
    "scenario": "three_agvs.yaml",
-   "mode": "ONLY_OFFLINE",
+   "mode": "DYNAMIC",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 666,
-   "makespan": 33.3,
-   "flowtime": 74.1,
+   "steps": 1217,
+   "makespan": 60.85,
+   "flowtime": 115.6,
    "finished_robots": 3,
    "robots": 3,
-   "wait_time": 16.55,
+   "wait_time": 12.2,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": {},
    "leaked_resources": 0,
    "leaked_by": {},
    "parked_resources": 0,
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 33.3,
-    "1": 29.1,
-    "2": 11.7
+    "0": 60.85,
+    "1": 37.45,
+    "2": 17.3
    },
    "unfinished": [],
-   "wall_time": 3.19
-  },
-  {
-   "scenario": "three_agvs.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "finished",
-   "steps": 666,
-   "makespan": 33.3,
-   "flowtime": 74.1,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 16.55,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 33.3,
-    "1": 29.1,
-    "2": 11.7
-   },
-   "unfinished": [],
-   "wall_time": 0.25
-  },
-  {
-   "scenario": "three_agvs.yaml",
-   "mode": "OFFLINE_DYNAMIC",
-   "outcome": "finished",
-   "steps": 666,
-   "makespan": 33.3,
-   "flowtime": 74.1,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 16.55,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 33.3,
-    "1": 29.1,
-    "2": 11.7
-   },
-   "unfinished": [],
-   "wall_time": 2.97
+   "wall_time": 0.12
   },
   {
    "scenario": "three_agvs.yaml",
    "mode": "NO_COLLISION",
    "outcome": "finished",
-   "steps": 554,
-   "makespan": 27.7,
-   "flowtime": 55.9,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 0.0,
-   "collisions": 2,
-   "collisions_with_parked": 0,
-   "collision_events": [
-    {
-     "time": 7.3,
-     "pair": "0-2",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 7.7,
-     "pair": "1-2",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    }
-   ],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": null,
-   "leaked_by": {},
-   "parked_resources": null,
-   "parked_by": {},
-   "double_held_steps": null,
-   "finish_times": {
-    "0": 27.7,
-    "1": 16.5,
-    "2": 11.7
-   },
-   "unfinished": [],
-   "wall_time": 0.04
-  },
-  {
-   "scenario": "three_agvs_star.yaml",
-   "mode": "DEFAULT",
-   "outcome": "finished",
-   "steps": 670,
-   "makespan": 33.5,
-   "flowtime": 83.4,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 15.65,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 19.1,
-    "1": 30.8,
-    "2": 33.5
-   },
-   "unfinished": [],
-   "wall_time": 0.25
-  },
-  {
-   "scenario": "three_agvs_star.yaml",
-   "mode": "ONLY_OFFLINE",
-   "outcome": "finished",
-   "steps": 670,
-   "makespan": 33.5,
-   "flowtime": 83.4,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 15.65,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 19.1,
-    "1": 30.8,
-    "2": 33.5
-   },
-   "unfinished": [],
-   "wall_time": 1.28
-  },
-  {
-   "scenario": "three_agvs_star.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "finished",
-   "steps": 577,
-   "makespan": 28.85,
-   "flowtime": 73.1,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 10.65,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 1,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 19.1,
-    "1": 28.85,
-    "2": 25.15
-   },
-   "unfinished": [],
-   "wall_time": 0.2
-  },
-  {
-   "scenario": "three_agvs_star.yaml",
-   "mode": "OFFLINE_DYNAMIC",
-   "outcome": "finished",
-   "steps": 577,
-   "makespan": 28.85,
-   "flowtime": 73.1,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 10.65,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 1,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 19.1,
-    "1": 28.85,
-    "2": 25.15
-   },
-   "unfinished": [],
-   "wall_time": 1.32
-  },
-  {
-   "scenario": "three_agvs_star.yaml",
-   "mode": "NO_COLLISION",
-   "outcome": "finished",
-   "steps": 444,
-   "makespan": 22.2,
-   "flowtime": 61.65,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 0.0,
-   "collisions": 2,
-   "collisions_with_parked": 0,
-   "collision_events": [
-    {
-     "time": 5.95,
-     "pair": "1-2",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 9.55,
-     "pair": "0-1",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    }
-   ],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": null,
-   "leaked_by": {},
-   "parked_resources": null,
-   "parked_by": {},
-   "double_held_steps": null,
-   "finish_times": {
-    "0": 18.95,
-    "1": 20.5,
-    "2": 22.2
-   },
-   "unfinished": [],
-   "wall_time": 0.03
-  },
-  {
-   "scenario": "three_circles.yaml",
-   "mode": "DEFAULT",
-   "outcome": "finished",
-   "steps": 754,
-   "makespan": 37.7,
-   "flowtime": 79.75,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 17.2,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 37.7,
-    "1": 28.75,
-    "2": 13.3
-   },
-   "unfinished": [],
-   "wall_time": 0.25
-  },
-  {
-   "scenario": "three_circles.yaml",
-   "mode": "ONLY_OFFLINE",
-   "outcome": "finished",
-   "steps": 754,
-   "makespan": 37.7,
-   "flowtime": 79.75,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 17.2,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 37.7,
-    "1": 28.75,
-    "2": 13.3
-   },
-   "unfinished": [],
-   "wall_time": 1.07
-  },
-  {
-   "scenario": "three_circles.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "finished",
-   "steps": 754,
-   "makespan": 37.7,
-   "flowtime": 79.75,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 17.2,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 37.7,
-    "1": 28.75,
-    "2": 13.3
-   },
-   "unfinished": [],
-   "wall_time": 0.25
-  },
-  {
-   "scenario": "three_circles.yaml",
-   "mode": "OFFLINE_DYNAMIC",
-   "outcome": "finished",
-   "steps": 754,
-   "makespan": 37.7,
-   "flowtime": 79.75,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 17.2,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 37.7,
-    "1": 28.75,
-    "2": 13.3
-   },
-   "unfinished": [],
-   "wall_time": 1.05
-  },
-  {
-   "scenario": "three_circles.yaml",
-   "mode": "NO_COLLISION",
-   "outcome": "finished",
-   "steps": 620,
-   "makespan": 31.0,
-   "flowtime": 61.65,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 0.0,
-   "collisions": 2,
-   "collisions_with_parked": 0,
-   "collision_events": [
-    {
-     "time": 6.4,
-     "pair": "0-2",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 7.15,
-     "pair": "1-2",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    }
-   ],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": null,
-   "leaked_by": {},
-   "parked_resources": null,
-   "parked_by": {},
-   "double_held_steps": null,
-   "finish_times": {
-    "0": 31.0,
-    "1": 17.35,
-    "2": 13.3
-   },
-   "unfinished": [],
-   "wall_time": 0.04
-  },
-  {
-   "scenario": "three_robots_close_paths copy.yaml",
-   "mode": "DEFAULT",
-   "outcome": "finished",
-   "steps": 579,
-   "makespan": 28.95,
-   "flowtime": 54.6,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 2.7,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 25.65,
-    "1": 28.95
-   },
-   "unfinished": [],
-   "wall_time": 0.06
-  },
-  {
-   "scenario": "three_robots_close_paths copy.yaml",
-   "mode": "ONLY_OFFLINE",
-   "outcome": "finished",
-   "steps": 579,
-   "makespan": 28.95,
-   "flowtime": 54.6,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 2.7,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 25.65,
-    "1": 28.95
-   },
-   "unfinished": [],
-   "wall_time": 0.35
-  },
-  {
-   "scenario": "three_robots_close_paths copy.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "finished",
-   "steps": 579,
-   "makespan": 28.95,
-   "flowtime": 54.6,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 2.7,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 25.65,
-    "1": 28.95
-   },
-   "unfinished": [],
-   "wall_time": 0.06
-  },
-  {
-   "scenario": "three_robots_close_paths copy.yaml",
-   "mode": "OFFLINE_DYNAMIC",
-   "outcome": "finished",
-   "steps": 579,
-   "makespan": 28.95,
-   "flowtime": 54.6,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 2.7,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 25.65,
-    "1": 28.95
-   },
-   "unfinished": [],
-   "wall_time": 0.34
-  },
-  {
-   "scenario": "three_robots_close_paths copy.yaml",
-   "mode": "NO_COLLISION",
-   "outcome": "finished",
-   "steps": 505,
-   "makespan": 25.25,
-   "flowtime": 50.05,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 0.0,
-   "collisions": 1,
-   "collisions_with_parked": 0,
-   "collision_events": [
-    {
-     "time": 18.4,
-     "pair": "0-1",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    }
-   ],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": null,
-   "leaked_by": {},
-   "parked_resources": null,
-   "parked_by": {},
-   "double_held_steps": null,
-   "finish_times": {
-    "0": 25.25,
-    "1": 24.8
-   },
-   "unfinished": [],
-   "wall_time": 0.02
-  },
-  {
-   "scenario": "three_robots_close_paths.yaml",
-   "mode": "DEFAULT",
-   "outcome": "finished",
-   "steps": 579,
-   "makespan": 28.95,
-   "flowtime": 52.85,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 2.7,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 28.95,
-    "1": 23.9
-   },
-   "unfinished": [],
-   "wall_time": 0.06
-  },
-  {
-   "scenario": "three_robots_close_paths.yaml",
-   "mode": "ONLY_OFFLINE",
-   "outcome": "finished",
-   "steps": 579,
-   "makespan": 28.95,
-   "flowtime": 52.85,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 2.7,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 28.95,
-    "1": 23.9
-   },
-   "unfinished": [],
-   "wall_time": 0.65
-  },
-  {
-   "scenario": "three_robots_close_paths.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "finished",
-   "steps": 579,
-   "makespan": 28.95,
-   "flowtime": 52.85,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 2.7,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 28.95,
-    "1": 23.9
-   },
-   "unfinished": [],
-   "wall_time": 0.07
-  },
-  {
-   "scenario": "three_robots_close_paths.yaml",
-   "mode": "OFFLINE_DYNAMIC",
-   "outcome": "finished",
-   "steps": 579,
-   "makespan": 28.95,
-   "flowtime": 52.85,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 2.7,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 28.95,
-    "1": 23.9
-   },
-   "unfinished": [],
-   "wall_time": 0.7
-  },
-  {
-   "scenario": "three_robots_close_paths.yaml",
-   "mode": "NO_COLLISION",
-   "outcome": "finished",
-   "steps": 474,
-   "makespan": 23.7,
-   "flowtime": 47.0,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 0.0,
-   "collisions": 2,
-   "collisions_with_parked": 0,
-   "collision_events": [
-    {
-     "time": 5.0,
-     "pair": "0-1",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 16.95,
-     "pair": "0-1",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    }
-   ],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": null,
-   "leaked_by": {},
-   "parked_resources": null,
-   "parked_by": {},
-   "double_held_steps": null,
-   "finish_times": {
-    "0": 23.7,
-    "1": 23.3
-   },
-   "unfinished": [],
-   "wall_time": 0.02
-  },
-  {
-   "scenario": "twisted_path_1.yaml",
-   "mode": "DEFAULT",
-   "outcome": "finished",
-   "steps": 1433,
-   "makespan": 71.65,
-   "flowtime": 194.9,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 41.2,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 71.65,
-    "1": 65.65,
-    "2": 57.6
-   },
-   "unfinished": [],
-   "wall_time": 1.14
-  },
-  {
-   "scenario": "twisted_path_1.yaml",
-   "mode": "ONLY_OFFLINE",
-   "outcome": "finished",
-   "steps": 1256,
-   "makespan": 62.8,
-   "flowtime": 170.25,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 11.2,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 54.5,
-    "1": 62.8,
-    "2": 52.95
-   },
-   "unfinished": [],
-   "wall_time": 2.93
-  },
-  {
-   "scenario": "twisted_path_1.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "finished",
-   "steps": 1115,
-   "makespan": 55.75,
-   "flowtime": 160.65,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 25.6,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 3,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 55.75,
-    "1": 53.8,
-    "2": 51.1
-   },
-   "unfinished": [],
-   "wall_time": 0.77
-  },
-  {
-   "scenario": "twisted_path_1.yaml",
-   "mode": "OFFLINE_DYNAMIC",
-   "outcome": "finished",
-   "steps": 1119,
-   "makespan": 55.95,
-   "flowtime": 158.5,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 11.2,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 2,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 55.95,
-    "1": 53.95,
-    "2": 48.6
-   },
-   "unfinished": [],
-   "wall_time": 2.96
-  },
-  {
-   "scenario": "twisted_path_1.yaml",
-   "mode": "NO_COLLISION",
-   "outcome": "finished",
-   "steps": 1065,
-   "makespan": 53.25,
-   "flowtime": 143.25,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 0.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": null,
-   "leaked_by": {},
-   "parked_resources": null,
-   "parked_by": {},
-   "double_held_steps": null,
-   "finish_times": {
-    "0": 53.25,
-    "1": 48.65,
-    "2": 41.35
-   },
-   "unfinished": [],
-   "wall_time": 0.08
-  },
-  {
-   "scenario": "twisted_path_1_new.yaml",
-   "mode": "DEFAULT",
-   "outcome": "finished",
-   "steps": 1036,
-   "makespan": 51.8,
-   "flowtime": 145.15,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 7.15,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 51.8,
-    "1": 46.9,
-    "2": 46.45
-   },
-   "unfinished": [],
-   "wall_time": 0.54
-  },
-  {
-   "scenario": "twisted_path_1_new.yaml",
-   "mode": "ONLY_OFFLINE",
-   "outcome": "finished",
-   "steps": 1070,
-   "makespan": 53.5,
-   "flowtime": 149.7,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 5.35,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 49.25,
-    "1": 53.5,
-    "2": 46.95
-   },
-   "unfinished": [],
-   "wall_time": 1.91
-  },
-  {
-   "scenario": "twisted_path_1_new.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "finished",
-   "steps": 1029,
-   "makespan": 51.45,
-   "flowtime": 140.85,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 15.25,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 2,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 51.45,
-    "1": 46.9,
-    "2": 42.5
-   },
-   "unfinished": [],
-   "wall_time": 0.48
-  },
-  {
-   "scenario": "twisted_path_1_new.yaml",
-   "mode": "OFFLINE_DYNAMIC",
-   "outcome": "finished",
-   "steps": 1008,
-   "makespan": 50.4,
-   "flowtime": 141.7,
-   "finished_robots": 3,
-   "robots": 3,
-   "wait_time": 5.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 1,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 48.05,
-    "1": 50.4,
-    "2": 43.25
-   },
-   "unfinished": [],
-   "wall_time": 1.87
-  },
-  {
-   "scenario": "twisted_path_1_new.yaml",
-   "mode": "NO_COLLISION",
-   "outcome": "finished",
-   "steps": 957,
-   "makespan": 47.85,
-   "flowtime": 131.75,
+   "steps": 1168,
+   "makespan": 58.4,
+   "flowtime": 102.9,
    "finished_robots": 3,
    "robots": 3,
    "wait_time": 0.0,
@@ -5444,668 +2587,854 @@
    "collisions_with_parked": 0,
    "collision_events": [
     {
-     "time": 14.4,
+     "time": 11.8,
      "pair": "0-2",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 33.5,
-     "pair": "1-2",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 34.15,
-     "pair": "0-2",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    }
-   ],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": null,
-   "leaked_by": {},
-   "parked_resources": null,
-   "parked_by": {},
-   "double_held_steps": null,
-   "finish_times": {
-    "0": 47.85,
-    "1": 46.6,
-    "2": 37.3
-   },
-   "unfinished": [],
-   "wall_time": 0.07
-  },
-  {
-   "scenario": "twisted_path_2.yaml",
-   "mode": "DEFAULT",
-   "outcome": "finished",
-   "steps": 2348,
-   "makespan": 117.4,
-   "flowtime": 361.85,
-   "finished_robots": 5,
-   "robots": 5,
-   "wait_time": 139.95,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 117.4,
-    "1": 46.5,
-    "2": 45.45,
-    "3": 62.35,
-    "4": 90.15
-   },
-   "unfinished": [],
-   "wall_time": 5.05
-  },
-  {
-   "scenario": "twisted_path_2.yaml",
-   "mode": "ONLY_OFFLINE",
-   "outcome": "finished",
-   "steps": 2348,
-   "makespan": 117.4,
-   "flowtime": 361.85,
-   "finished_robots": 5,
-   "robots": 5,
-   "wait_time": 139.95,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 117.4,
-    "1": 46.5,
-    "2": 45.45,
-    "3": 62.35,
-    "4": 90.15
-   },
-   "unfinished": [],
-   "wall_time": 19.42
-  },
-  {
-   "scenario": "twisted_path_2.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "finished",
-   "steps": 2252,
-   "makespan": 112.6,
-   "flowtime": 356.0,
-   "finished_robots": 5,
-   "robots": 5,
-   "wait_time": 147.65,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 3,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 112.6,
-    "1": 48.95,
-    "2": 45.45,
-    "3": 62.35,
-    "4": 86.65
-   },
-   "unfinished": [],
-   "wall_time": 5.12
-  },
-  {
-   "scenario": "twisted_path_2.yaml",
-   "mode": "OFFLINE_DYNAMIC",
-   "outcome": "finished",
-   "steps": 2252,
-   "makespan": 112.6,
-   "flowtime": 356.0,
-   "finished_robots": 5,
-   "robots": 5,
-   "wait_time": 147.65,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 3,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 112.6,
-    "1": 48.95,
-    "2": 45.45,
-    "3": 62.35,
-    "4": 86.65
-   },
-   "unfinished": [],
-   "wall_time": 19.52
-  },
-  {
-   "scenario": "twisted_path_2.yaml",
-   "mode": "NO_COLLISION",
-   "outcome": "finished",
-   "steps": 1048,
-   "makespan": 52.4,
-   "flowtime": 210.45,
-   "finished_robots": 5,
-   "robots": 5,
-   "wait_time": 0.0,
-   "collisions": 4,
-   "collisions_with_parked": 0,
-   "collision_events": [
-    {
-     "time": 7.1,
-     "pair": "3-4",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
      "time": 11.85,
-     "pair": "1-3",
+     "pair": "1-2",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     },
     {
-     "time": 21.15,
-     "pair": "1-3",
+     "time": 13.2,
+     "pair": "0-1",
      "status": [
       "running",
       "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 36.35,
-     "pair": "2-4",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     }
    ],
    "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
    "leaked_resources": null,
    "leaked_by": {},
    "parked_resources": null,
    "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
-    "0": 52.4,
-    "1": 46.35,
-    "2": 38.65,
-    "3": 31.75,
-    "4": 41.3
-   },
-   "unfinished": [],
-   "wall_time": 0.17
-  },
-  {
-   "scenario": "twisted_single.yaml",
-   "mode": "DEFAULT",
-   "outcome": "finished",
-   "steps": 1876,
-   "makespan": 93.8,
-   "flowtime": 93.8,
-   "finished_robots": 1,
-   "robots": 1,
-   "wait_time": 0.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 93.8
-   },
-   "unfinished": [],
-   "wall_time": 0.03
-  },
-  {
-   "scenario": "twisted_single.yaml",
-   "mode": "ONLY_OFFLINE",
-   "outcome": "finished",
-   "steps": 1876,
-   "makespan": 93.8,
-   "flowtime": 93.8,
-   "finished_robots": 1,
-   "robots": 1,
-   "wait_time": 0.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 93.8
-   },
-   "unfinished": [],
-   "wall_time": 0.03
-  },
-  {
-   "scenario": "twisted_single.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "finished",
-   "steps": 1876,
-   "makespan": 93.8,
-   "flowtime": 93.8,
-   "finished_robots": 1,
-   "robots": 1,
-   "wait_time": 0.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 93.8
-   },
-   "unfinished": [],
-   "wall_time": 0.03
-  },
-  {
-   "scenario": "twisted_single.yaml",
-   "mode": "OFFLINE_DYNAMIC",
-   "outcome": "finished",
-   "steps": 1876,
-   "makespan": 93.8,
-   "flowtime": 93.8,
-   "finished_robots": 1,
-   "robots": 1,
-   "wait_time": 0.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 93.8
-   },
-   "unfinished": [],
-   "wall_time": 0.03
-  },
-  {
-   "scenario": "twisted_single.yaml",
-   "mode": "NO_COLLISION",
-   "outcome": "finished",
-   "steps": 1876,
-   "makespan": 93.8,
-   "flowtime": 93.8,
-   "finished_robots": 1,
-   "robots": 1,
-   "wait_time": 0.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": null,
-   "leaked_by": {},
-   "parked_resources": null,
-   "parked_by": {},
-   "double_held_steps": null,
-   "finish_times": {
-    "0": 93.8
-   },
-   "unfinished": [],
-   "wall_time": 0.02
-  },
-  {
-   "scenario": "two_circles.yaml",
-   "mode": "DEFAULT",
-   "outcome": "finished",
-   "steps": 620,
-   "makespan": 31.0,
-   "flowtime": 51.05,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 1.95,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 31.0,
-    "1": 20.05
+    "0": 58.4,
+    "1": 27.2,
+    "2": 17.3
    },
    "unfinished": [],
    "wall_time": 0.07
   },
   {
-   "scenario": "two_circles.yaml",
-   "mode": "ONLY_OFFLINE",
+   "scenario": "three_agvs_star.yaml",
+   "mode": "DEFAULT",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 620,
-   "makespan": 31.0,
-   "flowtime": 51.05,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 1.95,
+   "steps": 1132,
+   "makespan": 56.6,
+   "flowtime": 151.2,
+   "finished_robots": 3,
+   "robots": 3,
+   "wait_time": 14.25,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": null,
    "leaked_resources": 0,
    "leaked_by": {},
    "parked_resources": 0,
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 31.0,
-    "1": 20.05
+    "0": 41.4,
+    "1": 56.6,
+    "2": 53.2
    },
    "unfinished": [],
-   "wall_time": 0.3
+   "wall_time": 0.1
   },
   {
-   "scenario": "two_circles.yaml",
-   "mode": "ONLY_ONLINE",
+   "scenario": "three_agvs_star.yaml",
+   "mode": "DYNAMIC",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 620,
-   "makespan": 31.0,
-   "flowtime": 51.05,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 1.95,
+   "steps": 1132,
+   "makespan": 56.6,
+   "flowtime": 151.2,
+   "finished_robots": 3,
+   "robots": 3,
+   "wait_time": 14.25,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": {},
    "leaked_resources": 0,
    "leaked_by": {},
    "parked_resources": 0,
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 31.0,
-    "1": 20.05
+    "0": 41.4,
+    "1": 56.6,
+    "2": 53.2
    },
    "unfinished": [],
-   "wall_time": 0.07
+   "wall_time": 0.12
   },
   {
-   "scenario": "two_circles.yaml",
-   "mode": "OFFLINE_DYNAMIC",
-   "outcome": "finished",
-   "steps": 620,
-   "makespan": 31.0,
-   "flowtime": 51.05,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 1.95,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 31.0,
-    "1": 20.05
-   },
-   "unfinished": [],
-   "wall_time": 0.31
-  },
-  {
-   "scenario": "two_circles.yaml",
+   "scenario": "three_agvs_star.yaml",
    "mode": "NO_COLLISION",
    "outcome": "finished",
-   "steps": 620,
-   "makespan": 31.0,
-   "flowtime": 48.35,
-   "finished_robots": 2,
-   "robots": 2,
+   "steps": 1022,
+   "makespan": 51.1,
+   "flowtime": 136.5,
+   "finished_robots": 3,
+   "robots": 3,
    "wait_time": 0.0,
-   "collisions": 0,
+   "collisions": 1,
    "collisions_with_parked": 0,
-   "collision_events": [],
+   "collision_events": [
+    {
+     "time": 18.15,
+     "pair": "0-1",
+     "status": [
+      "running",
+      "running"
+     ]
+    }
+   ],
    "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
    "leaked_resources": null,
    "leaked_by": {},
    "parked_resources": null,
    "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
-    "0": 31.0,
-    "1": 17.35
+    "0": 41.4,
+    "1": 44.0,
+    "2": 51.1
    },
    "unfinished": [],
-   "wall_time": 0.03
+   "wall_time": 0.08
   },
   {
-   "scenario": "two_parabolas.yaml",
+   "scenario": "three_circles.yaml",
    "mode": "DEFAULT",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 717,
-   "makespan": 35.85,
-   "flowtime": 66.65,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 1.7,
+   "steps": 1743,
+   "makespan": 87.15,
+   "flowtime": 161.6,
+   "finished_robots": 3,
+   "robots": 3,
+   "wait_time": 17.5,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": null,
    "leaked_resources": 0,
    "leaked_by": {},
    "parked_resources": 0,
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 30.8,
-    "1": 35.85
+    "0": 87.15,
+    "1": 49.9,
+    "2": 24.55
    },
    "unfinished": [],
-   "wall_time": 0.09
+   "wall_time": 0.14
   },
   {
-   "scenario": "two_parabolas.yaml",
-   "mode": "ONLY_OFFLINE",
+   "scenario": "three_circles.yaml",
+   "mode": "DYNAMIC",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 717,
-   "makespan": 35.85,
-   "flowtime": 66.65,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 1.7,
+   "steps": 1743,
+   "makespan": 87.15,
+   "flowtime": 161.6,
+   "finished_robots": 3,
+   "robots": 3,
+   "wait_time": 17.5,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": {},
    "leaked_resources": 0,
    "leaked_by": {},
    "parked_resources": 0,
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 30.8,
-    "1": 35.85
+    "0": 87.15,
+    "1": 49.9,
+    "2": 24.55
    },
    "unfinished": [],
-   "wall_time": 0.64
+   "wall_time": 0.18
   },
   {
-   "scenario": "two_parabolas.yaml",
-   "mode": "ONLY_ONLINE",
+   "scenario": "three_circles.yaml",
+   "mode": "NO_COLLISION",
    "outcome": "finished",
-   "steps": 717,
-   "makespan": 35.85,
-   "flowtime": 66.65,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 1.7,
-   "collisions": 0,
+   "steps": 1658,
+   "makespan": 82.9,
+   "flowtime": 143.6,
+   "finished_robots": 3,
+   "robots": 3,
+   "wait_time": 0.0,
+   "collisions": 3,
    "collisions_with_parked": 0,
-   "collision_events": [],
+   "collision_events": [
+    {
+     "time": 13.8,
+     "pair": "0-2",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 14.05,
+     "pair": "1-2",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 14.6,
+     "pair": "0-1",
+     "status": [
+      "running",
+      "running"
+     ]
+    }
+   ],
    "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
+   "leaked_resources": null,
    "leaked_by": {},
-   "parked_resources": 0,
+   "parked_resources": null,
    "parked_by": {},
-   "double_held_steps": 0,
+   "double_held_steps": null,
    "finish_times": {
-    "0": 30.8,
-    "1": 35.85
+    "0": 82.9,
+    "1": 36.15,
+    "2": 24.55
    },
    "unfinished": [],
    "wall_time": 0.11
   },
   {
-   "scenario": "two_parabolas.yaml",
-   "mode": "OFFLINE_DYNAMIC",
+   "scenario": "three_robots_close_paths.yaml",
+   "mode": "DEFAULT",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 717,
-   "makespan": 35.85,
-   "flowtime": 66.65,
+   "steps": 740,
+   "makespan": 37.0,
+   "flowtime": 68.95,
    "finished_robots": 2,
    "robots": 2,
-   "wait_time": 1.7,
+   "wait_time": 3.7,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": null,
    "leaked_resources": 0,
    "leaked_by": {},
    "parked_resources": 0,
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 30.8,
-    "1": 35.85
+    "0": 37.0,
+    "1": 31.95
    },
    "unfinished": [],
-   "wall_time": 0.61
+   "wall_time": 0.05
   },
   {
-   "scenario": "two_parabolas.yaml",
-   "mode": "NO_COLLISION",
+   "scenario": "three_robots_close_paths.yaml",
+   "mode": "DYNAMIC",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 633,
-   "makespan": 31.65,
-   "flowtime": 62.1,
+   "steps": 740,
+   "makespan": 37.0,
+   "flowtime": 68.95,
    "finished_robots": 2,
    "robots": 2,
-   "wait_time": 0.0,
+   "wait_time": 3.7,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": {},
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 37.0,
+    "1": 31.95
+   },
+   "unfinished": [],
+   "wall_time": 0.04
+  },
+  {
+   "scenario": "three_robots_close_paths.yaml",
+   "mode": "NO_COLLISION",
+   "outcome": "finished",
+   "steps": 656,
+   "makespan": 32.8,
+   "flowtime": 64.75,
+   "finished_robots": 2,
+   "robots": 2,
+   "wait_time": 0.0,
+   "collisions": 2,
+   "collisions_with_parked": 0,
+   "collision_events": [
+    {
+     "time": 6.85,
+     "pair": "0-1",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 24.1,
+     "pair": "0-1",
+     "status": [
+      "running",
+      "running"
+     ]
+    }
+   ],
+   "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
    "leaked_resources": null,
    "leaked_by": {},
    "parked_resources": null,
    "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
-    "0": 30.45,
-    "1": 31.65
+    "0": 32.8,
+    "1": 31.95
    },
    "unfinished": [],
-   "wall_time": 0.02
+   "wall_time": 0.04
   },
   {
-   "scenario": "two_parabolas_2.yaml",
+   "scenario": "twisted_path_1_new.yaml",
    "mode": "DEFAULT",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 8665,
-   "makespan": 433.25,
-   "flowtime": 863.55,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 413.6,
+   "steps": 3027,
+   "makespan": 151.35,
+   "flowtime": 420.45,
+   "finished_robots": 3,
+   "robots": 3,
+   "wait_time": 18.25,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": null,
    "leaked_resources": 0,
    "leaked_by": {},
    "parked_resources": 0,
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 433.25,
-    "1": 430.3
+    "0": 151.35,
+    "1": 142.1,
+    "2": 127.0
    },
    "unfinished": [],
-   "wall_time": 2.05
+   "wall_time": 0.36
   },
   {
-   "scenario": "two_parabolas_2.yaml",
-   "mode": "ONLY_OFFLINE",
+   "scenario": "twisted_path_1_new.yaml",
+   "mode": "DYNAMIC",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 520,
-   "makespan": 26.0,
-   "flowtime": 41.6,
+   "steps": 3027,
+   "makespan": 151.35,
+   "flowtime": 420.45,
+   "finished_robots": 3,
+   "robots": 3,
+   "wait_time": 18.25,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": {},
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 151.35,
+    "1": 142.1,
+    "2": 127.0
+   },
+   "unfinished": [],
+   "wall_time": 0.37
+  },
+  {
+   "scenario": "twisted_path_1_new.yaml",
+   "mode": "NO_COLLISION",
+   "outcome": "finished",
+   "steps": 2961,
+   "makespan": 148.05,
+   "flowtime": 401.05,
+   "finished_robots": 3,
+   "robots": 3,
+   "wait_time": 0.0,
+   "collisions": 1,
+   "collisions_with_parked": 0,
+   "collision_events": [
+    {
+     "time": 99.15,
+     "pair": "0-2",
+     "status": [
+      "running",
+      "running"
+     ]
+    }
+   ],
+   "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
+   "leaked_resources": null,
+   "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
+   "double_held_steps": null,
+   "finish_times": {
+    "0": 148.05,
+    "1": 142.1,
+    "2": 110.9
+   },
+   "unfinished": [],
+   "wall_time": 0.23
+  },
+  {
+   "scenario": "twisted_path_2.yaml",
+   "mode": "DEFAULT",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
+   "outcome": "finished",
+   "steps": 4344,
+   "makespan": 217.2,
+   "flowtime": 867.65,
+   "finished_robots": 5,
+   "robots": 5,
+   "wait_time": 227.45,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": null,
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 217.2,
+    "1": 183.7,
+    "2": 166.25,
+    "3": 168.5,
+    "4": 132.0
+   },
+   "unfinished": [],
+   "wall_time": 1.1
+  },
+  {
+   "scenario": "twisted_path_2.yaml",
+   "mode": "DYNAMIC",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
+   "outcome": "finished",
+   "steps": 4344,
+   "makespan": 217.2,
+   "flowtime": 867.65,
+   "finished_robots": 5,
+   "robots": 5,
+   "wait_time": 227.45,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": {},
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 217.2,
+    "1": 183.7,
+    "2": 166.25,
+    "3": 168.5,
+    "4": 132.0
+   },
+   "unfinished": [],
+   "wall_time": 0.92
+  },
+  {
+   "scenario": "twisted_path_2.yaml",
+   "mode": "NO_COLLISION",
+   "outcome": "finished",
+   "steps": 3260,
+   "makespan": 163.0,
+   "flowtime": 637.6,
+   "finished_robots": 5,
+   "robots": 5,
+   "wait_time": 0.0,
+   "collisions": 5,
+   "collisions_with_parked": 0,
+   "collision_events": [
+    {
+     "time": 18.35,
+     "pair": "3-4",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 26.8,
+     "pair": "2-4",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 45.35,
+     "pair": "0-2",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 59.3,
+     "pair": "1-3",
+     "status": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "time": 105.95,
+     "pair": "2-4",
+     "status": [
+      "running",
+      "running"
+     ]
+    }
+   ],
+   "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
+   "leaked_resources": null,
+   "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
+   "double_held_steps": null,
+   "finish_times": {
+    "0": 163.0,
+    "1": 142.45,
+    "2": 113.95,
+    "3": 94.35,
+    "4": 123.85
+   },
+   "unfinished": [],
+   "wall_time": 0.46
+  },
+  {
+   "scenario": "twisted_single.yaml",
+   "mode": "DEFAULT",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
+   "outcome": "finished",
+   "steps": 3398,
+   "makespan": 169.9,
+   "flowtime": 169.9,
+   "finished_robots": 1,
+   "robots": 1,
+   "wait_time": 0.0,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": null,
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 169.9
+   },
+   "unfinished": [],
+   "wall_time": 0.06
+  },
+  {
+   "scenario": "twisted_single.yaml",
+   "mode": "DYNAMIC",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
+   "outcome": "finished",
+   "steps": 3398,
+   "makespan": 169.9,
+   "flowtime": 169.9,
+   "finished_robots": 1,
+   "robots": 1,
+   "wait_time": 0.0,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": {},
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 169.9
+   },
+   "unfinished": [],
+   "wall_time": 0.06
+  },
+  {
+   "scenario": "twisted_single.yaml",
+   "mode": "NO_COLLISION",
+   "outcome": "finished",
+   "steps": 3398,
+   "makespan": 169.9,
+   "flowtime": 169.9,
+   "finished_robots": 1,
+   "robots": 1,
+   "wait_time": 0.0,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
+   "leaked_resources": null,
+   "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
+   "double_held_steps": null,
+   "finish_times": {
+    "0": 169.9
+   },
+   "unfinished": [],
+   "wall_time": 0.05
+  },
+  {
+   "scenario": "two_circles.yaml",
+   "mode": "DEFAULT",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
+   "outcome": "finished",
+   "steps": 1722,
+   "makespan": 86.1,
+   "flowtime": 122.25,
+   "finished_robots": 2,
+   "robots": 2,
+   "wait_time": 2.9,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": null,
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 86.1,
+    "1": 36.15
+   },
+   "unfinished": [],
+   "wall_time": 0.09
+  },
+  {
+   "scenario": "two_circles.yaml",
+   "mode": "DYNAMIC",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
+   "outcome": "finished",
+   "steps": 1722,
+   "makespan": 86.1,
+   "flowtime": 122.25,
+   "finished_robots": 2,
+   "robots": 2,
+   "wait_time": 2.9,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": {},
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 86.1,
+    "1": 36.15
+   },
+   "unfinished": [],
+   "wall_time": 0.11
+  },
+  {
+   "scenario": "two_circles.yaml",
+   "mode": "NO_COLLISION",
+   "outcome": "finished",
+   "steps": 1658,
+   "makespan": 82.9,
+   "flowtime": 119.05,
+   "finished_robots": 2,
+   "robots": 2,
+   "wait_time": 0.0,
+   "collisions": 1,
+   "collisions_with_parked": 0,
+   "collision_events": [
+    {
+     "time": 14.6,
+     "pair": "0-1",
+     "status": [
+      "running",
+      "running"
+     ]
+    }
+   ],
+   "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
+   "leaked_resources": null,
+   "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
+   "double_held_steps": null,
+   "finish_times": {
+    "0": 82.9,
+    "1": 36.15
+   },
+   "unfinished": [],
+   "wall_time": 0.07
+  },
+  {
+   "scenario": "two_parabolas.yaml",
+   "mode": "DEFAULT",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
+   "outcome": "finished",
+   "steps": 769,
+   "makespan": 38.45,
+   "flowtime": 73.5,
+   "finished_robots": 2,
+   "robots": 2,
+   "wait_time": 1.4,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": null,
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 35.05,
+    "1": 38.45
+   },
+   "unfinished": [],
+   "wall_time": 0.06
+  },
+  {
+   "scenario": "two_parabolas.yaml",
+   "mode": "DYNAMIC",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
+   "outcome": "finished",
+   "steps": 769,
+   "makespan": 38.45,
+   "flowtime": 73.5,
+   "finished_robots": 2,
+   "robots": 2,
+   "wait_time": 1.4,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": {},
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 35.05,
+    "1": 38.45
+   },
+   "unfinished": [],
+   "wall_time": 0.06
+  },
+  {
+   "scenario": "two_parabolas.yaml",
+   "mode": "NO_COLLISION",
+   "outcome": "finished",
+   "steps": 735,
+   "makespan": 36.75,
+   "flowtime": 71.8,
    "finished_robots": 2,
    "robots": 2,
    "wait_time": 0.0,
@@ -6113,32 +3442,302 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
+   "leaked_resources": null,
+   "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
+   "double_held_steps": null,
+   "finish_times": {
+    "0": 35.05,
+    "1": 36.75
+   },
+   "unfinished": [],
+   "wall_time": 0.04
+  },
+  {
+   "scenario": "two_parabolas_2.yaml",
+   "mode": "DEFAULT",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
+   "outcome": "finished",
+   "steps": 1196,
+   "makespan": 59.8,
+   "flowtime": 117.3,
+   "finished_robots": 2,
+   "robots": 2,
+   "wait_time": 0.0,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": null,
    "leaked_resources": 0,
    "leaked_by": {},
    "parked_resources": 0,
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 15.6,
-    "1": 26.0
+    "0": 57.5,
+    "1": 59.8
+   },
+   "unfinished": [],
+   "wall_time": 0.09
+  },
+  {
+   "scenario": "two_parabolas_2.yaml",
+   "mode": "DYNAMIC",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
+   "outcome": "finished",
+   "steps": 1196,
+   "makespan": 59.8,
+   "flowtime": 117.3,
+   "finished_robots": 2,
+   "robots": 2,
+   "wait_time": 0.0,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": {},
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 57.5,
+    "1": 59.8
+   },
+   "unfinished": [],
+   "wall_time": 0.09
+  },
+  {
+   "scenario": "two_parabolas_2.yaml",
+   "mode": "NO_COLLISION",
+   "outcome": "finished",
+   "steps": 1196,
+   "makespan": 59.8,
+   "flowtime": 117.3,
+   "finished_robots": 2,
+   "robots": 2,
+   "wait_time": 0.0,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
+   "leaked_resources": null,
+   "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
+   "double_held_steps": null,
+   "finish_times": {
+    "0": 57.5,
+    "1": 59.8
    },
    "unfinished": [],
    "wall_time": 0.07
   },
   {
-   "scenario": "two_parabolas_2.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "timeout",
-   "steps": 12000,
+   "scenario": "two_parabolas_proper_uerror_1.yaml",
+   "mode": "DEFAULT",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
+   "outcome": "finished",
+   "steps": 917,
+   "makespan": 45.85,
+   "flowtime": 75.0,
+   "finished_robots": 2,
+   "robots": 2,
+   "wait_time": 0.0,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": null,
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 45.85,
+    "1": 29.15
+   },
+   "unfinished": [],
+   "wall_time": 0.05
+  },
+  {
+   "scenario": "two_parabolas_proper_uerror_1.yaml",
+   "mode": "DYNAMIC",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
+   "outcome": "finished",
+   "steps": 917,
+   "makespan": 45.85,
+   "flowtime": 75.0,
+   "finished_robots": 2,
+   "robots": 2,
+   "wait_time": 0.0,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": {},
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 45.85,
+    "1": 29.15
+   },
+   "unfinished": [],
+   "wall_time": 0.05
+  },
+  {
+   "scenario": "two_parabolas_proper_uerror_1.yaml",
+   "mode": "NO_COLLISION",
+   "outcome": "finished",
+   "steps": 917,
+   "makespan": 45.85,
+   "flowtime": 75.0,
+   "finished_robots": 2,
+   "robots": 2,
+   "wait_time": 0.0,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
+   "leaked_resources": null,
+   "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
+   "double_held_steps": null,
+   "finish_times": {
+    "0": 45.85,
+    "1": 29.15
+   },
+   "unfinished": [],
+   "wall_time": 0.04
+  },
+  {
+   "scenario": "two_parabolas_uerror.yaml",
+   "mode": "DEFAULT",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
+   "outcome": "finished",
+   "steps": 1481,
+   "makespan": 74.05,
+   "flowtime": 106.95,
+   "finished_robots": 2,
+   "robots": 2,
+   "wait_time": 0.0,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": null,
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 74.05,
+    "1": 32.9
+   },
+   "unfinished": [],
+   "wall_time": 0.08
+  },
+  {
+   "scenario": "two_parabolas_uerror.yaml",
+   "mode": "DYNAMIC",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
+   "outcome": "finished",
+   "steps": 1481,
+   "makespan": 74.05,
+   "flowtime": 106.95,
+   "finished_robots": 2,
+   "robots": 2,
+   "wait_time": 0.0,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": {},
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {
+    "0": 74.05,
+    "1": 32.9
+   },
+   "unfinished": [],
+   "wall_time": 0.08
+  },
+  {
+   "scenario": "two_parabolas_uerror.yaml",
+   "mode": "NO_COLLISION",
+   "outcome": "finished",
+   "steps": 1481,
+   "makespan": 74.05,
+   "flowtime": 106.95,
+   "finished_robots": 2,
+   "robots": 2,
+   "wait_time": 0.0,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
+   "leaked_resources": null,
+   "leaked_by": {},
+   "parked_resources": null,
+   "parked_by": {},
+   "double_held_steps": null,
+   "finish_times": {
+    "0": 74.05,
+    "1": 32.9
+   },
+   "unfinished": [],
+   "wall_time": 0.06
+  },
+  {
+   "scenario": "two_parabolas_uerror_2.yaml",
+   "mode": "DEFAULT",
+   "net_feasibility": "invalid",
+   "net_reason": "robot 0 starts in a collision zone; robot 0 ends in a collision zone; robot 1 starts in a collision zone; robot 1 ends in a collision zone (paths must start and end in private sectors)",
+   "outcome": "stalled",
+   "steps": 1200,
    "makespan": null,
    "flowtime": null,
    "finished_robots": 0,
    "robots": 2,
-   "wait_time": 1117.7,
+   "wait_time": 0.0,
    "collisions": 0,
    "collisions_with_parked": 0,
    "collision_events": [],
-   "dynamic_reconfigs": 189,
+   "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
    "leaked_resources": 0,
    "leaked_by": {},
    "parked_resources": 0,
@@ -6149,363 +3748,76 @@
     {
      "id": 0,
      "curve": 0,
-     "t": 0.1672,
-     "status": "iddling",
-     "bypass_active": true,
+     "t": 0.0,
+     "status": "running",
      "held": [],
-     "requested": [
-      "res_0_0_x_1_0"
-     ]
+     "requested": []
     },
     {
      "id": 1,
      "curve": 0,
-     "t": 0.1186,
-     "status": "iddling",
-     "bypass_active": true,
+     "t": 0.0,
+     "status": "running",
      "held": [],
-     "requested": [
-      "res_0_0_x_1_0"
-     ]
+     "requested": []
     }
    ],
-   "wall_time": 1.06
-  },
-  {
-   "scenario": "two_parabolas_2.yaml",
-   "mode": "OFFLINE_DYNAMIC",
-   "outcome": "finished",
-   "steps": 520,
-   "makespan": 26.0,
-   "flowtime": 41.6,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 0.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 15.6,
-    "1": 26.0
-   },
-   "unfinished": [],
-   "wall_time": 0.08
-  },
-  {
-   "scenario": "two_parabolas_2.yaml",
-   "mode": "NO_COLLISION",
-   "outcome": "finished",
-   "steps": 520,
-   "makespan": 26.0,
-   "flowtime": 51.05,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 0.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": null,
-   "leaked_by": {},
-   "parked_resources": null,
-   "parked_by": {},
-   "double_held_steps": null,
-   "finish_times": {
-    "0": 25.05,
-    "1": 26.0
-   },
-   "unfinished": [],
-   "wall_time": 0.02
-  },
-  {
-   "scenario": "two_parabolas_proper_uerror_1.yaml",
-   "mode": "DEFAULT",
-   "outcome": "finished",
-   "steps": 4669,
-   "makespan": 233.45,
-   "flowtime": 465.8,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 212.0,
-   "collisions": 1,
-   "collisions_with_parked": 0,
-   "collision_events": [
-    {
-     "time": 116.8,
-     "pair": "0-1",
-     "status": [
-      "iddling",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    }
-   ],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 233.45,
-    "1": 232.35
-   },
-   "unfinished": [],
-   "wall_time": 0.95
-  },
-  {
-   "scenario": "two_parabolas_proper_uerror_1.yaml",
-   "mode": "ONLY_OFFLINE",
-   "outcome": "finished",
-   "steps": 428,
-   "makespan": 21.4,
-   "flowtime": 38.5,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 0.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 17.1,
-    "1": 21.4
-   },
-   "unfinished": [],
-   "wall_time": 0.05
-  },
-  {
-   "scenario": "two_parabolas_proper_uerror_1.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "finished",
-   "steps": 1154,
-   "makespan": 57.7,
-   "flowtime": 105.1,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 26.05,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 3,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 57.7,
-    "1": 47.4
-   },
-   "unfinished": [],
-   "wall_time": 0.15
-  },
-  {
-   "scenario": "two_parabolas_proper_uerror_1.yaml",
-   "mode": "OFFLINE_DYNAMIC",
-   "outcome": "finished",
-   "steps": 428,
-   "makespan": 21.4,
-   "flowtime": 38.5,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 0.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 17.1,
-    "1": 21.4
-   },
-   "unfinished": [],
-   "wall_time": 0.05
-  },
-  {
-   "scenario": "two_parabolas_proper_uerror_1.yaml",
-   "mode": "NO_COLLISION",
-   "outcome": "finished",
-   "steps": 653,
-   "makespan": 32.65,
-   "flowtime": 54.05,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 0.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": null,
-   "leaked_by": {},
-   "parked_resources": null,
-   "parked_by": {},
-   "double_held_steps": null,
-   "finish_times": {
-    "0": 32.65,
-    "1": 21.4
-   },
-   "unfinished": [],
-   "wall_time": 0.02
-  },
-  {
-   "scenario": "two_parabolas_uerror.yaml",
-   "mode": "DEFAULT",
-   "outcome": "finished",
-   "steps": 467,
-   "makespan": 23.35,
-   "flowtime": 39.65,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 0.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 23.35,
-    "1": 16.3
-   },
-   "unfinished": [],
-   "wall_time": 0.05
-  },
-  {
-   "scenario": "two_parabolas_uerror.yaml",
-   "mode": "ONLY_OFFLINE",
-   "outcome": "finished",
-   "steps": 541,
-   "makespan": 27.05,
-   "flowtime": 43.35,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 0.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 27.05,
-    "1": 16.3
-   },
-   "unfinished": [],
-   "wall_time": 0.17
-  },
-  {
-   "scenario": "two_parabolas_uerror.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "finished",
-   "steps": 467,
-   "makespan": 23.35,
-   "flowtime": 39.65,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 0.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 23.35,
-    "1": 16.3
-   },
-   "unfinished": [],
-   "wall_time": 0.05
-  },
-  {
-   "scenario": "two_parabolas_uerror.yaml",
-   "mode": "OFFLINE_DYNAMIC",
-   "outcome": "finished",
-   "steps": 541,
-   "makespan": 27.05,
-   "flowtime": 43.35,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 0.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 27.05,
-    "1": 16.3
-   },
-   "unfinished": [],
-   "wall_time": 0.17
-  },
-  {
-   "scenario": "two_parabolas_uerror.yaml",
-   "mode": "NO_COLLISION",
-   "outcome": "finished",
-   "steps": 467,
-   "makespan": 23.35,
-   "flowtime": 39.65,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 0.0,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": null,
-   "leaked_by": {},
-   "parked_resources": null,
-   "parked_by": {},
-   "double_held_steps": null,
-   "finish_times": {
-    "0": 23.35,
-    "1": 16.3
-   },
-   "unfinished": [],
-   "wall_time": 0.02
+   "wall_time": 0.03
   },
   {
    "scenario": "two_parabolas_uerror_2.yaml",
-   "mode": "DEFAULT",
+   "mode": "DYNAMIC",
+   "net_feasibility": "invalid",
+   "net_reason": "robot 0 starts in a collision zone; robot 0 ends in a collision zone; robot 1 starts in a collision zone; robot 1 ends in a collision zone (paths must start and end in private sectors)",
+   "outcome": "stalled",
+   "steps": 1200,
+   "makespan": null,
+   "flowtime": null,
+   "finished_robots": 0,
+   "robots": 2,
+   "wait_time": 0.0,
+   "collisions": 0,
+   "collisions_with_parked": 0,
+   "collision_events": [],
+   "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": {},
+   "leaked_resources": 0,
+   "leaked_by": {},
+   "parked_resources": 0,
+   "parked_by": {},
+   "double_held_steps": 0,
+   "finish_times": {},
+   "unfinished": [
+    {
+     "id": 0,
+     "curve": 0,
+     "t": 0.0,
+     "status": "running",
+     "held": [],
+     "requested": []
+    },
+    {
+     "id": 1,
+     "curve": 0,
+     "t": 0.0,
+     "status": "running",
+     "held": [],
+     "requested": []
+    }
+   ],
+   "wall_time": 0.03
+  },
+  {
+   "scenario": "two_parabolas_uerror_2.yaml",
+   "mode": "NO_COLLISION",
    "outcome": "finished",
-   "steps": 790,
-   "makespan": 39.5,
-   "flowtime": 70.3,
+   "steps": 1801,
+   "makespan": 90.05,
+   "flowtime": 167.4,
    "finished_robots": 2,
    "robots": 2,
-   "wait_time": 10.3,
+   "wait_time": 0.0,
    "collisions": 2,
    "collisions_with_parked": 1,
    "collision_events": [
@@ -6514,262 +3826,42 @@
      "pair": "0-1",
      "status": [
       "running",
-      "iddling"
-     ],
-     "bypass": [
-      false,
-      false
+      "running"
      ]
     },
     {
-     "time": 38.65,
-     "pair": "0-1",
-     "status": [
-      "finished",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    }
-   ],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 30.8,
-    "1": 39.5
-   },
-   "unfinished": [],
-   "wall_time": 0.21
-  },
-  {
-   "scenario": "two_parabolas_uerror_2.yaml",
-   "mode": "ONLY_OFFLINE",
-   "outcome": "finished",
-   "steps": 790,
-   "makespan": 39.5,
-   "flowtime": 70.3,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 10.3,
-   "collisions": 2,
-   "collisions_with_parked": 1,
-   "collision_events": [
-    {
-     "time": 0.05,
-     "pair": "0-1",
-     "status": [
-      "running",
-      "iddling"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 38.65,
-     "pair": "0-1",
-     "status": [
-      "finished",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    }
-   ],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 30.8,
-    "1": 39.5
-   },
-   "unfinished": [],
-   "wall_time": 0.5
-  },
-  {
-   "scenario": "two_parabolas_uerror_2.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "finished",
-   "steps": 790,
-   "makespan": 39.5,
-   "flowtime": 70.3,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 10.3,
-   "collisions": 2,
-   "collisions_with_parked": 1,
-   "collision_events": [
-    {
-     "time": 0.05,
-     "pair": "0-1",
-     "status": [
-      "running",
-      "iddling"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 38.65,
-     "pair": "0-1",
-     "status": [
-      "finished",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    }
-   ],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 30.8,
-    "1": 39.5
-   },
-   "unfinished": [],
-   "wall_time": 0.21
-  },
-  {
-   "scenario": "two_parabolas_uerror_2.yaml",
-   "mode": "OFFLINE_DYNAMIC",
-   "outcome": "finished",
-   "steps": 790,
-   "makespan": 39.5,
-   "flowtime": 70.3,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 10.3,
-   "collisions": 2,
-   "collisions_with_parked": 1,
-   "collision_events": [
-    {
-     "time": 0.05,
-     "pair": "0-1",
-     "status": [
-      "running",
-      "iddling"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 38.65,
-     "pair": "0-1",
-     "status": [
-      "finished",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    }
-   ],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 30.8,
-    "1": 39.5
-   },
-   "unfinished": [],
-   "wall_time": 0.51
-  },
-  {
-   "scenario": "two_parabolas_uerror_2.yaml",
-   "mode": "NO_COLLISION",
-   "outcome": "finished",
-   "steps": 615,
-   "makespan": 30.75,
-   "flowtime": 58.6,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 0.0,
-   "collisions": 3,
-   "collisions_with_parked": 1,
-   "collision_events": [
-    {
-     "time": 0.05,
-     "pair": "0-1",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 5.8,
-     "pair": "0-1",
-     "status": [
-      "running",
-      "running"
-     ],
-     "bypass": [
-      false,
-      false
-     ]
-    },
-    {
-     "time": 29.9,
+     "time": 88.45,
      "pair": "0-1",
      "status": [
       "running",
       "finished"
-     ],
-     "bypass": [
-      false,
-      false
      ]
     }
    ],
    "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
    "leaked_resources": null,
    "leaked_by": {},
    "parked_resources": null,
    "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
-    "0": 30.75,
-    "1": 27.85
+    "0": 90.05,
+    "1": 77.35
    },
    "unfinished": [],
-   "wall_time": 0.02
+   "wall_time": 0.11
   },
   {
    "scenario": "two_parabolas_uerror_3.yaml",
    "mode": "DEFAULT",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 632,
-   "makespan": 31.6,
-   "flowtime": 62.15,
+   "steps": 1427,
+   "makespan": 71.35,
+   "flowtime": 139.95,
    "finished_robots": 2,
    "robots": 2,
    "wait_time": 0.0,
@@ -6777,51 +3869,29 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": null,
    "leaked_resources": 0,
    "leaked_by": {},
    "parked_resources": 0,
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 30.55,
-    "1": 31.6
+    "0": 68.6,
+    "1": 71.35
    },
    "unfinished": [],
-   "wall_time": 0.07
+   "wall_time": 0.1
   },
   {
    "scenario": "two_parabolas_uerror_3.yaml",
-   "mode": "ONLY_OFFLINE",
+   "mode": "DYNAMIC",
+   "net_feasibility": "feasible",
+   "net_reason": "robots can finish one after another",
    "outcome": "finished",
-   "steps": 795,
-   "makespan": 39.75,
-   "flowtime": 71.15,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 1.65,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 39.75,
-    "1": 31.4
-   },
-   "unfinished": [],
-   "wall_time": 0.34
-  },
-  {
-   "scenario": "two_parabolas_uerror_3.yaml",
-   "mode": "ONLY_ONLINE",
-   "outcome": "finished",
-   "steps": 632,
-   "makespan": 31.6,
-   "flowtime": 62.15,
+   "steps": 1427,
+   "makespan": 71.35,
+   "flowtime": 139.95,
    "finished_robots": 2,
    "robots": 2,
    "wait_time": 0.0,
@@ -6829,51 +3899,27 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
+   "safety_denials": 0,
+   "bypass_stats": {},
    "leaked_resources": 0,
    "leaked_by": {},
    "parked_resources": 0,
    "parked_by": {},
    "double_held_steps": 0,
    "finish_times": {
-    "0": 30.55,
-    "1": 31.6
+    "0": 68.6,
+    "1": 71.35
    },
    "unfinished": [],
-   "wall_time": 0.07
-  },
-  {
-   "scenario": "two_parabolas_uerror_3.yaml",
-   "mode": "OFFLINE_DYNAMIC",
-   "outcome": "finished",
-   "steps": 795,
-   "makespan": 39.75,
-   "flowtime": 71.15,
-   "finished_robots": 2,
-   "robots": 2,
-   "wait_time": 1.65,
-   "collisions": 0,
-   "collisions_with_parked": 0,
-   "collision_events": [],
-   "dynamic_reconfigs": 0,
-   "leaked_resources": 0,
-   "leaked_by": {},
-   "parked_resources": 0,
-   "parked_by": {},
-   "double_held_steps": 0,
-   "finish_times": {
-    "0": 39.75,
-    "1": 31.4
-   },
-   "unfinished": [],
-   "wall_time": 0.33
+   "wall_time": 0.09
   },
   {
    "scenario": "two_parabolas_uerror_3.yaml",
    "mode": "NO_COLLISION",
    "outcome": "finished",
-   "steps": 623,
-   "makespan": 31.15,
-   "flowtime": 61.35,
+   "steps": 1427,
+   "makespan": 71.35,
+   "flowtime": 139.95,
    "finished_robots": 2,
    "robots": 2,
    "wait_time": 0.0,
@@ -6881,17 +3927,19 @@
    "collisions_with_parked": 0,
    "collision_events": [],
    "dynamic_reconfigs": 0,
+   "safety_denials": null,
+   "bypass_stats": null,
    "leaked_resources": null,
    "leaked_by": {},
    "parked_resources": null,
    "parked_by": {},
    "double_held_steps": null,
    "finish_times": {
-    "0": 30.2,
-    "1": 31.15
+    "0": 68.6,
+    "1": 71.35
    },
    "unfinished": [],
-   "wall_time": 0.03
+   "wall_time": 0.07
   }
  ]
 }

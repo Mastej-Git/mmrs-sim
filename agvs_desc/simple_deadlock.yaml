@@ -3,7 +3,6 @@ agvs:
     marked_states:
       - [1.02, 5.1]
       - [7.48, 5.1]
-    orientation: [0, 1]
     profile: turtlebot4
     color: "#12700EFF"
     path_color: "#17D220"
@@ -12,7 +11,6 @@ agvs:
     marked_states: 
       - [6.8, 6.8]
       - [3.06, 1.7]
-    orientation: [0, 1]
     profile: turtlebot4
     color: "#330DCEFF"
     path_color: "#2F75CB"
@@ -21,7 +19,6 @@ agvs:
     marked_states:
       - [6.12, 1.7]
       - [1.7, 6.8]
-    orientation: [-1, 0]
     profile: turtlebot4
     color: "#E36F10"
     path_color: "#CF8040"

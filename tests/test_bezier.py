@@ -39,6 +39,13 @@ class BezierTest(unittest.TestCase):
                 numeric = (Bezier.point(verts, t + h) - Bezier.point(verts, t - h)) / (2 * h)
                 np.testing.assert_allclose(Bezier.derivative(verts, t), numeric, atol=1e-5)
 
+    def test_curvature_of_a_circle_and_its_sign(self):
+        k = 4 / 3 * np.tan(np.pi / 8)
+        arc = [(2.0, 0.0), (2.0, 2 * k), (2 * k, 2.0), (0.0, 2.0)]
+        np.testing.assert_allclose(Bezier.curvature(arc, GRID), 0.5, rtol=0.025)
+        np.testing.assert_allclose(Bezier.curvature(arc[::-1], GRID), -0.5, rtol=0.025)
+        self.assertEqual(Bezier.curvature(QUADRATIC[::2], 0.3), 0.0)
+
     def test_unit_tangent_falls_back_to_the_chord(self):
         verts = [(0.0, 0.0), (0.0, 0.0), (3.0, 4.0)]
         np.testing.assert_allclose(Bezier.unit_tangent(verts, 0.0), [0.6, 0.8])
