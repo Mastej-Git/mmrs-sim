@@ -12,3 +12,9 @@ import MMRS
 #print axioms PermitGeometry.checkPermits_sound
 #print axioms ThreeCirclesPermits.rewrite_separated
 #print axioms ThreeCirclesPermits.grant_separated
+#print axioms CurrentPermitClearances.rewrite01_mm
+#print axioms CurrentPermitClearances.rewrite02_mm
+#print axioms CurrentPermitClearances.rewrite12_mm
+#print axioms CurrentPermitClearances.grant01_mm
+#print axioms CurrentPermitClearances.grant02_mm
+#print axioms CurrentPermitClearances.grant12_mm

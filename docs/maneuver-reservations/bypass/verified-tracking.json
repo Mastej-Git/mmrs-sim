@@ -1,0 +1,7 @@
+{
+  "trials": 120,
+  "fleet_intervals": 470143,
+  "body_clearance_lower_m": 0.1996,
+  "fixed_fleet_intervals": 152468,
+  "fixed_body_clearance_lower_m": 1.6786
+}

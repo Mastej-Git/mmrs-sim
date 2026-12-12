@@ -1,0 +1,98 @@
+\section{Reserving a maneuver on a fixed plant}\label{sec:dmrl}
+
+\subsection{From occupied floor to an exclusive resource}
+
+The nominal plant represents each robot's route by an ordered sequence of stages~\cite{roszkowska2023multilevel}. At a stage $z$ of robot $i$, the supervisor may authorise travel or a wait along the centreline segment $P_z$. For body radius $r_i$ and a common upper bound $\varepsilon$ on centre tracking error, define the closed \emph{tube}
+\begin{equation}
+ T_i(P)=P\oplus\overline B(0,r_i+\varepsilon),\qquad T_z=T_i(P_z).
+ \label{eq:nominal-tube}
+\end{equation}
+Here $\oplus$ enlarges every point of the centre path by the indicated disc. A stopped robot still occupies a disc, even when its permitted path consists of a single point.
+
+The nominal controller assigns each stage a set $D_0(z)$ of unit-capacity resources. Intersecting tubes of stages on different routes must share a resource. For such stages $z,w$ we require
+\begin{equation}
+ T_z\cap T_w\ne\varnothing\quad\Longrightarrow\quad
+ D_0(z)\cap D_0(w)\ne\varnothing .
+ \label{eq:nominal-conflict}
+\end{equation}
+A stage with $D_0(z)=\varnothing$ is private on the nominal routes. A detour proposed later may pass through it. We give every stage a distinct \emph{guard} $g_z$ and write $G(z)=D_0(z)\cup\{g_z\}$ for its nominal reservation. Its own robot takes this guard during ordinary travel. A different robot can request it when a bypass enters the same space.
+
+\begin{definition}[Maneuver reservation]\label{def:reservation}
+Let a stopped robot $i$ be offered a curve $\gamma$ from its present location to a later stage $z^+$ on its route. Its maneuver tube is $T_M=T_i(\gamma([0,1]))$. Choose conservative enclosures $\widehat T_z\supseteq T_z$ and $\widehat T_M\supseteq T_M$. Cover the admissible workspace by finitely many cells $C_c$, each with a distinct unit-capacity token $c$. The reservation is $K_M=R_M\cup Z_M$, where
+\begin{equation}
+\begin{aligned}
+ R_M&=G(z^+)\ \cup\ \{g_z:z\text{ is a foreign stage and }
+                  \widehat T_z\cap\widehat T_M\ne\varnothing\},\\
+ Z_M&=\{c:C_c\cap\widehat T_M\ne\varnothing\}.
+\end{aligned}
+\label{eq:dynamic-cover}
+\end{equation}
+Nominal conflict resources, guards and cell tokens have distinct identities.
+\end{definition}
+
+The three terms in~\eqref{eq:dynamic-cover} answer three questions. Where can the robot stand after the detour? Which nominal stages must remain clear? Where could a second detour cut across the first? Figure~\ref{fig:cover} illustrates the last two on R0's bypass. R1's current permission is clear, yet two later stages enter the strip that R0 needs. Their guards prevent a subsequent grant from undoing the departure decision.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.84\linewidth]{figures/reservation-cover.pdf}
+\caption{The reservation of R0's bypass. The dashed stages of R1 require guards even before R1 reaches them. The shaded cells protect the strip against a second maneuver. The resources of R0's rejoin stage are acquired at departure as well.}
+\label{fig:cover}
+\end{figure}
+
+Each Bézier subarc lies in the convex hull of its control points. Enlarging those hulls by the chosen radius gives an outer cover. A coarser enclosure can reserve extra floor. With the subdivision and grid held fixed, increasing $\varepsilon$ can only add intersections: each smaller inflated set is contained in the larger one. This monotonicity applies to both stage guards and cells.
+
+\subsection{Admission and return to nominal supervision}
+
+A transfer assigns the new cover to the robot and releases its old tokens outside that cover. It is enabled only if every requested token is free or already owned by that robot. The supervisor performs the transfer atomically. Before departure it checks the complete reservation and a resource-allocation condition given below. During the maneuver the robot keeps $K_M$. When it can occupy $z^+$ under nominal supervision, the cover becomes $G(z^+)$.
+
+\begin{theorem}[Physical separation]\label{thm:reserved-motion}
+Assume~\eqref{eq:nominal-conflict}, the covering condition of Definition~\ref{def:reservation}, and initial ownership of exactly the advertised covers. Suppose every transfer is enabled and atomic and each robot's centre stays within $\varepsilon$ of its advertised centre path throughout every executable movement, wait and handover. Then the physical footprints of distinct robots are disjoint.
+\end{theorem}
+\begin{proof}
+Two intersecting nominal tubes share a resource by~\eqref{eq:nominal-conflict}. A maneuver meeting a foreign nominal tube takes that stage's guard. Two meeting maneuvers take the cell token at their point of intersection. In each case an intersection would require two owners of a unit-capacity token. Enabled transfers preserve exact ownership, and~\eqref{eq:nominal-tube} contains each actual footprint.
+\end{proof}
+
+Separation by itself allows an allocation in which everybody waits forever. For progress, assume finite routes with private initial and final stages. Each robot leaves a private stage by opening an \emph{episode} with the next private stage strictly ahead as its target $p$. At stage $k<p$ its claim lists the resources still needed to get there. A maneuver within this episode must rejoin at $k<k^+\le p$. Because it already holds the rejoin cover, its remaining claim begins after $k^+$:
+\begin{equation}
+ N_i(k,p)=\bigcup_{k<\ell\le p}G(z_i^\ell),\qquad N_i^M=N_i(k^+,p).
+ \label{eq:reconnect-claim}
+\end{equation}
+A claim describes a future need. A token in the current cover is already owned.
+
+\begin{definition}[Banker-safe allocation]\label{def:episode-safe}
+The open episodes admit a safe order if each robot's claim uses only tokens that are free, its own, or held by robots earlier in that order. An allocation with no open episodes has the empty safe order.
+\end{definition}
+
+Opening an episode, advancing within it and starting a maneuver each require an enabled transfer with a Banker-safe outcome. Reaching the private target closes the episode. A parked robot retains only its guard until its next episode is admitted.
+
+\begin{proposition}[Reconnection]\label{prop:reconnect}
+If a maneuver retains its reservation and remaining claim through arrival at $z^+$, the transfer to $G(z^+)$ preserves Banker safety in an exactly reserved state.
+\end{proposition}
+\begin{proof}
+The arriving robot already owns $G(z^+)$. Before the target, reconnection only releases surplus tokens and leaves the claim unchanged, so the same order works. At the target, remove the robot from the order. The private guard it retains belongs to no other robot's nominal claim.
+\end{proof}
+
+\begin{theorem}[A continuation to the goals]\label{thm:nonblocking}
+From a Banker-safe, exactly reserved initial state satisfying the episode rules, each reachable state admits a finite sequence of decisions to all final stages. This continuation is executable in finite time if nominal advances take finite time, each robot can wait within its cover, and each admitted maneuver can rejoin in finite time without acquiring further tokens.
+\end{theorem}
+\begin{proof}
+Finish the active maneuvers first. Proposition~\ref{prop:reconnect} preserves a safe order. Its first robot can obtain each cover up to its target because all the required tokens are free or its own. Advancing shrinks its claim. Later robots may still count on its tokens after it finishes, except for its private target guard, which none of them claims. Completing these episodes in order leaves every robot parked at a private stage. From there one unfinished robot at a time can open and complete its next episode. Every episode advances to a strictly later private stage on a finite route.
+\end{proof}
+
+The proof constructs a continuation. A particular scheduler still has to choose one. The fixed-plant Lean~4 development proves reachability of a marked goal from every state reachable from its constructed initial state, and separation under its tracking and enclosure hypotheses. A time-indexed result requires those hypotheses throughout execution. A vehicle forced to brake partway through its bypass may retain separation while losing the finite-execution premise.
+
+\subsection{What a handover certificate checks}\label{sec:certification}
+
+During delivery of a new instruction a vehicle may still act on the old one. Let $E_i^-$ and $E_i^+$ be the inflated sweeps of the two permissions, each extending from the vehicle's current position to its permitted limit. If these cover everything still executable, a sufficient test for the handover is
+\begin{equation}
+ (E_i^-\cup E_i^+)\cap(E_j^-\cup E_j^+)=\varnothing\qquad(i\ne j).
+ \label{eq:mixed-permits}
+\end{equation}
+Its four combinations include the case in which one vehicle has accepted the new instruction and its neighbour still follows the old one. In a resource implementation the supervisor must protect all still-executable modes on a common resource model until the old commands expire.
+
+For quadratic Bézier segments the Lean checker restricts both paths to their permitted parameter intervals. A sufficient certificate for a pair of restricted control polygons with vertices $u_k,v_k$ is a rational unit direction $d$ such that
+\begin{equation}
+ \max_k d\cdot u_k+r_i+\varepsilon
+ < \min_k d\cdot v_k-r_j-\varepsilon .
+ \label{eq:projected-gap}
+\end{equation}
+Every point of a Bézier segment projects between its extreme projected controls~\cite{kielas2022bernstein}. Thus~\eqref{eq:projected-gap} separates the closed sweeps, including their boundaries. Subdivision permits different directions on different subarcs. The soundness theorem turns a successful check of every pair into~\eqref{eq:mixed-permits}. The extraction of all still-executable permissions from a running controller is a further obligation.

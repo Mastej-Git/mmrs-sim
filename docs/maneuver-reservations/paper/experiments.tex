@@ -1,0 +1,76 @@
+\section{Experiments}\label{sec:experiments}
+
+We ask three questions of the supervisor. When does a proposed bypass fit the permissions already in force? How much does holding it until reconnection cost the fleet? Can the vehicle stay inside it while braking? A controlled crossing lets us ask all three questions with identical route geometry under two policies. A catalogue of existing layouts tests how often a bypass arises in ordinary operation.
+
+\subsection{Design and measurements}\label{sec:stopped-trials}
+
+The \emph{incremental} supervisor rebuilds its conflict sectors when a route changes and grants successive parts of the new route. The \emph{fixed-plant} supervisor acquires the complete maneuver reservation before departure. In the workstation experiments one vehicle stops while another approaches along a crossing or parallel aisle. An offered bypass changes a local arc and preserves the destination. On each matched layout the supervisors start with the same positions and speeds. The matched-stop control imposes the same stopping locations on both supervisors when they accept the bypass.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Experimental settings. Paired time steps are in milliseconds, with the supervisor step first and the wheel step second. Each row describes a deterministic comparison. The reference crossing appears both in the layout comparison and in the more detailed single-layout studies.}
+\label{tab:experiment-design}
+\begin{tabular}{@{}p{.20\linewidth}p{.52\linewidth}p{.22\linewidth}@{}}
+\toprule
+\raggedright Setting & \raggedright What varied & \raggedright Coverage\tabularnewline
+\midrule
+\raggedright Aisle layouts & \raggedright Incremental with ordinary offer, supplied offer or matched stops. Fixed plant on nominal route or with supplied offer. Live comparison used the two matched-stop policies. & \raggedright 8 settings, 80 ideal and 32 live runs\tabularnewline[3pt]
+\raggedright Reference crossing & \raggedright The five ideal policies above, plus a fixed-plant offer delayed until the crossing was occupied. & \raggedright 6 policies at 50 and 25 ms\tabularnewline[3pt]
+\raggedright Live wheel control & \raggedright Entry offset 25 or 75 mm and yaw cap 0.20, 0.30, 0.35 or 1.90 rad/s. Compared reactive braking with a check of the next command and its braking path. & \raggedright 11 conditions at 50/10 and 25/5\tabularnewline[3pt]
+\raggedright Wheel replays & \raggedright Four reference policies, offsets of 0, 25 or 75 mm, and yaw caps of 0.30, 0.35 or 1.90 rad/s. Included disabled, reactive and predictive monitoring. & \raggedright 10 conditions per policy at 50/10, 50/5, 25/5\tabularnewline[3pt]
+\raggedright Three-circle geometry & \raggedright Original path replacement and grant extension, then the current controller on an unscaled regression fixture. Body radius 0.40 m, allowances 20 and 40 mm respectively. & \raggedright 2 handovers per fixture, 50 ms\tabularnewline[3pt]
+\raggedright Benchmark layouts & \raggedright Earlier nominal and dynamic controllers. Current incremental controller with ordinary and extended request distances. The three-circle control also removed one robot. & \raggedright 28 layouts per comparison, 50 ms\tabularnewline[3pt]
+\raggedright Partial acceptance & \raggedright Seven moving robots, one stop request delivered after 100 or 350 ms, with a second route command still in transit. & \raggedright 2 delays at 50 and 25 ms\tabularnewline
+\bottomrule
+\end{tabular}
+\end{table}
+
+The constructed aisle layouts use disc robots of radius 170\,mm, a 50\,mm tracking allowance and half-metre cells. Under ideal motion, fleet completion is the time of the last arrival at its goal coordinate. In the live runs, we integrate differential-drive motion with Kanayama pose feedback~\cite{kanayama1991tracking}, a wheel-speed limit of $0.306$\,m/s and a wheel-acceleration limit of $0.9$\,m/s$^2$. A live goal requires both wheels at rest and the centre within 5\,mm of the destination. The replay study applies the same wheel dynamics to recorded references. Only the live study feeds the measured stop back into the supervisor. The robot and floor models assume ideal wheel actuation at the commanded speeds, exact pose observation and no slip.
+
+\subsection{Admission and the cost of reserving a complete bypass}\label{sec:admission-cost}
+
+On the reference crossing the full reservation used 24 cells, two foreign stage guards and three reconnect tokens. The Banker test admitted the bypass. The only safe order for the two open episodes placed the vehicle leaving the workstation first. Lean checked the Banker witness in all 66 exported fixed-plant records from the reference ideal-motion trials. Delaying the offer until the crossing vehicle held a required token changed the decision to wait. After release the same bypass was admitted.
+
+With identical stop locations the last ideal arrival was $31.60$\,s under incremental control and $46.30$\,s under fixed-plant control. The delay fell entirely on the crossing vehicle. A token on the whole reconnect stage remained occupied after the bypass cells were released. Halving the time step changed the gap from $14.70$ to $14.75$\,s. Against each supervisor's nominal route, the bypass shortened the incremental run and lengthened the fixed-plant run (Fig.~\ref{fig:reservation-comparison}a).
+
+\input{layout-results}
+
+\subsection{Tracking and braking inside the reservation}\label{sec:physical-tracking}
+
+With a 25\,mm initial offset and the nominal yaw limit, the moving reference reached the rejoin 50\,ms before the wheels stopped. Using the measured stop to authorize the transfer kept the full reservation in force through that interval. The centre was then $5.13$\,mm from the specified rejoin, and fleet completion took $46.54$\,s ($31.64$\,s under incremental supervision with matched stops). An initial offset of 75\,mm put the vehicle outside the entry allowance and the supervisor withheld the bypass.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{figures/reservation-comparison.pdf}
+\caption{Two decisions on the reference crossing at a 50\,ms supervisor step. (a) Change in last arrival when the same supervisor takes the offered bypass instead of the nominal route. A negative value means the fleet finishes sooner. (b) Distance from the measured centre to the nearest point of the entire bypass, at the brake command and at wheel standstill. Shading begins outside the reserved 50\,mm allowance. The segment joins the two measurements.}
+\label{fig:reservation-comparison}
+\end{figure}
+
+A yaw limit of $0.35$\,rad/s still allowed reconnection. At $0.30$\,rad/s, reacting at the first tracking alarm left too little room to stop. The centre was $49.45$\,mm from the bypass at the alarm and $51.25$\,mm away at rest (Fig.~\ref{fig:reservation-comparison}b). The robot had left its tube even though the bodies remained more than $2.29$\,m apart. Checking the proposed wheel command \emph{and} its braking continuation triggered an earlier stop. The centre stayed inside the tube and ended $44.00$\,mm from the path, with the allocation retained and the maneuver unfinished. Both outcomes persisted with the finer time steps. The wider replay study yielded 90 completions and 30 guarded stops in the 120 specified conditions.
+
+\subsection{What the three-circle handovers establish}\label{sec:lean}
+
+The route in Fig.~\ref{fig:local-detour} comes from an earlier three-circle mission. Removing $R_2$ removed the occasion for a bypass. Both policies kept the nominal route and completed in $31.00$\,s. With $R_2$ present the last arrival changed from $35.25$\,s on the nominal routes to $29.05$\,s with the bypass. The online controller admitted a moving route change in that mission. Applying the fixed-plant rule afterwards required two guards on $R_1$'s later stages and reconnect resources shared with $R_2$'s existing permission. This distinguishes the floor clear at one handover from the floor available through an entire return to the route.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Certified lower bounds on the gap between closed swept regions, in millimetres. Each entry covers every combination of the outgoing and incoming permissions, after enlarging each physical radius by the indicated allowance.}
+\label{tab:lean}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Fixture and allowance & Decision & Time (s) & $R_0,R_1$ & $R_0,R_2$ & $R_1,R_2$\\
+\midrule
+Earlier, 20 mm & Path replacement & 3.50 & 1092 & 27 & 76\\
+& Grant to destination & 3.80 & 2001 & 29 & 76\\[2pt]
+Current regression, 40 mm & Path replacement & 3.55 & 1084 & 11 & 36\\
+& First new resource group & 3.95 & 2001 & 59 & 36\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The current controller's regression preserves the unscaled geometry and uses a synthetic speed profile. The smallest certified margins at both route replacements concern $R_0$ and $R_2$ (Table~\ref{tab:lean}). Both sets of certificates cover continuous positions on every exported quadratic arc. Extending them to arbitrary Python grants and rewrites requires proving that the exported intervals enclose every command still executable, including during delivery and braking.
+
+\paragraph{How often did ordinary operation offer a bypass?}
+In the earlier 28-layout benchmark, 27 layouts completed under both policies. Four changes across three layouts reduced the last arrival on two layouts and total arrival time alone on the third. The current 28-layout suite uses updated vehicle and route models. Of these, 24 completed and four failed the private-endpoint check. With the ordinary request distance of 39\,mm, no bypass reached evaluation. Extending it to 340\,mm yielded 240 evaluations and no accepted bypass. The matched explicit offers in the crossing experiment therefore measure the consequences of accepting a known candidate. They supply no estimate of its frequency under the ordinary policy.
+
+\paragraph{Recovery after partial acceptance.}\label{sec:partial-recovery}
+A seven-robot cyclic exchange tested a different limit of the reservation. When a late stop request was refused after other routes had been accepted, reinstating every old route would have assigned two robots the same destination. Protecting both possible permissions until each outstanding reply arrived left one compatible joint goal assignment. Five robots reached their proposed goals and two retained their original goals. With timely delivery all seven reached their proposed goals. Body clearance was at least $0.660$\,m throughout all four runs. Recovery here depended on receiving every reply and having a compatible assignment available.

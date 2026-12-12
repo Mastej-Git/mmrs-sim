@@ -1,0 +1,52 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,mathtools,amssymb,amsthm,booktabs,graphicx}
+\usepackage{xcolor,caption,needspace,placeins,hyperref}
+\definecolor{inkblue}{HTML}{20536B}
+\hypersetup{colorlinks=true,urlcolor=inkblue,linkcolor=black,citecolor=black,
+ pdftitle={Dynamic Maneuver Reservations for Safe Online Path Reconfiguration in Multiple Mobile Robot Systems},
+ pdfauthor={Michał Mastej and Łukasz Janiec},
+ pdfkeywords={mobile robot systems, discrete-event systems, supervisory control, resource allocation, online reconfiguration}}
+\captionsetup{font=small,labelfont=bf,labelsep=period,skip=6pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\setlength{\emergencystretch}{1.2em}
+\setlength{\textfloatsep}{13pt plus 3pt minus 2pt}
+\setlength{\intextsep}{11pt plus 3pt minus 2pt}
+\renewcommand{\topfraction}{.88}
+\renewcommand{\bottomfraction}{.83}
+\renewcommand{\textfraction}{.10}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Dynamic Maneuver Reservations for Safe Online Path Reconfiguration in Multiple Mobile Robot Systems\par}
+\vspace{7pt}
+{\large Michał Mastej \qquad Łukasz Janiec}\par
+\vspace{3pt}
+{\small Wrocław University of Science and Technology}
+\end{center}
+
+\begin{abstract}
+A robot with room to bypass a crossing may still need floor that another vehicle has permission to use. We introduce a maneuver reservation that lets a stopped robot take a local detour while keeping the nominal route model fixed. It acquires guards on affected stages, cells covering its swept body and the resources required to rejoin. A Banker test preserves a continuation to the goals under finite-execution assumptions. We compare this rule with an incremental supervisor in crossing and parallel aisles. The fixed-plant supervisor admitted and completed the bypass in all eight tested settings. The incremental supervisor admitted six. Whole-stage reservations could prolong a crossing, and moving a single stage boundary recovered $2.25$\,s without changing either path. With wheel-limited tracking, braking at the first tracking alarm carried a vehicle beyond its reserved tube. Checking the braking path before accepting the next command kept it inside. Lean~4 proofs specify the geometric and allocation conditions behind these decisions.
+\end{abstract}
+
+\input{introduction}
+\input{original-method}
+\input{experiments}
+\input{conclusion}
+
+\begingroup
+\small
+\AddToHook{cmd/bibitem/before}{\setlength{\itemsep}{2pt}}
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}

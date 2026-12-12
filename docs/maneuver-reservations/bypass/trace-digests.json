@@ -1,0 +1,30 @@
+{
+  "archive_sha256": "8cbbad95ce6a91bcede920f64cdfb34b856bbf503682c26f5872de2aa4afb685",
+  "records": {
+    "bypass/trials.json.gz": {
+      "json_sha256": "0e1fbd3dcdfa98e9a76b1608289cb2e6734e5e9cb9e4ec024aa00919b35ffd17",
+      "gzip_sha256": "35ade29fe00d44f4eb71827a43fdd064677f59da09dafa2f4c462287b60ec528",
+      "gzip_level": 9
+    },
+    "bypass/live.json.gz": {
+      "json_sha256": "476188305aed751847477273b8f78ab3c8fef8930c4963de530401c07220c473",
+      "gzip_sha256": "4f9b179cb9ebff5bc874d22257e1383512a7e4d9f928c742f801d3ceabd1f472",
+      "gzip_level": 8
+    },
+    "bypass/layouts.json.gz": {
+      "json_sha256": "556bf00965f3e56e8a3e32af543ee6ba6092731a97d10159b65c114ff7e100c6",
+      "gzip_sha256": "d40507c522165607da7ac23c4b6bde73171d450f06a3697b9afac1bf7a3765f0",
+      "gzip_level": 8
+    },
+    "bypass/tracking.json.gz": {
+      "json_sha256": "c456ea7b9e574ca9d4d5bad1b7930fb10902cfb13c28f82252f4a9c57542a802",
+      "gzip_sha256": "adfdc9102bf5affa6c81ee3d490aa61c2691dd6874751b42ce616a1f41563725",
+      "gzip_level": 7
+    },
+    "recovery/results.json.gz": {
+      "json_sha256": "f4ebd481353f20371377259b35c6adf6bc0e3d841d44ef22041773b3dce7f5a0",
+      "gzip_sha256": "c37a88f2de8f9ae4933aa246da8eba40a6623c082316af1331fee703a91e1f21",
+      "gzip_level": 9
+    }
+  }
+}

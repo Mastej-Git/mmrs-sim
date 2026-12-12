@@ -1,0 +1,171 @@
+{
+  "geometry": {
+    "clear_nominal_pairs": 12,
+    "reserved_cells": 24,
+    "foreign_stage_distance_um": {
+      "B0": [
+        2023645,
+        2023647
+      ],
+      "B1": [
+        380032,
+        380034
+      ],
+      "B2": [
+        0,
+        1
+      ],
+      "B3": [
+        925579,
+        925581
+      ]
+    },
+    "B1_outer_box_distance_um": [
+      363619,
+      363620
+    ],
+    "B1_guard_in_oracle_at_margins_mm": {
+      "0": false,
+      "10": false,
+      "15": true,
+      "20": true,
+      "25": true,
+      "50": true
+    },
+    "reconnect_token_shared_with_B1": [
+      "resource:A2:B1"
+    ]
+  },
+  "runs": [
+    {
+      "policy": "native_stock",
+      "dt_s": 0.05,
+      "fleet_intervals": 630,
+      "body_clearance_interval_m": [
+        0.2445,
+        0.2512
+      ]
+    },
+    {
+      "policy": "native_offered",
+      "dt_s": 0.05,
+      "fleet_intervals": 615,
+      "body_clearance_interval_m": [
+        0.1935,
+        0.2013
+      ]
+    },
+    {
+      "policy": "fixed",
+      "dt_s": 0.05,
+      "fleet_intervals": 926,
+      "body_clearance_interval_m": [
+        1.679,
+        1.6837
+      ],
+      "post_admission_safe_orders": [
+        [
+          "A",
+          "B"
+        ]
+      ]
+    },
+    {
+      "policy": "fixed_busy",
+      "dt_s": 0.05,
+      "fleet_intervals": 1030,
+      "body_clearance_interval_m": [
+        1.6599,
+        1.6601
+      ],
+      "post_admission_safe_orders": [
+        [
+          "A"
+        ]
+      ]
+    },
+    {
+      "policy": "native_stock",
+      "dt_s": 0.025,
+      "fleet_intervals": 1260,
+      "body_clearance_interval_m": [
+        0.2482,
+        0.2515
+      ]
+    },
+    {
+      "policy": "native_offered",
+      "dt_s": 0.025,
+      "fleet_intervals": 1232,
+      "body_clearance_interval_m": [
+        0.1973,
+        0.2013
+      ]
+    },
+    {
+      "policy": "fixed",
+      "dt_s": 0.025,
+      "fleet_intervals": 1858,
+      "body_clearance_interval_m": [
+        1.6813,
+        1.6837
+      ],
+      "post_admission_safe_orders": [
+        [
+          "A",
+          "B"
+        ]
+      ]
+    },
+    {
+      "policy": "fixed_busy",
+      "dt_s": 0.025,
+      "fleet_intervals": 2066,
+      "body_clearance_interval_m": [
+        1.6599,
+        1.6601
+      ],
+      "post_admission_safe_orders": [
+        [
+          "A"
+        ]
+      ]
+    },
+    {
+      "policy": "fixed_nominal",
+      "dt_s": 0.05,
+      "fleet_intervals": 871,
+      "body_clearance_interval_m": [
+        1.3599,
+        1.3601
+      ]
+    },
+    {
+      "policy": "native_matched_stops",
+      "dt_s": 0.05,
+      "fleet_intervals": 632,
+      "body_clearance_interval_m": [
+        0.2189,
+        0.2267
+      ]
+    },
+    {
+      "policy": "fixed_nominal",
+      "dt_s": 0.025,
+      "fleet_intervals": 1748,
+      "body_clearance_interval_m": [
+        1.3599,
+        1.3601
+      ]
+    },
+    {
+      "policy": "native_matched_stops",
+      "dt_s": 0.025,
+      "fleet_intervals": 1268,
+      "body_clearance_interval_m": [
+        0.225,
+        0.229
+      ]
+    }
+  ]
+}

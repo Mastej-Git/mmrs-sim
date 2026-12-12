@@ -1,0 +1,1867 @@
+{
+  "layouts": [
+    {
+      "name": "cross_reference",
+      "geometry": {
+        "clear_nominal_pairs": 12,
+        "reserved_cells": 24,
+        "foreign_guards": [
+          "guard:B1",
+          "guard:B2"
+        ],
+        "reconnect_tokens": [
+          "guard:A2",
+          "resource:A2:B1",
+          "resource:A2:B2"
+        ]
+      },
+      "native": [
+        {
+          "policy": "native_stock",
+          "dt_s": 0.05,
+          "fleet_intervals": 630,
+          "body_clearance_interval_m": [
+            0.2445,
+            0.2512
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 31.5
+        },
+        {
+          "policy": "native_offered",
+          "dt_s": 0.05,
+          "fleet_intervals": 615,
+          "body_clearance_interval_m": [
+            0.1935,
+            0.2013
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 7,
+          "native_blocking_resources": [],
+          "offer_s": 5.15,
+          "last_arrival_s": 30.75,
+          "native_verdict": "accepted"
+        },
+        {
+          "policy": "native_matched_stops",
+          "dt_s": 0.05,
+          "fleet_intervals": 632,
+          "body_clearance_interval_m": [
+            0.2189,
+            0.2267
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 7,
+          "native_blocking_resources": [],
+          "offer_s": 5.15,
+          "last_arrival_s": 31.6,
+          "native_verdict": "accepted"
+        },
+        {
+          "policy": "fixed_nominal",
+          "dt_s": 0.05,
+          "fleet_intervals": 871,
+          "body_clearance_interval_m": [
+            1.3599,
+            1.3601
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 43.55
+        },
+        {
+          "policy": "fixed",
+          "dt_s": 0.05,
+          "fleet_intervals": 926,
+          "body_clearance_interval_m": [
+            1.679,
+            1.6837
+          ],
+          "post_admission_safe_orders": [
+            [
+              "A",
+              "B"
+            ]
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 46.3,
+          "start_s": 5.15,
+          "reconnect_s": 22.75
+        },
+        {
+          "policy": "native_stock",
+          "dt_s": 0.025,
+          "fleet_intervals": 1260,
+          "body_clearance_interval_m": [
+            0.2482,
+            0.2515
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 31.5
+        },
+        {
+          "policy": "native_offered",
+          "dt_s": 0.025,
+          "fleet_intervals": 1232,
+          "body_clearance_interval_m": [
+            0.1973,
+            0.2013
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 7,
+          "native_blocking_resources": [],
+          "offer_s": 5.15,
+          "last_arrival_s": 30.8,
+          "native_verdict": "accepted"
+        },
+        {
+          "policy": "native_matched_stops",
+          "dt_s": 0.025,
+          "fleet_intervals": 1268,
+          "body_clearance_interval_m": [
+            0.225,
+            0.229
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 7,
+          "native_blocking_resources": [],
+          "offer_s": 5.15,
+          "last_arrival_s": 31.7,
+          "native_verdict": "accepted"
+        },
+        {
+          "policy": "fixed_nominal",
+          "dt_s": 0.025,
+          "fleet_intervals": 1748,
+          "body_clearance_interval_m": [
+            1.3599,
+            1.3601
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 43.7
+        },
+        {
+          "policy": "fixed",
+          "dt_s": 0.025,
+          "fleet_intervals": 1858,
+          "body_clearance_interval_m": [
+            1.6813,
+            1.6837
+          ],
+          "post_admission_safe_orders": [
+            [
+              "A",
+              "B"
+            ]
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 46.45,
+          "start_s": 5.15,
+          "reconnect_s": 22.775
+        }
+      ],
+      "live": [
+        {
+          "policy": "native_matched_stops",
+          "native_dt_s": 0.05,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 2650,
+          "continuous_body_clearance_lower_m": 0.225,
+          "physical_dt_s": 0.01,
+          "status": "completed",
+          "reconnect_s": null,
+          "last_arrival_at_rest_s": 31.64
+        },
+        {
+          "policy": "fixed",
+          "native_dt_s": 0.05,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 4140,
+          "continuous_body_clearance_lower_m": 1.6789,
+          "reconnect_pose_error_m": 0.005128009160250203,
+          "physical_dt_s": 0.01,
+          "status": "completed",
+          "reconnect_s": 22.8,
+          "last_arrival_at_rest_s": 46.54
+        },
+        {
+          "policy": "native_matched_stops",
+          "native_dt_s": 0.025,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 5315,
+          "continuous_body_clearance_lower_m": 0.228,
+          "physical_dt_s": 0.005,
+          "status": "completed",
+          "reconnect_s": null,
+          "last_arrival_at_rest_s": 31.725
+        },
+        {
+          "policy": "fixed",
+          "native_dt_s": 0.025,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 8290,
+          "continuous_body_clearance_lower_m": 1.6815,
+          "reconnect_pose_error_m": 0.002161903803098465,
+          "physical_dt_s": 0.005,
+          "status": "completed",
+          "reconnect_s": 22.8,
+          "last_arrival_at_rest_s": 46.6
+        }
+      ]
+    },
+    {
+      "name": "cross_early",
+      "geometry": {
+        "clear_nominal_pairs": 14,
+        "reserved_cells": 24,
+        "foreign_guards": [
+          "guard:B1",
+          "guard:B2"
+        ],
+        "reconnect_tokens": [
+          "guard:A2"
+        ]
+      },
+      "native": [
+        {
+          "policy": "native_stock",
+          "dt_s": 0.05,
+          "fleet_intervals": 615,
+          "body_clearance_interval_m": [
+            1.0788,
+            1.0871
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 30.75
+        },
+        {
+          "policy": "native_offered",
+          "dt_s": 0.05,
+          "fleet_intervals": 615,
+          "body_clearance_interval_m": [
+            1.297,
+            1.305
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 8,
+          "native_blocking_resources": [],
+          "offer_s": 5.15,
+          "last_arrival_s": 30.75,
+          "native_verdict": "accepted"
+        },
+        {
+          "policy": "native_matched_stops",
+          "dt_s": 0.05,
+          "fleet_intervals": 632,
+          "body_clearance_interval_m": [
+            1.3229,
+            1.3308
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 8,
+          "native_blocking_resources": [],
+          "offer_s": 5.15,
+          "last_arrival_s": 31.6,
+          "native_verdict": "accepted"
+        },
+        {
+          "policy": "fixed_nominal",
+          "dt_s": 0.05,
+          "fleet_intervals": 709,
+          "body_clearance_interval_m": [
+            1.3917,
+            1.394
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 35.45
+        },
+        {
+          "policy": "fixed",
+          "dt_s": 0.05,
+          "fleet_intervals": 881,
+          "body_clearance_interval_m": [
+            2.0271,
+            2.0357
+          ],
+          "post_admission_safe_orders": [
+            [
+              "A",
+              "B"
+            ]
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 44.05,
+          "start_s": 5.15,
+          "reconnect_s": 22.75
+        },
+        {
+          "policy": "native_stock",
+          "dt_s": 0.025,
+          "fleet_intervals": 1232,
+          "body_clearance_interval_m": [
+            1.0829,
+            1.087
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 30.8
+        },
+        {
+          "policy": "native_offered",
+          "dt_s": 0.025,
+          "fleet_intervals": 1232,
+          "body_clearance_interval_m": [
+            1.3009,
+            1.3049
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 8,
+          "native_blocking_resources": [],
+          "offer_s": 5.15,
+          "last_arrival_s": 30.8,
+          "native_verdict": "accepted"
+        },
+        {
+          "policy": "native_matched_stops",
+          "dt_s": 0.025,
+          "fleet_intervals": 1268,
+          "body_clearance_interval_m": [
+            1.3291,
+            1.3331
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 8,
+          "native_blocking_resources": [],
+          "offer_s": 5.15,
+          "last_arrival_s": 31.7,
+          "native_verdict": "accepted"
+        },
+        {
+          "policy": "fixed_nominal",
+          "dt_s": 0.025,
+          "fleet_intervals": 1422,
+          "body_clearance_interval_m": [
+            1.3938,
+            1.395
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 35.55
+        },
+        {
+          "policy": "fixed",
+          "dt_s": 0.025,
+          "fleet_intervals": 1766,
+          "body_clearance_interval_m": [
+            2.0317,
+            2.036
+          ],
+          "post_admission_safe_orders": [
+            [
+              "A",
+              "B"
+            ]
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 44.15,
+          "start_s": 5.15,
+          "reconnect_s": 22.775
+        }
+      ],
+      "live": [
+        {
+          "policy": "native_matched_stops",
+          "native_dt_s": 0.05,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 2650,
+          "continuous_body_clearance_lower_m": 1.3293,
+          "physical_dt_s": 0.01,
+          "status": "completed",
+          "reconnect_s": null,
+          "last_arrival_at_rest_s": 31.64
+        },
+        {
+          "policy": "fixed",
+          "native_dt_s": 0.05,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 3910,
+          "continuous_body_clearance_lower_m": 2.0327,
+          "reconnect_pose_error_m": 0.005128009160250203,
+          "physical_dt_s": 0.01,
+          "status": "completed",
+          "reconnect_s": 22.8,
+          "last_arrival_at_rest_s": 44.24
+        },
+        {
+          "policy": "native_matched_stops",
+          "native_dt_s": 0.025,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 5315,
+          "continuous_body_clearance_lower_m": 1.3325,
+          "physical_dt_s": 0.005,
+          "status": "completed",
+          "reconnect_s": null,
+          "last_arrival_at_rest_s": 31.725
+        },
+        {
+          "policy": "fixed",
+          "native_dt_s": 0.025,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 7825,
+          "continuous_body_clearance_lower_m": 2.0346,
+          "reconnect_pose_error_m": 0.002161903803098465,
+          "physical_dt_s": 0.005,
+          "status": "completed",
+          "reconnect_s": 22.8,
+          "last_arrival_at_rest_s": 44.275
+        }
+      ]
+    },
+    {
+      "name": "cross_late",
+      "geometry": {
+        "clear_nominal_pairs": 13,
+        "reserved_cells": 24,
+        "foreign_guards": [
+          "guard:B1",
+          "guard:B2"
+        ],
+        "reconnect_tokens": [
+          "guard:A2",
+          "resource:A2:B1",
+          "resource:A2:B2"
+        ]
+      },
+      "native": [
+        {
+          "policy": "native_stock",
+          "dt_s": 0.05,
+          "fleet_intervals": 664,
+          "body_clearance_interval_m": [
+            0.1314,
+            0.1315
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 33.2
+        },
+        {
+          "policy": "native_offered",
+          "dt_s": 0.05,
+          "fleet_intervals": 685,
+          "body_clearance_interval_m": [
+            0.1158,
+            0.1214
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 8,
+          "native_blocking_resources": [],
+          "offer_s": 5.15,
+          "last_arrival_s": 34.25,
+          "native_verdict": "accepted"
+        },
+        {
+          "policy": "native_matched_stops",
+          "dt_s": 0.05,
+          "fleet_intervals": 696,
+          "body_clearance_interval_m": [
+            0.1158,
+            0.1214
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 8,
+          "native_blocking_resources": [],
+          "offer_s": 5.15,
+          "last_arrival_s": 34.8,
+          "native_verdict": "accepted"
+        },
+        {
+          "policy": "fixed_nominal",
+          "dt_s": 0.05,
+          "fleet_intervals": 871,
+          "body_clearance_interval_m": [
+            1.3599,
+            1.3601
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 43.55
+        },
+        {
+          "policy": "fixed",
+          "dt_s": 0.05,
+          "fleet_intervals": 926,
+          "body_clearance_interval_m": [
+            1.5228,
+            1.5265
+          ],
+          "post_admission_safe_orders": [
+            [
+              "A",
+              "B"
+            ]
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 46.3,
+          "start_s": 5.15,
+          "reconnect_s": 22.75
+        },
+        {
+          "policy": "native_stock",
+          "dt_s": 0.025,
+          "fleet_intervals": 1329,
+          "body_clearance_interval_m": [
+            0.1314,
+            0.1315
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 33.225
+        },
+        {
+          "policy": "native_offered",
+          "dt_s": 0.025,
+          "fleet_intervals": 1371,
+          "body_clearance_interval_m": [
+            0.1185,
+            0.1213
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 8,
+          "native_blocking_resources": [],
+          "offer_s": 5.15,
+          "last_arrival_s": 34.275,
+          "native_verdict": "accepted"
+        },
+        {
+          "policy": "native_matched_stops",
+          "dt_s": 0.025,
+          "fleet_intervals": 1397,
+          "body_clearance_interval_m": [
+            0.1185,
+            0.1213
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 8,
+          "native_blocking_resources": [],
+          "offer_s": 5.15,
+          "last_arrival_s": 34.925,
+          "native_verdict": "accepted"
+        },
+        {
+          "policy": "fixed_nominal",
+          "dt_s": 0.025,
+          "fleet_intervals": 1748,
+          "body_clearance_interval_m": [
+            1.3599,
+            1.3601
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 43.7
+        },
+        {
+          "policy": "fixed",
+          "dt_s": 0.025,
+          "fleet_intervals": 1858,
+          "body_clearance_interval_m": [
+            1.5246,
+            1.5265
+          ],
+          "post_admission_safe_orders": [
+            [
+              "A",
+              "B"
+            ]
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 46.45,
+          "start_s": 5.15,
+          "reconnect_s": 22.775
+        }
+      ],
+      "live": [
+        {
+          "policy": "native_matched_stops",
+          "native_dt_s": 0.05,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 2970,
+          "continuous_body_clearance_lower_m": 0.1171,
+          "physical_dt_s": 0.01,
+          "status": "completed",
+          "reconnect_s": null,
+          "last_arrival_at_rest_s": 34.84
+        },
+        {
+          "policy": "fixed",
+          "native_dt_s": 0.05,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 4140,
+          "continuous_body_clearance_lower_m": 1.5217,
+          "reconnect_pose_error_m": 0.005128009160250203,
+          "physical_dt_s": 0.01,
+          "status": "completed",
+          "reconnect_s": 22.8,
+          "last_arrival_at_rest_s": 46.54
+        },
+        {
+          "policy": "native_matched_stops",
+          "native_dt_s": 0.025,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 5960,
+          "continuous_body_clearance_lower_m": 0.1192,
+          "physical_dt_s": 0.005,
+          "status": "completed",
+          "reconnect_s": null,
+          "last_arrival_at_rest_s": 34.95
+        },
+        {
+          "policy": "fixed",
+          "native_dt_s": 0.025,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 8290,
+          "continuous_body_clearance_lower_m": 1.5244,
+          "reconnect_pose_error_m": 0.002161903803098465,
+          "physical_dt_s": 0.005,
+          "status": "completed",
+          "reconnect_s": 22.8,
+          "last_arrival_at_rest_s": 46.6
+        }
+      ]
+    },
+    {
+      "name": "cross_partition",
+      "geometry": {
+        "clear_nominal_pairs": 14,
+        "reserved_cells": 24,
+        "foreign_guards": [
+          "guard:B1",
+          "guard:B2"
+        ],
+        "reconnect_tokens": [
+          "guard:A2"
+        ]
+      },
+      "native": [
+        {
+          "policy": "native_stock",
+          "dt_s": 0.05,
+          "fleet_intervals": 629,
+          "body_clearance_interval_m": [
+            0.2426,
+            0.2493
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 31.45
+        },
+        {
+          "policy": "native_offered",
+          "dt_s": 0.05,
+          "fleet_intervals": 615,
+          "body_clearance_interval_m": [
+            0.1935,
+            0.2013
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 7,
+          "native_blocking_resources": [],
+          "offer_s": 5.15,
+          "last_arrival_s": 30.75,
+          "native_verdict": "accepted"
+        },
+        {
+          "policy": "native_matched_stops",
+          "dt_s": 0.05,
+          "fleet_intervals": 632,
+          "body_clearance_interval_m": [
+            0.2189,
+            0.2267
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 7,
+          "native_blocking_resources": [],
+          "offer_s": 5.15,
+          "last_arrival_s": 31.6,
+          "native_verdict": "accepted"
+        },
+        {
+          "policy": "fixed_nominal",
+          "dt_s": 0.05,
+          "fleet_intervals": 783,
+          "body_clearance_interval_m": [
+            1.3599,
+            1.3601
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 39.15
+        },
+        {
+          "policy": "fixed",
+          "dt_s": 0.05,
+          "fleet_intervals": 881,
+          "body_clearance_interval_m": [
+            1.679,
+            1.6837
+          ],
+          "post_admission_safe_orders": [
+            [
+              "A",
+              "B"
+            ]
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 44.05,
+          "start_s": 5.15,
+          "reconnect_s": 22.75
+        },
+        {
+          "policy": "native_stock",
+          "dt_s": 0.025,
+          "fleet_intervals": 1261,
+          "body_clearance_interval_m": [
+            0.2463,
+            0.2497
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 31.525
+        },
+        {
+          "policy": "native_offered",
+          "dt_s": 0.025,
+          "fleet_intervals": 1232,
+          "body_clearance_interval_m": [
+            0.1973,
+            0.2013
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 7,
+          "native_blocking_resources": [],
+          "offer_s": 5.15,
+          "last_arrival_s": 30.8,
+          "native_verdict": "accepted"
+        },
+        {
+          "policy": "native_matched_stops",
+          "dt_s": 0.025,
+          "fleet_intervals": 1268,
+          "body_clearance_interval_m": [
+            0.225,
+            0.229
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 7,
+          "native_blocking_resources": [],
+          "offer_s": 5.15,
+          "last_arrival_s": 31.7,
+          "native_verdict": "accepted"
+        },
+        {
+          "policy": "fixed_nominal",
+          "dt_s": 0.025,
+          "fleet_intervals": 1570,
+          "body_clearance_interval_m": [
+            1.3599,
+            1.3601
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 39.25
+        },
+        {
+          "policy": "fixed",
+          "dt_s": 0.025,
+          "fleet_intervals": 1766,
+          "body_clearance_interval_m": [
+            1.6813,
+            1.6837
+          ],
+          "post_admission_safe_orders": [
+            [
+              "A",
+              "B"
+            ]
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 44.15,
+          "start_s": 5.15,
+          "reconnect_s": 22.775
+        }
+      ],
+      "live": [
+        {
+          "policy": "native_matched_stops",
+          "native_dt_s": 0.05,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 2650,
+          "continuous_body_clearance_lower_m": 0.225,
+          "physical_dt_s": 0.01,
+          "status": "completed",
+          "reconnect_s": null,
+          "last_arrival_at_rest_s": 31.64
+        },
+        {
+          "policy": "fixed",
+          "native_dt_s": 0.05,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 3910,
+          "continuous_body_clearance_lower_m": 1.6789,
+          "reconnect_pose_error_m": 0.005128009160250203,
+          "physical_dt_s": 0.01,
+          "status": "completed",
+          "reconnect_s": 22.8,
+          "last_arrival_at_rest_s": 44.24
+        },
+        {
+          "policy": "native_matched_stops",
+          "native_dt_s": 0.025,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 5315,
+          "continuous_body_clearance_lower_m": 0.228,
+          "physical_dt_s": 0.005,
+          "status": "completed",
+          "reconnect_s": null,
+          "last_arrival_at_rest_s": 31.725
+        },
+        {
+          "policy": "fixed",
+          "native_dt_s": 0.025,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 7825,
+          "continuous_body_clearance_lower_m": 1.6815,
+          "reconnect_pose_error_m": 0.002161903803098465,
+          "physical_dt_s": 0.005,
+          "status": "completed",
+          "reconnect_s": 22.8,
+          "last_arrival_at_rest_s": 44.275
+        }
+      ]
+    },
+    {
+      "name": "cross_right",
+      "geometry": {
+        "clear_nominal_pairs": 12,
+        "reserved_cells": 24,
+        "foreign_guards": [
+          "guard:B1"
+        ],
+        "reconnect_tokens": [
+          "guard:A2",
+          "resource:A2:B1",
+          "resource:A2:B2"
+        ]
+      },
+      "native": [
+        {
+          "policy": "native_stock",
+          "dt_s": 0.05,
+          "fleet_intervals": 630,
+          "body_clearance_interval_m": [
+            0.2445,
+            0.2512
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 31.5
+        },
+        {
+          "policy": "native_offered",
+          "dt_s": 0.05,
+          "fleet_intervals": 630,
+          "body_clearance_interval_m": [
+            0.2445,
+            0.2512
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 5,
+          "native_blocking_resources": [
+            "res_0_b4_x_1_1_0",
+            "res_0_b5_x_1_1_0"
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 31.5,
+          "native_verdict": "rejected_blocked"
+        },
+        {
+          "policy": "native_matched_stops",
+          "dt_s": 0.05,
+          "fleet_intervals": 641,
+          "body_clearance_interval_m": [
+            0.2817,
+            0.2888
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 5,
+          "native_blocking_resources": [
+            "res_0_b4_x_1_1_0",
+            "res_0_b5_x_1_1_0"
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 32.05,
+          "native_verdict": "rejected_blocked"
+        },
+        {
+          "policy": "fixed_nominal",
+          "dt_s": 0.05,
+          "fleet_intervals": 871,
+          "body_clearance_interval_m": [
+            1.3599,
+            1.3601
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 43.55
+        },
+        {
+          "policy": "fixed",
+          "dt_s": 0.05,
+          "fleet_intervals": 926,
+          "body_clearance_interval_m": [
+            0.4854,
+            0.4878
+          ],
+          "post_admission_safe_orders": [
+            [
+              "A",
+              "B"
+            ]
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 46.3,
+          "start_s": 5.15,
+          "reconnect_s": 22.75
+        },
+        {
+          "policy": "native_stock",
+          "dt_s": 0.025,
+          "fleet_intervals": 1260,
+          "body_clearance_interval_m": [
+            0.2482,
+            0.2515
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 31.5
+        },
+        {
+          "policy": "native_offered",
+          "dt_s": 0.025,
+          "fleet_intervals": 1260,
+          "body_clearance_interval_m": [
+            0.2482,
+            0.2515
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 5,
+          "native_blocking_resources": [
+            "res_0_b4_x_1_1_0",
+            "res_0_b5_x_1_1_0"
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 31.5,
+          "native_verdict": "rejected_blocked"
+        },
+        {
+          "policy": "native_matched_stops",
+          "dt_s": 0.025,
+          "fleet_intervals": 1284,
+          "body_clearance_interval_m": [
+            0.2891,
+            0.2928
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 5,
+          "native_blocking_resources": [
+            "res_0_b4_x_1_1_0",
+            "res_0_b5_x_1_1_0"
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 32.1,
+          "native_verdict": "rejected_blocked"
+        },
+        {
+          "policy": "fixed_nominal",
+          "dt_s": 0.025,
+          "fleet_intervals": 1748,
+          "body_clearance_interval_m": [
+            1.3599,
+            1.3601
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 43.7
+        },
+        {
+          "policy": "fixed",
+          "dt_s": 0.025,
+          "fleet_intervals": 1858,
+          "body_clearance_interval_m": [
+            0.4865,
+            0.4878
+          ],
+          "post_admission_safe_orders": [
+            [
+              "A",
+              "B"
+            ]
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 46.45,
+          "start_s": 5.15,
+          "reconnect_s": 22.775
+        }
+      ],
+      "live": [
+        {
+          "policy": "native_matched_stops",
+          "native_dt_s": 0.05,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 2695,
+          "continuous_body_clearance_lower_m": 0.2869,
+          "physical_dt_s": 0.01,
+          "status": "completed",
+          "reconnect_s": null,
+          "last_arrival_at_rest_s": 32.09
+        },
+        {
+          "policy": "fixed",
+          "native_dt_s": 0.05,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 4140,
+          "continuous_body_clearance_lower_m": 0.4817,
+          "reconnect_pose_error_m": 0.005128009157006333,
+          "physical_dt_s": 0.01,
+          "status": "completed",
+          "reconnect_s": 22.8,
+          "last_arrival_at_rest_s": 46.54
+        },
+        {
+          "policy": "native_matched_stops",
+          "native_dt_s": 0.025,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 5395,
+          "continuous_body_clearance_lower_m": 0.2917,
+          "physical_dt_s": 0.005,
+          "status": "completed",
+          "reconnect_s": null,
+          "last_arrival_at_rest_s": 32.125
+        },
+        {
+          "policy": "fixed",
+          "native_dt_s": 0.025,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 8290,
+          "continuous_body_clearance_lower_m": 0.484,
+          "reconnect_pose_error_m": 0.002161903802569107,
+          "physical_dt_s": 0.005,
+          "status": "completed",
+          "reconnect_s": 22.8,
+          "last_arrival_at_rest_s": 46.6
+        }
+      ]
+    },
+    {
+      "name": "parallel_toward",
+      "geometry": {
+        "clear_nominal_pairs": 15,
+        "reserved_cells": 24,
+        "foreign_guards": [
+          "guard:B2",
+          "guard:B3"
+        ],
+        "reconnect_tokens": [
+          "guard:A1"
+        ]
+      },
+      "native": [
+        {
+          "policy": "native_stock",
+          "dt_s": 0.05,
+          "fleet_intervals": 877,
+          "body_clearance_interval_m": [
+            0.8599,
+            0.8601
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 43.85
+        },
+        {
+          "policy": "native_offered",
+          "dt_s": 0.05,
+          "fleet_intervals": 877,
+          "body_clearance_interval_m": [
+            0.8599,
+            0.8601
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 7,
+          "native_blocking_resources": [
+            "res_0_b3_x_1_2_0",
+            "res_0_b4_x_1_2_0",
+            "res_0_b5_x_1_2_0",
+            "res_0_b5_x_1_3_0"
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 43.85,
+          "native_verdict": "rejected_blocked"
+        },
+        {
+          "policy": "native_matched_stops",
+          "dt_s": 0.05,
+          "fleet_intervals": 899,
+          "body_clearance_interval_m": [
+            0.8599,
+            0.8601
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 7,
+          "native_blocking_resources": [
+            "res_0_b3_x_1_2_0",
+            "res_0_b4_x_1_2_0",
+            "res_0_b5_x_1_2_0",
+            "res_0_b5_x_1_3_0"
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 44.95,
+          "native_verdict": "rejected_blocked"
+        },
+        {
+          "policy": "fixed_nominal",
+          "dt_s": 0.05,
+          "fleet_intervals": 899,
+          "body_clearance_interval_m": [
+            0.8599,
+            0.8601
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 44.95
+        },
+        {
+          "policy": "fixed",
+          "dt_s": 0.05,
+          "fleet_intervals": 1003,
+          "body_clearance_interval_m": [
+            0.8599,
+            0.8601
+          ],
+          "post_admission_safe_orders": [
+            [
+              "A",
+              "B"
+            ],
+            [
+              "B",
+              "A"
+            ]
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 50.15,
+          "start_s": 5.15,
+          "reconnect_s": 22.75
+        },
+        {
+          "policy": "native_stock",
+          "dt_s": 0.025,
+          "fleet_intervals": 1755,
+          "body_clearance_interval_m": [
+            0.8599,
+            0.8601
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 43.875
+        },
+        {
+          "policy": "native_offered",
+          "dt_s": 0.025,
+          "fleet_intervals": 1755,
+          "body_clearance_interval_m": [
+            0.8599,
+            0.8601
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 7,
+          "native_blocking_resources": [
+            "res_0_b3_x_1_2_0",
+            "res_0_b4_x_1_2_0",
+            "res_0_b5_x_1_2_0",
+            "res_0_b5_x_1_3_0"
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 43.875,
+          "native_verdict": "rejected_blocked"
+        },
+        {
+          "policy": "native_matched_stops",
+          "dt_s": 0.025,
+          "fleet_intervals": 1805,
+          "body_clearance_interval_m": [
+            0.8599,
+            0.8601
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 7,
+          "native_blocking_resources": [
+            "res_0_b3_x_1_2_0",
+            "res_0_b4_x_1_2_0",
+            "res_0_b5_x_1_2_0",
+            "res_0_b5_x_1_3_0"
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 45.125,
+          "native_verdict": "rejected_blocked"
+        },
+        {
+          "policy": "fixed_nominal",
+          "dt_s": 0.025,
+          "fleet_intervals": 1805,
+          "body_clearance_interval_m": [
+            0.8599,
+            0.8601
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 45.125
+        },
+        {
+          "policy": "fixed",
+          "dt_s": 0.025,
+          "fleet_intervals": 2012,
+          "body_clearance_interval_m": [
+            0.8599,
+            0.8601
+          ],
+          "post_admission_safe_orders": [
+            [
+              "A",
+              "B"
+            ],
+            [
+              "B",
+              "A"
+            ]
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 50.3,
+          "start_s": 5.15,
+          "reconnect_s": 22.775
+        }
+      ],
+      "live": [
+        {
+          "policy": "native_matched_stops",
+          "native_dt_s": 0.05,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 3985,
+          "continuous_body_clearance_lower_m": 0.8599,
+          "physical_dt_s": 0.01,
+          "status": "completed",
+          "reconnect_s": null,
+          "last_arrival_at_rest_s": 44.98
+        },
+        {
+          "policy": "fixed",
+          "native_dt_s": 0.05,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 4520,
+          "continuous_body_clearance_lower_m": 0.8599,
+          "reconnect_pose_error_m": 0.0051280091602470945,
+          "physical_dt_s": 0.01,
+          "status": "completed",
+          "reconnect_s": 22.8,
+          "last_arrival_at_rest_s": 50.33
+        },
+        {
+          "policy": "native_matched_stops",
+          "native_dt_s": 0.025,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 8000,
+          "continuous_body_clearance_lower_m": 0.8599,
+          "physical_dt_s": 0.005,
+          "status": "completed",
+          "reconnect_s": null,
+          "last_arrival_at_rest_s": 45.14
+        },
+        {
+          "policy": "fixed",
+          "native_dt_s": 0.025,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 9050,
+          "continuous_body_clearance_lower_m": 0.8599,
+          "reconnect_pose_error_m": 0.002161903803098465,
+          "physical_dt_s": 0.005,
+          "status": "completed",
+          "reconnect_s": 22.8,
+          "last_arrival_at_rest_s": 50.39
+        }
+      ]
+    },
+    {
+      "name": "parallel_away",
+      "geometry": {
+        "clear_nominal_pairs": 15,
+        "reserved_cells": 24,
+        "foreign_guards": [],
+        "reconnect_tokens": [
+          "guard:A1"
+        ]
+      },
+      "native": [
+        {
+          "policy": "native_stock",
+          "dt_s": 0.05,
+          "fleet_intervals": 877,
+          "body_clearance_interval_m": [
+            0.8599,
+            0.8601
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 43.85
+        },
+        {
+          "policy": "native_offered",
+          "dt_s": 0.05,
+          "fleet_intervals": 877,
+          "body_clearance_interval_m": [
+            0.8599,
+            0.8601
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 0,
+          "native_blocking_resources": [],
+          "offer_s": 5.15,
+          "last_arrival_s": 43.85,
+          "native_verdict": "accepted"
+        },
+        {
+          "policy": "native_matched_stops",
+          "dt_s": 0.05,
+          "fleet_intervals": 899,
+          "body_clearance_interval_m": [
+            0.8599,
+            0.8601
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 0,
+          "native_blocking_resources": [],
+          "offer_s": 5.15,
+          "last_arrival_s": 44.95,
+          "native_verdict": "accepted"
+        },
+        {
+          "policy": "fixed_nominal",
+          "dt_s": 0.05,
+          "fleet_intervals": 899,
+          "body_clearance_interval_m": [
+            0.8599,
+            0.8601
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 44.95
+        },
+        {
+          "policy": "fixed",
+          "dt_s": 0.05,
+          "fleet_intervals": 899,
+          "body_clearance_interval_m": [
+            0.8599,
+            0.8601
+          ],
+          "post_admission_safe_orders": [
+            [
+              "A",
+              "B"
+            ],
+            [
+              "B",
+              "A"
+            ]
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 44.95,
+          "start_s": 5.15,
+          "reconnect_s": 22.75
+        },
+        {
+          "policy": "native_stock",
+          "dt_s": 0.025,
+          "fleet_intervals": 1755,
+          "body_clearance_interval_m": [
+            0.8599,
+            0.8601
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 43.875
+        },
+        {
+          "policy": "native_offered",
+          "dt_s": 0.025,
+          "fleet_intervals": 1755,
+          "body_clearance_interval_m": [
+            0.8599,
+            0.8601
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 0,
+          "native_blocking_resources": [],
+          "offer_s": 5.15,
+          "last_arrival_s": 43.875,
+          "native_verdict": "accepted"
+        },
+        {
+          "policy": "native_matched_stops",
+          "dt_s": 0.025,
+          "fleet_intervals": 1805,
+          "body_clearance_interval_m": [
+            0.8599,
+            0.8601
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 0,
+          "native_blocking_resources": [],
+          "offer_s": 5.15,
+          "last_arrival_s": 45.125,
+          "native_verdict": "accepted"
+        },
+        {
+          "policy": "fixed_nominal",
+          "dt_s": 0.025,
+          "fleet_intervals": 1805,
+          "body_clearance_interval_m": [
+            0.8599,
+            0.8601
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 45.125
+        },
+        {
+          "policy": "fixed",
+          "dt_s": 0.025,
+          "fleet_intervals": 1805,
+          "body_clearance_interval_m": [
+            0.8599,
+            0.8601
+          ],
+          "post_admission_safe_orders": [
+            [
+              "A",
+              "B"
+            ],
+            [
+              "B",
+              "A"
+            ]
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 45.125,
+          "start_s": 5.15,
+          "reconnect_s": 22.775
+        }
+      ],
+      "live": [
+        {
+          "policy": "native_matched_stops",
+          "native_dt_s": 0.05,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 3985,
+          "continuous_body_clearance_lower_m": 0.86,
+          "physical_dt_s": 0.01,
+          "status": "completed",
+          "reconnect_s": null,
+          "last_arrival_at_rest_s": 44.98
+        },
+        {
+          "policy": "fixed",
+          "native_dt_s": 0.05,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 4005,
+          "continuous_body_clearance_lower_m": 0.86,
+          "reconnect_pose_error_m": 0.005128009157003668,
+          "physical_dt_s": 0.01,
+          "status": "completed",
+          "reconnect_s": 22.8,
+          "last_arrival_at_rest_s": 45.18
+        },
+        {
+          "policy": "native_matched_stops",
+          "native_dt_s": 0.025,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 8000,
+          "continuous_body_clearance_lower_m": 0.86,
+          "physical_dt_s": 0.005,
+          "status": "completed",
+          "reconnect_s": null,
+          "last_arrival_at_rest_s": 45.14
+        },
+        {
+          "policy": "fixed",
+          "native_dt_s": 0.025,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 8020,
+          "continuous_body_clearance_lower_m": 0.86,
+          "reconnect_pose_error_m": 0.002161903802569994,
+          "physical_dt_s": 0.005,
+          "status": "completed",
+          "reconnect_s": 22.8,
+          "last_arrival_at_rest_s": 45.24
+        }
+      ]
+    },
+    {
+      "name": "parallel_far",
+      "geometry": {
+        "clear_nominal_pairs": 15,
+        "reserved_cells": 24,
+        "foreign_guards": [],
+        "reconnect_tokens": [
+          "guard:A1"
+        ]
+      },
+      "native": [
+        {
+          "policy": "native_stock",
+          "dt_s": 0.05,
+          "fleet_intervals": 877,
+          "body_clearance_interval_m": [
+            1.2099,
+            1.2101
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 43.85
+        },
+        {
+          "policy": "native_offered",
+          "dt_s": 0.05,
+          "fleet_intervals": 877,
+          "body_clearance_interval_m": [
+            1.2099,
+            1.2101
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 0,
+          "native_blocking_resources": [],
+          "offer_s": 5.15,
+          "last_arrival_s": 43.85,
+          "native_verdict": "accepted"
+        },
+        {
+          "policy": "native_matched_stops",
+          "dt_s": 0.05,
+          "fleet_intervals": 899,
+          "body_clearance_interval_m": [
+            1.2099,
+            1.2101
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 0,
+          "native_blocking_resources": [],
+          "offer_s": 5.15,
+          "last_arrival_s": 44.95,
+          "native_verdict": "accepted"
+        },
+        {
+          "policy": "fixed_nominal",
+          "dt_s": 0.05,
+          "fleet_intervals": 899,
+          "body_clearance_interval_m": [
+            1.2099,
+            1.2101
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 44.95
+        },
+        {
+          "policy": "fixed",
+          "dt_s": 0.05,
+          "fleet_intervals": 899,
+          "body_clearance_interval_m": [
+            1.2099,
+            1.2101
+          ],
+          "post_admission_safe_orders": [
+            [
+              "A",
+              "B"
+            ],
+            [
+              "B",
+              "A"
+            ]
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 44.95,
+          "start_s": 5.15,
+          "reconnect_s": 22.75
+        },
+        {
+          "policy": "native_stock",
+          "dt_s": 0.025,
+          "fleet_intervals": 1755,
+          "body_clearance_interval_m": [
+            1.2099,
+            1.2101
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 43.875
+        },
+        {
+          "policy": "native_offered",
+          "dt_s": 0.025,
+          "fleet_intervals": 1755,
+          "body_clearance_interval_m": [
+            1.2099,
+            1.2101
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 0,
+          "native_blocking_resources": [],
+          "offer_s": 5.15,
+          "last_arrival_s": 43.875,
+          "native_verdict": "accepted"
+        },
+        {
+          "policy": "native_matched_stops",
+          "dt_s": 0.025,
+          "fleet_intervals": 1805,
+          "body_clearance_interval_m": [
+            1.2099,
+            1.2101
+          ],
+          "native_mapped_order": [
+            0,
+            1
+          ],
+          "native_firings_to_goals": 0,
+          "native_blocking_resources": [],
+          "offer_s": 5.15,
+          "last_arrival_s": 45.125,
+          "native_verdict": "accepted"
+        },
+        {
+          "policy": "fixed_nominal",
+          "dt_s": 0.025,
+          "fleet_intervals": 1805,
+          "body_clearance_interval_m": [
+            1.2099,
+            1.2101
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 45.125
+        },
+        {
+          "policy": "fixed",
+          "dt_s": 0.025,
+          "fleet_intervals": 1805,
+          "body_clearance_interval_m": [
+            1.2099,
+            1.2101
+          ],
+          "post_admission_safe_orders": [
+            [
+              "A",
+              "B"
+            ],
+            [
+              "B",
+              "A"
+            ]
+          ],
+          "offer_s": 5.15,
+          "last_arrival_s": 45.125,
+          "start_s": 5.15,
+          "reconnect_s": 22.775
+        }
+      ],
+      "live": [
+        {
+          "policy": "native_matched_stops",
+          "native_dt_s": 0.05,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 3985,
+          "continuous_body_clearance_lower_m": 1.2099,
+          "physical_dt_s": 0.01,
+          "status": "completed",
+          "reconnect_s": null,
+          "last_arrival_at_rest_s": 44.98
+        },
+        {
+          "policy": "fixed",
+          "native_dt_s": 0.05,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 4005,
+          "continuous_body_clearance_lower_m": 1.2099,
+          "reconnect_pose_error_m": 0.0051280091602470945,
+          "physical_dt_s": 0.01,
+          "status": "completed",
+          "reconnect_s": 22.8,
+          "last_arrival_at_rest_s": 45.18
+        },
+        {
+          "policy": "native_matched_stops",
+          "native_dt_s": 0.025,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 8000,
+          "continuous_body_clearance_lower_m": 1.2099,
+          "physical_dt_s": 0.005,
+          "status": "completed",
+          "reconnect_s": null,
+          "last_arrival_at_rest_s": 45.14
+        },
+        {
+          "policy": "fixed",
+          "native_dt_s": 0.025,
+          "yaw_cap_rad_s": 1.9,
+          "offset_m": 0.025,
+          "predictive": false,
+          "intervals": 8020,
+          "continuous_body_clearance_lower_m": 1.2099,
+          "reconnect_pose_error_m": 0.002161903803098465,
+          "physical_dt_s": 0.005,
+          "status": "completed",
+          "reconnect_s": 22.8,
+          "last_arrival_at_rest_s": 45.24
+        }
+      ]
+    }
+  ]
+}

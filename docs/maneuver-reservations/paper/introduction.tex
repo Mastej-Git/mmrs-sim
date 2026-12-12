@@ -1,0 +1,20 @@
+\section{Introduction}
+
+A fleet moving parts between workstations can have room for a detour even while it waits for a crossing. The strip of floor beside the aisle looks empty to the waiting robot. The supervisor may already have granted that same strip to a neighbour who can enter without asking again. A local change of route must therefore account for motion that has yet to take place.
+
+Figure~\ref{fig:local-detour} shows the problem on three intersecting routes. Consider granting R0 passage to the far side of the crossing. Its original arc comes too close to a part of R2's route that R2 can already use. The green bypass clears that permission and rejoins the same route. R1 poses a different problem. It could later request a portion of its route that crosses the bypass. A decision about R0 today must tell the supervisor which requests it can grant tomorrow.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.98\linewidth]{figures/local-detour.pdf}
+\caption{A local change of route. The dots in (a) locate the three vehicles at the same instant in a recorded simulation. In (b) R0 travels right to left. The green bypass and the dashed arc share their departure and rejoin points. The linked circles mark positions too close to permit together. This moving route change supplies the geometry for the stopped-entry reservation studied below.}
+\label{fig:local-detour}
+\end{figure}
+
+\paragraph{Coordination through shared resources.}
+Reveliotis and Roszkowska~\cite{reveliotis2011free} express a vehicle's motion as a succession of claims on floor cells. Exclusive ownership has a physical meaning: a second vehicle must wait before it enters the same cell. Whether every vehicle can eventually finish is a separate allocation problem, difficult even for restricted traffic systems~\cite{reveliotis2010complexity}. Roszkowska and Reveliotis~\cite{roszkowska2013distributed} recover some simultaneous motion by coordinating vehicles within a sufficiently large cell. In the multilevel $\xi$-MMRS model the supervisor grants stages along prescribed paths and a local controller executes the authorised motion~\cite{roszkowska2023multilevel}. This division makes it possible to reason about many vehicles at the level of route stages. A new curve can, however, cross a stage that was private in the original plan.
+
+There are several ways to represent that change. Li et al.~\cite{li2016zonecontrol} let a vehicle construct its route through successive guide-path zones. De Vos et al.~\cite{DeVos2025Hybrid} constrain a model predictive controller by allocating areas of a semantic map. Berndt et al.~\cite{Berndt2024SADG} allow the passing order to change at a planned conflict. Here the local planner may propose a continuous curve that introduces a new conflict. We ask how the supervisor can admit that curve while keeping its nominal route model.
+
+A change also has a lifetime. Mannucci, Pallottino and Pecora~\cite{mannucci2021online} retain the previously communicated stopping point when selecting a new path and preserve precedence where a robot can no longer yield. Kondo et al.~\cite{kondo2024robust} continue to execute a committed trajectory while testing a replacement over a communication-delay interval. In the setting considered here, a robot may move or wait anywhere along its granted portion of path. The supervisor must protect that entire permission until it knows the robot has relinquished it.
+
+We study a \emph{dynamic maneuver reservation}: before a stopped robot departs, it reserves the stages affected by its bypass, the floor it will sweep and the resources it needs to rejoin. We give conditions for separation and for the existence of a continuation to the goals. The experiments compare the complete reservation with incremental grants, and test the physical assumption that connects the two levels of control: the vehicle must be able to stop inside the floor it still owns.

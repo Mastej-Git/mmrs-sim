@@ -1,0 +1,260 @@
+{
+  "runs": [
+    {
+      "policy": "fixed",
+      "native_dt_s": 0.05,
+      "yaw_cap_rad_s": 1.9,
+      "offset_m": 0.025,
+      "predictive": false,
+      "intervals": 4140,
+      "continuous_body_clearance_lower_m": 1.6789,
+      "reconnect_pose_error_m": 0.005128009160250203
+    },
+    {
+      "policy": "native_matched_stops",
+      "native_dt_s": 0.05,
+      "yaw_cap_rad_s": 1.9,
+      "offset_m": 0.025,
+      "predictive": false,
+      "intervals": 2650,
+      "continuous_body_clearance_lower_m": 0.225
+    },
+    {
+      "policy": "native_offered",
+      "native_dt_s": 0.05,
+      "yaw_cap_rad_s": 1.9,
+      "offset_m": 0.025,
+      "predictive": false,
+      "intervals": 2570,
+      "continuous_body_clearance_lower_m": 0.1996
+    },
+    {
+      "policy": "fixed",
+      "native_dt_s": 0.05,
+      "yaw_cap_rad_s": 1.9,
+      "offset_m": 0.075,
+      "predictive": false,
+      "intervals": 30,
+      "continuous_body_clearance_lower_m": 3.1814
+    },
+    {
+      "policy": "fixed",
+      "native_dt_s": 0.05,
+      "yaw_cap_rad_s": 0.2,
+      "offset_m": 0.025,
+      "predictive": false,
+      "intervals": 225,
+      "continuous_body_clearance_lower_m": 2.6014,
+      "physical_distance_to_bypass_at_alarm_um": [
+        47513,
+        47515
+      ],
+      "physical_distance_to_bypass_at_rest_um": [
+        55698,
+        55700
+      ]
+    },
+    {
+      "policy": "fixed",
+      "native_dt_s": 0.05,
+      "yaw_cap_rad_s": 0.3,
+      "offset_m": 0.025,
+      "predictive": false,
+      "intervals": 810,
+      "continuous_body_clearance_lower_m": 2.294,
+      "physical_distance_to_bypass_at_alarm_um": [
+        49450,
+        49452
+      ],
+      "physical_distance_to_bypass_at_rest_um": [
+        51249,
+        51250
+      ]
+    },
+    {
+      "policy": "native_offered",
+      "native_dt_s": 0.05,
+      "yaw_cap_rad_s": 0.3,
+      "offset_m": 0.025,
+      "predictive": false,
+      "intervals": 2570,
+      "continuous_body_clearance_lower_m": 0.2013
+    },
+    {
+      "policy": "fixed",
+      "native_dt_s": 0.05,
+      "yaw_cap_rad_s": 0.35,
+      "offset_m": 0.025,
+      "predictive": false,
+      "intervals": 4140,
+      "continuous_body_clearance_lower_m": 1.6787,
+      "reconnect_pose_error_m": 0.0051272563948756185
+    },
+    {
+      "policy": "native_offered",
+      "native_dt_s": 0.05,
+      "yaw_cap_rad_s": 0.35,
+      "offset_m": 0.025,
+      "predictive": false,
+      "intervals": 2570,
+      "continuous_body_clearance_lower_m": 0.2005
+    },
+    {
+      "policy": "fixed",
+      "native_dt_s": 0.025,
+      "yaw_cap_rad_s": 1.9,
+      "offset_m": 0.025,
+      "predictive": false,
+      "intervals": 8290,
+      "continuous_body_clearance_lower_m": 1.6815,
+      "reconnect_pose_error_m": 0.002161903803098465
+    },
+    {
+      "policy": "native_matched_stops",
+      "native_dt_s": 0.025,
+      "yaw_cap_rad_s": 1.9,
+      "offset_m": 0.025,
+      "predictive": false,
+      "intervals": 5315,
+      "continuous_body_clearance_lower_m": 0.228
+    },
+    {
+      "policy": "native_offered",
+      "native_dt_s": 0.025,
+      "yaw_cap_rad_s": 1.9,
+      "offset_m": 0.025,
+      "predictive": false,
+      "intervals": 5135,
+      "continuous_body_clearance_lower_m": 0.2003
+    },
+    {
+      "policy": "fixed",
+      "native_dt_s": 0.025,
+      "yaw_cap_rad_s": 1.9,
+      "offset_m": 0.075,
+      "predictive": false,
+      "intervals": 55,
+      "continuous_body_clearance_lower_m": 3.1832
+    },
+    {
+      "policy": "fixed",
+      "native_dt_s": 0.025,
+      "yaw_cap_rad_s": 0.2,
+      "offset_m": 0.025,
+      "predictive": false,
+      "intervals": 455,
+      "continuous_body_clearance_lower_m": 2.5995,
+      "physical_distance_to_bypass_at_alarm_um": [
+        47556,
+        47558
+      ],
+      "physical_distance_to_bypass_at_rest_um": [
+        55866,
+        55868
+      ]
+    },
+    {
+      "policy": "fixed",
+      "native_dt_s": 0.025,
+      "yaw_cap_rad_s": 0.3,
+      "offset_m": 0.025,
+      "predictive": false,
+      "intervals": 1625,
+      "continuous_body_clearance_lower_m": 2.2968,
+      "physical_distance_to_bypass_at_alarm_um": [
+        49465,
+        49466
+      ],
+      "physical_distance_to_bypass_at_rest_um": [
+        51121,
+        51122
+      ]
+    },
+    {
+      "policy": "native_offered",
+      "native_dt_s": 0.025,
+      "yaw_cap_rad_s": 0.3,
+      "offset_m": 0.025,
+      "predictive": false,
+      "intervals": 5135,
+      "continuous_body_clearance_lower_m": 0.2023
+    },
+    {
+      "policy": "fixed",
+      "native_dt_s": 0.025,
+      "yaw_cap_rad_s": 0.35,
+      "offset_m": 0.025,
+      "predictive": false,
+      "intervals": 8290,
+      "continuous_body_clearance_lower_m": 1.6813,
+      "reconnect_pose_error_m": 0.0021613737737174966
+    },
+    {
+      "policy": "native_offered",
+      "native_dt_s": 0.025,
+      "yaw_cap_rad_s": 0.35,
+      "offset_m": 0.025,
+      "predictive": false,
+      "intervals": 5135,
+      "continuous_body_clearance_lower_m": 0.2014
+    },
+    {
+      "policy": "fixed",
+      "native_dt_s": 0.05,
+      "yaw_cap_rad_s": 0.3,
+      "offset_m": 0.025,
+      "predictive": true,
+      "intervals": 775,
+      "continuous_body_clearance_lower_m": 2.294,
+      "current_stop_enclosure_m": 0.04990953255291481,
+      "proposed_stop_enclosure_m": 0.05023864197464664,
+      "physical_distance_to_bypass_at_alarm_um": [
+        38684,
+        38685
+      ],
+      "physical_distance_to_bypass_at_rest_um": [
+        44000,
+        44002
+      ]
+    },
+    {
+      "policy": "fixed",
+      "native_dt_s": 0.05,
+      "yaw_cap_rad_s": 1.9,
+      "offset_m": 0.025,
+      "predictive": true,
+      "intervals": 4140,
+      "continuous_body_clearance_lower_m": 1.6789,
+      "reconnect_pose_error_m": 0.005128009160250203
+    },
+    {
+      "policy": "fixed",
+      "native_dt_s": 0.025,
+      "yaw_cap_rad_s": 0.3,
+      "offset_m": 0.025,
+      "predictive": true,
+      "intervals": 1545,
+      "continuous_body_clearance_lower_m": 2.2968,
+      "current_stop_enclosure_m": 0.04989224508465851,
+      "proposed_stop_enclosure_m": 0.050057317426487634,
+      "physical_distance_to_bypass_at_alarm_um": [
+        38232,
+        38233
+      ],
+      "physical_distance_to_bypass_at_rest_um": [
+        43675,
+        43677
+      ]
+    },
+    {
+      "policy": "fixed",
+      "native_dt_s": 0.025,
+      "yaw_cap_rad_s": 1.9,
+      "offset_m": 0.025,
+      "predictive": true,
+      "intervals": 8290,
+      "continuous_body_clearance_lower_m": 1.6815,
+      "reconnect_pose_error_m": 0.002161903803098465
+    }
+  ]
+}

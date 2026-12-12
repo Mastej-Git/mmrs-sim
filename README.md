@@ -269,6 +269,8 @@ speed and acceleration are `reference_ratio` times the actuator limits.
 
 ## Theoretical Background
 
+The [maneuver-reservation paper and reproducible experiments](docs/maneuver-reservations/README.md) compare whole-bypass and incremental permissions on crossing and parallel routes.
+
 ### Path Generation
 
 Trajectories are generated using **quadratic Bézier curves**:

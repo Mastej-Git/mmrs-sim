@@ -6,5 +6,6 @@ defaultTargets = ["MMRS"]
 name = "MMRS"
 roots = [
     "MMRS", "FixedNet", "Crossroads8", "HorizonTransport", "CirclesExport",
-    "TransportCases", "PermitGeometry", "GeometryCases", "ThreeCirclesPermits"
+    "TransportCases", "PermitGeometry", "GeometryCases", "ThreeCirclesPermits",
+    "CurrentPermitClearances"
 ]
