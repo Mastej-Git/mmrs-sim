@@ -64,7 +64,7 @@ def restore():
             raise ValueError(f"Missing trace members: {sorted(missing)}")
     for relative, record in records.items():
         check_json(COMPANION / relative, record)
-    print(f"Verified the SHA-256 digests of {len(records)} JSON records. Figure inputs are ready.", flush=True)
+    print(f"Verified the SHA-256 digests of {len(records)} trace files. Figure inputs are ready.", flush=True)
 
 
 def audit(work):
@@ -76,6 +76,9 @@ def audit(work):
         ("bypass/verify_live.py", "bypass/verified-live.json"),
         ("bypass/verify_layouts.py", "bypass/verified-layouts.json"),
         ("evidence/maneuver_cover.py", "evidence/maneuver-cover.json"),
+        ("bypass/feedback_cases_verify.py", "bypass/feedback_cases_verified.json"),
+        ("bypass/feedback_braking_verify.py", "bypass/feedback_braking_verified.json"),
+        ("bypass/feedback_pairs.py", "bypass/feedback_pairs_verified.json"),
     )
     for source, expected in summaries:
         observed = subprocess.check_output([sys.executable, "-B", source], cwd=COMPANION)
@@ -135,9 +138,12 @@ def regenerate(checkout, work, model, guard_checkout=None):
             ("bypass/guard_requests", "bypass/guard_requests.py", [guard_checkout, model]),
             ("bypass/local_global", "bypass/local_global.py", [guard_checkout]),
             ("bypass/revised_aisles", "bypass/revised_aisles.py", [guard_checkout]),
+            ("bypass/feedback_cases", "bypass/feedback_cases.py", [guard_checkout]),
+            ("bypass/feedback_braking", "bypass/feedback_braking.py", [guard_checkout]),
         ])
     for stem, driver, positional in commands:
-        fresh = work / (Path(stem).name + ".json.gz")
+        suffix = ".jsonl.gz" if stem == "bypass/feedback_cases" else ".json.gz"
+        fresh = work / (Path(stem).name + suffix)
         subprocess.run([sys.executable, "-B", driver, *positional, "--output", fresh],
                        cwd=COMPANION, env=env, check=True, stdout=subprocess.DEVNULL)
         public_measurement = driver in {"bypass/dual_bypass.py", "bypass/late_requests.py",
@@ -145,7 +151,7 @@ def regenerate(checkout, work, model, guard_checkout=None):
                                         "bypass/guard_requests.py"}
         tagged = public_measurement or driver in {"bypass/experiment.py", "bypass/live_tracking.py",
                                                    "bypass/layouts.py"}
-        record = MANIFEST["records"][stem + ".json.gz"]
+        record = MANIFEST["records"][stem + suffix]
         if tagged and (model == "paper") != public_measurement:
             # Compare every original byte except the identifier of the equivalent implementation.
             implementation = hashlib.sha256((HERE / "paper_controller.py").read_bytes()).hexdigest()
@@ -173,7 +179,7 @@ def main():
     opts.add_argument("--restore-only", action="store_true", help="restore inputs and verify digests")
     opts.add_argument("--regenerate", type=Path, metavar="SIM", help="also rerun the pinned simulator checkout")
     parser.add_argument("--reference-simulator", "--guard-simulator", dest="guard_simulator", type=Path,
-                        metavar="SIM", help="rerun the guarded return, stopped aisles and locking trials on the reference-smoothing revision")
+                        metavar="SIM", help="rerun the guarded return, stopped aisles, locking and wheel-feedback trials on the reference-smoothing revision")
     parser.add_argument("--original-model", type=Path, metavar="MODEL",
                         help="rerun with an authorized checkout of the original fixed-plant implementation")
     args = parser.parse_args()

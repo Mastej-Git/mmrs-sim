@@ -68,9 +68,17 @@ class Plant:
     def record(self):
         return [self.x, self.y, self.theta, self.left, self.right]
 
-    def follow(self, start, end, ds, dt):
-        # Kanayama et al. (IROS 1991), body-frame tracking law.
-        # Heading changes are evaluated on the reference path of the interval.
+    def follow(self, start, end, ds, dt, *, feedback="kanayama"):
+        """Track a forward timed reference, braking on a stationary interval.
+
+        Kanayama et al. (IROS 1991) and the Samson-family tracker use the
+        same reference twist and pose error in the actual robot's frame.
+        For the latter see De Luca, Oriolo & Vendittelli (2001), §5.3,
+        Eqs. (5.5) and (5.11). Choosing k3(v) = KTH * v for v > 0 matches
+        the linearized yaw corrections of both laws at every moving speed.
+        """
+        if feedback not in ("kanayama", "samson"):
+            raise ValueError(f"unknown feedback law: {feedback!r}")
         vr = ds / dt
         if vr < 1e-10:
             return 0.0, 0.0   # maintain an authorised stationary reference
@@ -79,7 +87,11 @@ class Plant:
         ex, ey = c*dx+s*dy, -s*dx+c*dy
         ea = angle(start[2] - self.theta)
         wr = angle(end[2]-start[2]) / dt
-        return vr*math.cos(ea) + KX*ex, wr + vr*(KY*ey + KTH*math.sin(ea))
+        velocity = vr*math.cos(ea) + KX*ex
+        if feedback == "kanayama":
+            return velocity, wr + vr*(KY*ey + KTH*math.sin(ea))
+        sinc = math.sin(ea)/ea if ea != 0.0 else 1.0
+        return velocity, wr + vr*(KY*ey*sinc + KTH*ea)
 
     def advance(self, target, dt, profile):
         v, omega = target

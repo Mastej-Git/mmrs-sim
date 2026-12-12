@@ -261,7 +261,8 @@ def reference_samples(robot, coordinates):
     return arc, np.column_stack((points, heading))
 
 
-def trial(kernel, policy, dt, h, geometry, offer, side):
+def trial(kernel, policy, dt, h, geometry, offer, side, *, feedback="kanayama",
+          initial_offset=INITIAL_OFFSET, capture_commands=False):
     import numpy as np
     from control.StageTransitionControl import ControlMethod
 
@@ -284,8 +285,8 @@ def trial(kernel, policy, dt, h, geometry, offer, side):
         Plant(*q, r.motion_controller.current_velocity, r.motion_controller.current_velocity)
         for q, r in zip(start, fleet.agvs)
     ]
-    plants[0].x -= INITIAL_OFFSET * math.sin(plants[0].theta)
-    plants[0].y += INITIAL_OFFSET * math.cos(plants[0].theta)
+    plants[0].x -= initial_offset * math.sin(plants[0].theta)
+    plants[0].y += initial_offset * math.cos(plants[0].theta)
     initial = [p.record() for p in plants]
     before["coordinates_m"] = [r.get_s() for r in fleet.agvs]
     before["executor_horizons_m"] = [min(r.coord.total, r.horizon_s) for r in fleet.agvs]
@@ -356,7 +357,8 @@ def trial(kernel, policy, dt, h, geometry, offer, side):
     if accepted and not geometry["admissible_reference"]:
         raise ValueError("controller admitted an invalid smoothed reference")
 
-    initial_reference = [reference_samples(r, [r.get_s()])[1][0, :2].tolist() for r in fleet.agvs]
+    initial_reference_pose = [reference_samples(r, [r.get_s()])[1][0].tolist() for r in fleet.agvs]
+    initial_reference = [q[:2] for q in initial_reference_pose]
     substeps = round(dt / h)
     contact = fleet._check_physical_collisions
     last_s = [r.get_s() for r in fleet.agvs]
@@ -376,7 +378,9 @@ def trial(kernel, policy, dt, h, geometry, offer, side):
             step = []
             for i, (r, p, n) in enumerate(zip(fleet.agvs, plants, NAMES)):
                 ref = references[i]
-                target = p.follow(ref[j - 1], ref[j], arc_lengths[i][j] - arc_lengths[i][j - 1], h)
+                target = p.follow(
+                    ref[j - 1], ref[j], arc_lengths[i][j] - arc_lengths[i][j - 1], h, feedback=feedback
+                )
                 p.advance(target, h, profile)
                 step.append(
                     [
@@ -387,6 +391,8 @@ def trial(kernel, policy, dt, h, geometry, offer, side):
                         *map(float, ref[j, :2]),
                     ]
                 )
+                if capture_commands:
+                    step[-1].extend([float(ref[j, 2]), float(arc_lengths[i][j] - arc_lengths[i][j - 1])])
                 now = round(fleet.sim_time - dt + j * h, 9)
                 if (
                     r.state.status == "finished"
@@ -422,6 +428,7 @@ def trial(kernel, policy, dt, h, geometry, offer, side):
         final=[p.record() for p in plants],
         native_contacts=fleet.collision_count,
         trace=trace,
+        **({"initial_reference": initial_reference_pose} if capture_commands else {}),
     )
 
 

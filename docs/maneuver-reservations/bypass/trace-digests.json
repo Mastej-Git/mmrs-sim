@@ -60,6 +60,16 @@
       "json_sha256": "426366da3f28c8cb78b20e403be559fcb586a4bc58a76bfa585eacdcaf90f422",
       "gzip_sha256": "581125cf5f19f107e24529f21139798bafc26ada7d6a2ec31c13678a5c4ec064",
       "gzip_level": 6
+    },
+    "bypass/feedback_cases.jsonl.gz": {
+      "json_sha256": "9d252c176ff655288d9651ba694bda4ec0e3fedfc3b4f51124b419b2bb2fca3b",
+      "gzip_sha256": "ff97709a7336c2922b105cabd222cf1d0c644aba56fddac3f933a112c3465aac",
+      "gzip_level": 6
+    },
+    "bypass/feedback_braking.json.gz": {
+      "json_sha256": "ed13f8090795ec8570a318da4713e7ffdb5e584e5af6def3c3aec010b010a98e",
+      "gzip_sha256": "3c978957ae8f593b1067866ceb8bd3d9a095b393c3a81f466de44c769f7932e1",
+      "gzip_level": 9
     }
   }
 }

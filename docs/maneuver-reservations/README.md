@@ -6,6 +6,8 @@ A stopped robot requests one reservation for its rejoin stage, foreign stages cr
 
 Lean checks the recorded Banker orders and the archived three-circle permissions. In the native corridor the executor receives the revised horizon before motion. Its mixed-permission certificate gives 100 mm clearance beyond the two protected radii. Proofs for arbitrary grants, rewrites and delayed retirement remain open. [Corridor observation and proof](evidence/corridor-executor.md) · [Next experiments](research-plan.md)
 
+In 24 matched pairs on the smoothed paths, switching between the two wheel feedback laws left the supervisory outcomes unchanged. At reduced steering authority the fleet halted with the bypass reservation still held. [Feedback comparison, scope and reproduction](bypass/feedback.md)
+
 ## Reproduce the results
 
 Run from the root of this PR checkout. The first command only needs Python's standard library. It restores the compressed observations, verifies the trace digests and runs independent checks. It is also the first step before regenerating figures.
@@ -14,7 +16,7 @@ Run from the root of this PR checkout. The first command only needs Python's sta
 python3 docs/maneuver-reservations/bypass/review.py
 ~~~
 
-To execute the simulator comparisons again, pass a checkout of the exact simulator base. The review program uses the public executable version of the paper's allocation rules. It compares with the recorded reference-controller runs at every event and physical sample, allowing for the explicit change of controller provenance. Wheel integrations use Kanayama feedback. The revised single-offer trials track the smoothed reference, while the locking trials track the supplied Bézier guide. The simulator now constructs a smoothed reference. Comparing the connected Samson wheel controller on that reference is a planned experiment.
+To execute the simulator comparisons again, pass a checkout of the exact simulator base. The review program uses the public executable version of the paper's allocation rules. It compares with the recorded reference-controller runs at every event and physical sample, allowing for the explicit change of controller provenance. The original wheel integrations use Kanayama feedback. The newer comparison also executes a Samson-family trajectory tracker in the experimental wheel plant. The revised single-offer and paired feedback trials track the smoothed reference, while the locking trials track the supplied Bézier guide. [Matched feedback study](bypass/feedback.md)
 
 ~~~bash
 work=$(mktemp -d)

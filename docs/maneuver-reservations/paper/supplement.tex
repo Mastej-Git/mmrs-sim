@@ -40,7 +40,7 @@
 \vspace{4pt}
 Michał Mastej \qquad Łukasz Janiec
 \end{center}
-This supplement documents the earlier single-offer and queue experiments and the recorded handovers. Times are simulated seconds unless specified. The main paper reports the revised workstation comparison and the local versus global locking experiment.
+This supplement documents the earlier single-offer and queue experiments and the recorded handovers. Section~\ref{sec:feedback} compares two wheel controllers on the revised smoothed paths. Times are simulated seconds unless specified. The main paper reports the revised workstation comparison and the local versus global locking experiment.
 
 \section{Earlier workstation comparisons}
 \begin{table}[H]
@@ -187,6 +187,9 @@ A separate corridor regression does exercise a route change on the revised super
 
 \paragraph{Recovery after partial acceptance.}\label{sec:partial-recovery}
 A seven-robot cyclic exchange tested a different limit of the reservation. When a late stop request was refused after other routes had been accepted, reinstating every old route would have assigned two robots the same destination. Protecting both possible permissions until each outstanding reply arrived left one compatible joint goal assignment. Five robots reached their proposed goals and two retained their original goals. With timely delivery all seven reached their proposed goals. Body clearance was at least $0.660$\,m throughout all four runs. Recovery here depended on receiving every reply and having a compatible assignment available.
+
+\clearpage
+\input{feedback}
 
 \begingroup\small
 \bibliographystyle{plain}

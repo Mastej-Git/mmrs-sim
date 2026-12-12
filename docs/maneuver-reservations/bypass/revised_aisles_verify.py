@@ -129,12 +129,12 @@ def reported_permissions(run, geometry):
         )
 
 
-def check_motion(run, g, trace, allocations=None):
+def check_motion(run, g, trace, allocations=None, *, initial_offset=0.010):
     h = run["h"]
     paths = [g["revised_path_A"] if run["accepted"] else g["nominal"]["A"], g["nominal"]["B"]]
     state = run["initial"]
     require(
-        state[0][3:] == [0, 0] and abs(planar(state[0], run["initial_guide_xy"][0]) - 0.010) < TOL,
+        state[0][3:] == [0, 0] and abs(planar(state[0], run["initial_guide_xy"][0]) - initial_offset) < TOL,
         "wrong initial stopped pose",
     )
     require(
