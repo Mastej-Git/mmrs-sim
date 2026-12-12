@@ -1,5 +1,6 @@
 import copy
 import math
+from bisect import bisect_right
 
 import numpy as np
 from scipy import sparse
@@ -168,6 +169,8 @@ class TubeReference:
         self.offsets = [float(self.sample_s[a]) for a in bounds[:-1]]
         self.stops = self.offsets[1:]
         self.length = float(self.sample_s[-1])
+        self._knots = [spline.x.tolist() for spline in self.splines]
+        self._coefficients = [spline.c.transpose(1, 0, 2).reshape(-1, 8).tolist() for spline in self.splines]
 
     def rerouted(self, path: list, coord: PathCoordinate, start: float, old_end: float,
                  new_end: float) -> "TubeReference | None":
@@ -247,3 +250,39 @@ class TubeReference:
     def reference_s(self, path_s):
         """Arc length of the reference point matching the path coordinate path_s."""
         return np.interp(path_s, self.sample_path_s, self.sample_s)
+
+    def _piece(self, s: float) -> int:
+        return min(max(bisect_right(self.offsets, s) - 1, 0), len(self.offsets) - 1)
+
+    def _local(self, s: float, piece: int) -> tuple[float, float, float, float, float, float]:
+        """Point and first two derivatives of a piece of the reference at the arc length s."""
+        knots = self._knots[piece]
+        x = min(max(s - self.offsets[piece], 0.0), knots[-1])
+        i = min(bisect_right(knots, x) - 1, len(knots) - 2)
+        h = x - knots[i]
+        ax, ay, bx, by, cx, cy, dx, dy = self._coefficients[piece][i]
+        return (((ax * h + bx) * h + cx) * h + dx, ((ay * h + by) * h + cy) * h + dy,
+                (3 * ax * h + 2 * bx) * h + cx, (3 * ay * h + 2 * by) * h + cy,
+                6 * ax * h + 2 * bx, 6 * ay * h + 2 * by)
+
+    def frame(self, s: float) -> tuple[float, float, float, float]:
+        """Point (x, y), heading and curvature of the reference at the arc length s."""
+        x, y, dx, dy, ddx, ddy = self._local(s, self._piece(s))
+        return x, y, math.atan2(dy, dx), (dx * ddy - dy * ddx) / math.hypot(dx, dy) ** 3
+
+    def project(self, x: float, y: float, s: float) -> float:
+        """Arc length of the reference point closest to (x, y), found by Newton's method from s on
+        the piece of the reference between stops that s lies on."""
+        piece = self._piece(s)
+        low = self.offsets[piece]
+        high = self.offsets[piece + 1] if piece + 1 < len(self.offsets) else self.length
+        for _ in range(8):
+            px, py, dx, dy, ddx, ddy = self._local(s, piece)
+            rx, ry = px - x, py - y
+            speed = dx * dx + dy * dy
+            curving = speed + rx * ddx + ry * ddy
+            new = min(max(s - (rx * dx + ry * dy) / (curving if curving > 0 else speed), low), high)
+            if abs(new - s) <= 1e-12:
+                return new
+            s = new
+        return s

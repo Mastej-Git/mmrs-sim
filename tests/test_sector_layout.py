@@ -27,11 +27,12 @@ def prepared_supervisor(scenario: str) -> StageTransitionControl:
 
 
 def test_profile(radius: float, max_v: float = 1.0, max_a: float = 1.0) -> RobotProfile:
-    """Profile whose safety radius is the former 1.1 radius margin."""
+    """Profile whose safety radius is the former 1.1 radius margin and whose reference speed and
+    acceleration are max_v and max_a."""
     return RobotProfile(name="test", radius=radius, wheel_separation=radius, wheel_radius=0.1 * radius,
-                        max_wheel_speed=max_v, max_angular_speed=2 * max_v / radius, max_acceleration=max_a,
-                        tracking_tolerance=0.1 * radius, reference_tolerance=0.06 * radius,
-                        reference_ratio=1.0)
+                        max_wheel_speed=1.25 * max_v, max_angular_speed=2.5 * max_v / radius,
+                        max_acceleration=1.25 * max_a, tracking_tolerance=0.1 * radius,
+                        reference_tolerance=0.06 * radius, reference_ratio=0.8)
 
 
 def make_agv(path) -> AGV:

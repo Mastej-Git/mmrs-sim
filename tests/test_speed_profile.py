@@ -21,12 +21,12 @@ def turtlebot(path, marked_states=None):
 
 
 def free_run(agv, dt):
-    """Arc lengths and speeds of the robot driving its whole path without a horizon."""
+    """Arc lengths and speeds of the plan of the robot driving its whole path without a horizon."""
     s, v = [0.0], [0.0]
     while agv.state.status != "finished":
         agv.step(dt)
-        s.append(agv.state.reference_s)
-        v.append(agv.motion_controller.current_velocity)
+        s.append(agv.stage_pass.target_s)
+        v.append(agv.stage_pass.target_v)
     return np.array(s), np.array(v)
 
 
@@ -82,19 +82,9 @@ class SpeedProfileTest(unittest.TestCase):
                              robot.reference_acceleration / half)
         self.assertAlmostEqual(len(at_stop) * dt, expected, delta=2 * dt)
 
-    def test_robot_moves_on_its_reference_at_its_speed(self):
-        agv = make_agv(CURVED)
-        reference = agv.reference
-        dt = 0.01
-        s, v = 0.0, 0.0
-        while agv.state.status != "finished":
-            agv.step(dt)
-            new_s, new_v = agv.state.reference_s, agv.motion_controller.current_velocity
-            self.assertAlmostEqual(new_s - s, (v + new_v) / 2 * dt, delta=1.0 * dt * dt)
-            np.testing.assert_allclose(agv.get_render_pos(), reference.point(new_s), atol=1e-12)
-            self.assertAlmostEqual(agv.get_s(), float(reference.path_s(new_s)), delta=1e-9)
-            s, v = new_s, new_v
-        self.assertAlmostEqual(agv.get_s(), agv.coord.total, delta=1e-12)
+    def test_plan_moves_at_its_speed(self):
+        s, v = free_run(make_agv(CURVED), 0.01)
+        np.testing.assert_allclose(np.diff(s), (v[1:] + v[:-1]) / 2 * 0.01, atol=1.0 * 0.01 ** 2)
 
     def test_robot_moves_on_to_a_horizon_just_ahead(self):
         agv = make_agv([[(0.0, 0.0), (5.0, 0.0), (10.0, 0.0)]])
@@ -105,7 +95,8 @@ class SpeedProfileTest(unittest.TestCase):
         for _ in range(20):
             agv.step(0.05)
         self.assertAlmostEqual(agv.get_s(), 4.004, delta=1e-9)
-        self.assertEqual(agv.motion_controller.current_velocity, 0.0)
+        self.assertEqual(agv.stage_pass.target_v, 0.0)
+        self.assertAlmostEqual(agv.motion_controller.current_velocity, 0.0, delta=1e-9)
 
     def test_stopping_point_is_the_braking_distance_away(self):
         agv = make_agv([[(0.0, 0.0), (5.0, 0.0), (10.0, 0.0)]])

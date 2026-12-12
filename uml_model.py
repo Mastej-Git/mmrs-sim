@@ -204,13 +204,14 @@ class AGV {
     +state : RobotState
     +stage_pass : StagePassControl
     +motion_controller : RobotMotionControl
+    +plant : DifferentialDrive
     --
     +{static} start_heading(marked_states) : tuple
     +init_path_lengths()
     +get_s() : float
     +add_sector_to_curve(curve_idx, sector)
     +update_position(t, curve_idx)
-    +move_to(reference_s)
+    +locate()
     +reroute(path, coord, reference)
     +get_render_pos() : ndarray
     +step(dt)
@@ -242,6 +243,8 @@ class RobotState {
     +max_v : float
     +max_a : float
     +reference_s : float
+    +max_reference_error : float
+    +max_path_error : float
     +current_t : float
     +current_curve_idx : int
     +status : str
@@ -253,11 +256,14 @@ class RobotState {
 
 class StagePassControl {
     +robot : AGV
+    +target_s : float
     +target_v : float
+    +turning : float
     +speed_profile : SpeedProfile
     --
     +horizon() : float
-    +advance(dt) : (float, float)
+    +advance(dt) : float
+    +remaining_turn() : float
     +reset()
 }
 
@@ -271,6 +277,7 @@ class SpeedProfile {
     +min_acceleration(i, u) : float
     +speed_limit(s, limit) : float
     +advance(s, v, dt, limit, turning) : (float, float, float)
+    +remaining_turn(s, left) : float
     +stopping_point(s, v) : float
 }
 
@@ -281,11 +288,23 @@ class HorizonLimit {
 }
 
 class RobotMotionControl {
+    +CONVERGENCE_LENGTH : float
     +robot : AGV
     +current_velocity : float
     --
-    +follow(reference_s, speed)
+    +follow(progress, turn, dt)
     +reset()
+}
+
+class DifferentialDrive {
+    +profile : RobotProfile
+    +x : float
+    +y : float
+    +heading : float
+    +v : float
+    +omega : float
+    --
+    +apply(v, omega, dt)
 }
 
 class Sector {
@@ -328,6 +347,8 @@ class TubeReference {
     +min_radius(start, end) : float
     +path_s(s) : float
     +reference_s(path_s) : float
+    +frame(s) : (float, float, float, float)
+    +project(x, y, s) : float
     +rerouted(path, coord, start, old_end, new_end) : TubeReference
 }
 
@@ -589,6 +610,7 @@ AGV *-- RobotState
 AGV o-- RobotProfile
 AGV *-- StagePassControl
 AGV *-- RobotMotionControl
+AGV *-- DifferentialDrive
 AGV *-- PathCoordinate
 AGV *-- TubeReference
 PathCoordinate *-- ArcLength
@@ -597,6 +619,9 @@ AGV o-- Sector
 ' --- Controllers reference their AGV ---
 StagePassControl --> AGV
 RobotMotionControl --> AGV
+RobotMotionControl ..> DifferentialDrive : commands
+RobotMotionControl ..> TubeReference : frame
+DifferentialDrive o-- RobotProfile : actuator limits
 StagePassControl *-- SpeedProfile
 SpeedProfile ..> HorizonLimit : creates
 SpeedProfile ..> TubeReference : curvature

@@ -26,6 +26,8 @@ class RobotProfile:
     def __post_init__(self):
         if not 0.0 <= self.reference_tolerance <= self.tracking_tolerance:
             raise ValueError("reference_tolerance must lie between 0 and tracking_tolerance")
+        if not 0.0 < self.reference_ratio < 1.0:
+            raise ValueError("reference_ratio must lie between 0 and 1, feedback needs the rest of the limits")
 
     @property
     def safety_radius(self) -> float:

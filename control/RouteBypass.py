@@ -174,10 +174,9 @@ class RouteBypass:
     @staticmethod
     def lead(agv) -> float:
         """Distance along the path ahead of the robot from which a detour may leave it: to where the
-        robot can stop from its current speed plus the stretch where the reference is smoothed into
-        the detour."""
-        stop = agv.stage_pass.speed_profile.stopping_point(agv.state.reference_s,
-                                                           agv.motion_controller.current_velocity)
+        plan of the robot can stop plus the stretch where the reference is smoothed into the detour."""
+        stage_pass = agv.stage_pass
+        stop = stage_pass.speed_profile.stopping_point(stage_pass.target_s, stage_pass.target_v)
         return float(agv.reference.path_s(stop)) - agv.get_s() + TubeReference.BLEND_LENGTH
 
     def try_bypass(self, robot_id: int) -> bool:

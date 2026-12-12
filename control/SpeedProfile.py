@@ -1,5 +1,5 @@
 import math
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from dataclasses import dataclass
 
 import numpy as np
@@ -24,6 +24,19 @@ def turn_time(angle: float, angular_speed: float, angular_acceleration: float) -
     if angle * angular_acceleration >= angular_speed ** 2:
         return angle / angular_speed + angular_speed / angular_acceleration
     return 2 * math.sqrt(angle / angular_acceleration)
+
+
+def turn_angle(time: float, angle: float, angular_speed: float, angular_acceleration: float) -> float:
+    """Angle turned after time of the shortest turn in place by angle from rest to rest; the turn being
+    symmetric, also the angle left to turn when time of it is left."""
+    total = turn_time(angle, angular_speed, angular_acceleration)
+    rise = min(angular_speed / angular_acceleration, total / 2)
+    time = min(max(time, 0.0), total)
+    if time <= rise:
+        return angular_acceleration * time ** 2 / 2
+    if time >= total - rise:
+        return angle - angular_acceleration * (total - time) ** 2 / 2
+    return angular_acceleration * rise ** 2 / 2 + angular_speed * (time - rise)
 
 
 class SpeedProfile:
@@ -71,13 +84,15 @@ class SpeedProfile:
                                            self._alpha[i][1] * nxt + self._beta[i][1]))
         self.controllable = controllable
 
-        angular_speed = min(profile.reference_angular_speed, profile.reference_speed / half)
+        self._turn_speed = min(profile.reference_angular_speed, profile.reference_speed / half)
+        self._turn_acceleration = acceleration / half
+        # Time and signed angle of the turn in place at each stop
         self._turns = {}
         for i, k in stops.items():
             before = reference.splines[k](reference.offsets[k + 1] - reference.offsets[k], 1)
             after = reference.splines[k + 1](0.0, 1)
-            angle = math.atan2(abs(float(before[0] * after[1] - before[1] * after[0])), float(before @ after))
-            self._turns[i] = turn_time(angle, angular_speed, acceleration / half)
+            angle = math.atan2(float(before[0] * after[1] - before[1] * after[0]), float(before @ after))
+            self._turns[i] = (turn_time(abs(angle), self._turn_speed, self._turn_acceleration), angle)
 
     def _bounds(self, idx: np.ndarray, delta: np.ndarray) -> tuple[list, list, list]:
         """For the stretches of lengths delta from the samples idx: the largest u at their start the
@@ -164,18 +179,24 @@ class SpeedProfile:
             if u + u_end <= 0.0:
                 # From rest to rest: accelerate, then brake
                 rise, fall = self.max_acceleration(i, 0.0), -self.min_acceleration(i, 0.0)
-                end = s + distance * fall / (rise + fall)
-                u_end, distance = 2 * rise * (end - s), end - s
+                middle = s + distance * fall / (rise + fall)
+                if middle > s:
+                    end, u_end, distance = middle, 2 * rise * (middle - s), middle - s
             v_end = math.sqrt(u_end)
-            duration = 2 * distance / (v + v_end)
+            duration = 2 * distance / (v + v_end) if v + v_end > 0 else 0.0
             if duration > dt:
                 a = (u_end - u) / (2 * distance)
                 s, v, dt = min(s + v * dt + a * dt * dt / 2, end), max(0.0, v + a * dt), 0.0
             else:
                 s, v, dt = end, v_end, dt - duration
                 if end == grid[i + 1] and i + 1 in self._turns:
-                    turning = self._turns[i + 1]
+                    turning = self._turns[i + 1][0]
         return s, v, turning
+
+    def remaining_turn(self, s: float, left: float) -> float:
+        """Signed angle still to turn in place at the stop at s when time left of the turn is left."""
+        _, angle = self._turns[bisect_left(self.grid, s)]
+        return math.copysign(turn_angle(left, abs(angle), self._turn_speed, self._turn_acceleration), angle)
 
     def stopping_point(self, s: float, v: float) -> float:
         """Arc length at which the robot at s with speed v comes to rest braking as hard as it may."""

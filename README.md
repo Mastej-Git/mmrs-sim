@@ -201,7 +201,7 @@ A robot starts facing its next marked state, so its path leaves the start in tha
 | `max_wheel_speed`, `max_angular_speed`, `max_acceleration` | Actuator limits (m/s, rad/s, m/s²) |
 | `tracking_tolerance` | δ, the largest lateral deviation of the robot from its path (m) |
 | `reference_tolerance` | Part of δ the tracking reference may deviate from the path; the rest is left to the controller (m) |
-| `reference_ratio` | Share of the limits the reference profile may use; the rest is left to feedback |
+| `reference_ratio` | Share of the limits the reference profile may use, below 1; the rest is left to feedback |
 
 Two robots conflict where their path points are closer than `r_i + δ_i + r_j + δ_j`; the reference
 wheel speed, angular speed and wheel acceleration are `reference_ratio` times the actuator limits.
@@ -232,14 +232,14 @@ wheel speed, angular speed and wheel acceleration are `reference_ratio` times th
                               ▼
 ┌─────────────────────────────────────────────────────────────┐
 │                   Robot Control Layer                       │
-│   StagePassControl (speed profile up to the horizon)        │
-│   + RobotMotionControl (ideal tracking of the reference)    │
+│   StagePassControl (plan along the reference up to the      │
+│   horizon) + RobotMotionControl (Samson path following)     │
 └─────────────────────────────────────────────────────────────┘
                               │
                               ▼
 ┌─────────────────────────────────────────────────────────────┐
 │                    AGV (Robot Model)                        │
-│              Continuous Time Simulation                     │
+│        DifferentialDrive (kinematic plant, wheel limits)    │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -277,8 +277,8 @@ closely as possible; the start pose and the end are kept. The controller has to 
 collision sectors hold. A corner of a hand-drawn path that cannot be rounded inside the tube to
 a radius of at least 2(δ − `reference_tolerance`) becomes a stop, where the robot turns in place.
 The samples map the arc length of the reference to that of the path, in which the supervisor
-works: the robot moves along the reference, and its position on the path is the path point
-matching its arc length.
+works: the arc length of the robot is the one of its closest reference point, and its position on
+the path is the path point matching it.
 
 ### Speed Profile
 
@@ -293,10 +293,31 @@ $$\left|v\left(1 \pm \tfrac{b}{2}\kappa\right)\right| \le v_w, \qquad |v\kappa| 
 (the reference values of the profile) are linear in $(u, a)$ at every sample. The largest $u$ from
 which the robot can still keep them and stop where it has to — at the end, at the stops of the
 reference and at its horizon — is computed backwards over the samples, as the controllable sets
-of TOPP-RA (Pham & Pham, 2018). The robot accelerates as hard as the limits let it without
-exceeding it, so it slows down before tight curves and comes to rest exactly at the horizon,
-which is mapped from the path onto the reference. At a stop it turns in place as fast as its
-wheels allow.
+of TOPP-RA (Pham & Pham, 2018). The plan of the robot accelerates as hard as the limits let it
+without exceeding it, so it slows down before tight curves and comes to rest exactly at the
+horizon, which is mapped from the path onto the reference. At a stop it turns in place as fast as
+the wheels allow.
+
+### Motion Control
+
+The robot is a kinematic differential drive: over each step it drives along the circular arc of
+the commanded speeds as far as its actuators allow — each wheel within `max_wheel_speed` and
+changing its speed at most at `max_acceleration`, the turn rate within `max_angular_speed`.
+Relative to its closest reference point, with curvature $\kappa$, the robot is $d$ to the left of
+the reference and its heading differs by $e$. It follows the reference with Samson's path
+following law (Samson, 1995):
+
+$$v = \frac{p\,(1 - \kappa d)}{\cos e}, \qquad
+\omega = v\left(\frac{\kappa \cos e}{1 - \kappa d} - k_2\, d\, \frac{\sin e}{e} - k_3\, \mathrm{sgn}(v)\, e\right),
+\qquad k_2 = \frac{1}{L^2},\ k_3 = \frac{2}{L}$$
+
+so the closest point moves at the speed $p$ along the reference, $d^2/2 + e^2/(2k_2)$ never grows
+and small errors decay critically damped over the distance $L = 0.1$ m. The law depends on the
+path, not on time: where the wheels cannot follow, the robot slows down along the same curvature.
+$p$ is the speed of the plan, plus what makes up the lag $\Delta$ of the robot behind it within one
+step, or at most $\sqrt{2 a_f \Delta}$, with $a_f$ the acceleration the plan leaves to feedback, so
+the robot catches up without passing the plan and the horizon. The benchmark reports the largest
+distance of the robots from their reference and their path and how far they passed a horizon.
 
 ### MMRS Petri Net
 
@@ -351,7 +372,7 @@ uv run python3.13 benchmark.py --block-release --block-acquisition   # whole mer
 ```
 
 `benchmark.py` runs each scenario without the GUI and reports makespan, flowtime, waiting
-time, collisions, held resources, safety denials and bypass statistics. Results are written
+time, collisions, held resources, safety denials, bypass statistics and tracking errors. Results are written
 to `benchmark_results/latest.json`; `--compare FILE` lists the runs that got better or worse.
 Runs are deterministic.
 
@@ -370,8 +391,9 @@ mmrs-simulator/
 │   ├── AGV.py                   # Robot model
 │   ├── RobotProfile.py          # Robot type: dimensions, limits, tracking tolerance
 │   ├── RobotState.py            # State management
-│   ├── RobotMotionControl.py    # Tracking of the reference (ideal for now)
-│   ├── StagePassControl.py      # Motion along the reference up to the horizon
+│   ├── RobotMotionControl.py    # Samson path following of the reference
+│   ├── DifferentialDrive.py     # Kinematic differential-drive plant with wheel limits
+│   ├── StagePassControl.py      # Plan along the reference up to the horizon
 │   ├── SpeedProfile.py          # Time-optimal speed profile along the reference (TOPP-RA)
 │   ├── StageTransitionControl.py # Supervisor: layout, net, simulation step
 │   ├── Bezier.py                # Bézier curves of any degree (points, split, bounds, curvature)

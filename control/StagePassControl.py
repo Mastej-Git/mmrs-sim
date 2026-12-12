@@ -1,21 +1,24 @@
 import math
 
+from control.MMRSNet import POSITION_EPS
 from control.SpeedProfile import SpeedProfile
 
 
 class StagePassControl:
-    """Sets the motion of the robot along its reference from the supervisor state: as fast as its
+    """Plans the motion of the robot along its reference from the supervisor state: as fast as its
     speed profile lets it, always able to stop at the permitted horizon, robot.horizon_s mapped from
-    the path coordinate onto the reference.
+    the path coordinate onto the reference. RobotMotionControl steers the robot after the plan.
     """
 
     def __init__(self, robot):
         self.robot = robot
+        # Arc length along the reference and speed planned for the robot
+        self.target_s = 0.0
         self.target_v = 0.0
+        # Time left of a turn in place at a stop of the reference
+        self.turning = 0.0
         self._profile = None
         self._limit = None
-        # Time left of a turn in place at a stop of the reference
-        self._turning = 0.0
 
     @property
     def speed_profile(self) -> SpeedProfile:
@@ -29,20 +32,31 @@ class StagePassControl:
         horizon_s = self.robot.horizon_s
         return math.inf if math.isinf(horizon_s) else float(self.robot.reference.reference_s(horizon_s))
 
-    def advance(self, dt: float) -> tuple[float, float]:
-        """Arc length along the reference and speed the robot reaches after dt."""
-        s = self.robot.state.reference_s
-        if self.robot.state.status in ("iddling", "finished"):
+    def advance(self, dt: float) -> float:
+        """Moves the plan on by dt and returns the speed along the reference at which the robot is to
+        move over dt: the one of the plan, changed by what makes up the lag of the robot behind the
+        plan within dt or, if that is faster, by the speed from which the acceleration the plan leaves
+        to feedback just stops the robot at the plan. A plan at a stop waits for the robot to reach it."""
+        robot = self.robot
+        s, start = robot.state.reference_s, self.target_s
+        if robot.state.status in ("iddling", "finished") or (self.turning > 0 and s < start - POSITION_EPS):
             self.target_v = 0.0
-            return s, 0.0
-        profile, horizon = self.speed_profile, self.horizon()
-        if self._limit is None or self._limit[0] is not profile or self._limit[1] != horizon:
-            self._limit = (profile, horizon, profile.limit(horizon))
-        s, self.target_v, self._turning = profile.advance(s, self.robot.motion_controller.current_velocity, dt,
-                                                          self._limit[2], self._turning)
-        return s, self.target_v
+        else:
+            profile, horizon = self.speed_profile, self.horizon()
+            if self._limit is None or self._limit[0] is not profile or self._limit[1] != horizon:
+                self._limit = (profile, horizon, profile.limit(horizon))
+            self.target_s, self.target_v, self.turning = profile.advance(start, self.target_v, dt, self._limit[2],
+                                                                         self.turning)
+        lag = start - s
+        spare = robot.profile.max_acceleration - robot.profile.reference_acceleration
+        return (self.target_s - start) / dt + math.copysign(min(abs(lag) / dt, math.sqrt(2 * spare * abs(lag))), lag)
+
+    def remaining_turn(self) -> float | None:
+        """Signed angle the plan still turns in place at a stop, None when it does not turn."""
+        return self.speed_profile.remaining_turn(self.target_s, self.turning) if self.turning > 0 else None
 
     def reset(self):
+        self.target_s = 0.0
         self.target_v = 0.0
+        self.turning = 0.0
         self._limit = None
-        self._turning = 0.0

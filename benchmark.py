@@ -67,6 +67,7 @@ def _simulate(sup: StageTransitionControl, mode: ControlMethod, max_time: float,
     finish_step = {}
     wait_steps = 0
     double_held_steps = 0
+    horizon_overshoot = 0.0
     last_progress = 0
     outcome = "timeout"
     step = 0
@@ -92,6 +93,7 @@ def _simulate(sup: StageTransitionControl, mode: ControlMethod, max_time: float,
                 continue
             if agv.state.status == "iddling":
                 wait_steps += 1
+            horizon_overshoot = max(horizon_overshoot, agv.get_s() - agv.horizon_s)
             pos = agv.state.current_curve_idx + agv.state.current_t
             if pos > best_pos[agv.id] + PROGRESS_EPS:
                 best_pos[agv.id] = pos
@@ -140,6 +142,9 @@ def _simulate(sup: StageTransitionControl, mode: ControlMethod, max_time: float,
         "parked_resources": sum(len(v) for v in parked_by.values()) if check_exclusion else None,
         "parked_by": parked_by if check_exclusion else {},
         "double_held_steps": double_held_steps if check_exclusion else None,
+        "horizon_overshoot": horizon_overshoot if check_exclusion else None,
+        "max_reference_error": max(agv.state.max_reference_error for agv in sup.agvs),
+        "max_path_error": max(agv.state.max_path_error for agv in sup.agvs),
         "finish_times": finish_times,
         "unfinished": [
             {
@@ -223,6 +228,16 @@ def print_summary(runs: list[dict], mode_order: list[str]) -> None:
               f"{outcomes['timeout']:>8} {outcomes['error']:>6} {sum(r['collisions'] for r in ok):>11} "
               f"{sum(bool(r['leaked_resources']) for r in ok):>13} "
               f"{sum(bool(r['double_held_steps']) for r in ok):>12}")
+    print()
+    print(f"{'mode':16} {'max distance from reference':>28} {'from path':>10} {'past horizon':>13}")
+    for mode in mode_order:
+        ok = [r for r in runs if r["mode"] == mode and r["outcome"] != "error"]
+        if not ok:
+            continue
+        overshoot = [r["horizon_overshoot"] for r in ok if r.get("horizon_overshoot") is not None]
+        print(f"{mode:16} {max(r.get('max_reference_error', 0.0) for r in ok):>28.2e} "
+              f"{max(r.get('max_path_error', 0.0) for r in ok):>10.4f} "
+              f"{_fmt(max(overshoot) if overshoot else None, '.2e'):>13}")
 
 
 def _verdict(old: dict, new: dict) -> tuple[list[str], int, int]:

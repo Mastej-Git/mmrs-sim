@@ -54,7 +54,7 @@ class RobotProfileToleranceTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             RobotProfile(name="bad", radius=0.2, wheel_separation=0.2, wheel_radius=0.02, max_wheel_speed=1.0,
                          max_angular_speed=1.0, max_acceleration=1.0, tracking_tolerance=0.05,
-                         reference_tolerance=0.06, reference_ratio=1.0)
+                         reference_tolerance=0.06, reference_ratio=0.75)
 
 
 class SmoothInTubeTest(unittest.TestCase):
@@ -133,6 +133,20 @@ class TubeReferenceTest(unittest.TestCase):
         self.assertTrue(np.all(np.diff(self.ref.path_s(s)) > 0))
         np.testing.assert_allclose(self.ref.reference_s(self.ref.path_s(s)), s, atol=1e-9)
 
+    def test_frame_matches_the_point_tangent_and_curvature(self):
+        for s in np.linspace(0.0, self.ref.length, 97):
+            x, y, heading, curvature = self.ref.frame(float(s))
+            np.testing.assert_allclose((x, y), self.ref.point(s), atol=1e-12)
+            np.testing.assert_allclose((math.cos(heading), math.sin(heading)), self.ref.tangent(s), atol=1e-12)
+            self.assertAlmostEqual(curvature, float(self.ref.curvature(s)), delta=1e-9)
+
+    def test_projection_finds_the_closest_point_near_the_guess(self):
+        for s in np.linspace(0.5, self.ref.length - 0.5, 41):
+            x, y, heading, curvature = self.ref.frame(float(s))
+            for offset in (-0.02, 0.0, 0.02):
+                point = (x - offset * math.sin(heading), y + offset * math.cos(heading))
+                self.assertAlmostEqual(self.ref.project(*point, float(s) + 0.01), s, delta=1e-9)
+
 
 class CornerTest(unittest.TestCase):
 
@@ -169,8 +183,8 @@ class ReroutedTest(unittest.TestCase):
         polygon, cls.old_end = bypass_polygon(cls.path, cls.coord, cls.START, 6.0, 8.0, 0.44, 1, math.radians(75), 24)
         curves = quadratic_bspline(polygon)
         labels = iter(range(100))
-        cls.new_path, _, _, first = replace_fragment(cls.path, [str(i) for i in range(5)], set(), cls.coord,
-                                                     cls.START, cls.old_end, curves, lambda: f"b{next(labels)}")
+        cls.new_path, _, first = replace_fragment(cls.path, [str(i) for i in range(5)], cls.coord, cls.START,
+                                                  cls.old_end, curves, lambda: f"b{next(labels)}")
         cls.new_coord = PathCoordinate(cls.new_path)
         cls.new_end = cls.new_coord.s(first + len(curves) - 1, 1.0)
         cls.ref = cls.old.rerouted(cls.new_path, cls.new_coord, cls.START, cls.old_end, cls.new_end)
