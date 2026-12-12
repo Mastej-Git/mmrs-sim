@@ -1,5 +1,5 @@
-% Manuscript insertion: after the current service/cutoff discussion in
-% paper/original-method.tex, before the handover-certificate subsection.
+% Manuscript insertion: after the queue-service discussion in
+% paper/supplement.tex (the main-paper discussion was shortened at 18e4ff3).
 % Requires amsmath/amssymb/amsthm/booktabs, and theorem/proposition environments.
 % All experiment times below are abstract resource-model ticks, not seconds.
 
@@ -157,7 +157,7 @@ to ticks $18$ and $66$ for $8$ and $32$ younger jobs, respectively. All those
 younger grants occur at admissible tagged opportunities in the reset arm.
 An explicitly abstract mask trace with $m=2$, $B=3$ serves the tag at the ninth
 decision (zero-based index $8$),
-showing that the slot bound is tight. Finite truncations are evidence for the
+attaining the slot bound for these parameters. Finite truncations are evidence for the
 specified workloads; infinite starvation is established separately by
 symbolic queue counterexamples.
 
@@ -172,8 +172,25 @@ and arbitrarily large finite waiting with no intervening grants. Full
 admissibility is exposed as an interface; semantic post-state safety additionally
 requires soundness of the supplied Banker checker. Distinct ticket identities
 and their faithful extraction from the host controller remain interface
-invariants. The production supervisor scans a snapshot of its pending requests
-and may continue that pass after a grant. A refinement to atomic minimum-key
-selection requires a separate argument that earlier refusals cannot become
-admissible before later entries are processed, or an explicit rescan after each
-grant. The present results do not assert that refinement.
+invariants.
+
+\paragraph{Production arbitration and cached refusals.}
+A separate regression exercises the actual supervisor from its initial marking
+using synthetic path-sector intervals. The pending order is $B,H,C$.
+Initially Banker refuses $B$. Granting $H$ its next acquisition makes $B$
+admissible, even without an actual release, because the check's hypothetical
+release closure changes. The former snapshot scan then grants $C$ ahead of $B$.
+Restarting the scan after every grant and its immediate advance changes the
+order to $H,B$. The regression checks each elementary grant against the current
+pending order and full production admission predicate, while preserving token
+invariants and respecting the previously published horizon bounds. This is a resource/arbitration
+regression, not a geometric or wheel-dynamics experiment.
+
+The companion additionally proves that a selector using current-version cached
+refusals returns the same winner and remaining queue as the abstract selector
+when each cached refusal is sound. Recording a genuine refusal preserves this
+condition at the same version; a version greater than every stored stamp
+invalidates the old refusals. These results explain the cache contract of the
+restarted scan. Faithful extraction of Python requests and the requirement that
+every admission-relevant state change updates the version remain explicit
+implementation obligations.

@@ -1,6 +1,7 @@
 import Admission
 import Counterexamples
 import ResourceExamples
+import SupervisorScan
 
 #print axioms EligibleService.missed_eligible_opportunities
 #print axioms EligibleService.served_by_eligible_opportunity
@@ -44,3 +45,11 @@ import ResourceExamples
 #print axioms DynamicEligibility.ResourceExamples.alternating_resource_queue_certificate
 #print axioms DynamicEligibility.ResourceExamples.rekeyed_queue_shape
 #print axioms DynamicEligibility.ResourceExamples.reset_age_starves
+#print axioms DynamicEligibility.SupervisorScan.record_refusal_sound
+#print axioms DynamicEligibility.SupervisorScan.record_refusal_bounded
+#print axioms DynamicEligibility.SupervisorScan.advancing_version_invalidates
+#print axioms DynamicEligibility.SupervisorScan.advancing_version_preserves_cache_contract
+#print axioms DynamicEligibility.SupervisorScan.cached_dispatch_correct
+#print axioms DynamicEligibility.SupervisorScan.cached_choice_eq_dispatch
+#print axioms DynamicEligibility.SupervisorScan.cached_dispatch_bounded
+#print axioms DynamicEligibility.SupervisorScan.cached_trace_refines

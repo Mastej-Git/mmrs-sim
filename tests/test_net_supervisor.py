@@ -6,7 +6,7 @@ import warnings
 from types import SimpleNamespace
 from unittest import mock
 
-from control.MMRSNet import MMRSNet
+from control.MMRSNet import ACQUIRE, MMRSNet
 from control.NetSupervisor import NetSupervisor
 from control.StageTransitionControl import ControlMethod
 from tests.test_mmrs_net import crossing, reuse, robot, sector_spans
@@ -28,6 +28,33 @@ class FakeRobot:
 
     def move(self, step=0.5):
         self.s = min(self.s + step, self.horizon_s, self.total)
+
+
+class GrantRecordingRequests(dict):
+    """Observe the real grant boundary before its selected request is removed.
+
+    The supervisor still owns iteration, caching, admission and firing. Retain
+    Request objects to check identity separately from copied cache metadata.
+    """
+
+    def __init__(self, supervisor):
+        super().__init__(supervisor.requests)
+        self.supervisor = supervisor
+        self.grants = []
+
+    def __delitem__(self, robot_id):
+        supervisor = self.supervisor
+        pending = tuple(self)
+        self.grants.append({
+            "pending": pending,
+            "requests": dict(self),
+            "checked_versions": {rid: self[rid].checked_version for rid in pending},
+            "version": supervisor.version,
+            "marking": supervisor.net.marking,
+            "grantable": {rid: supervisor.grantable(rid) for rid in pending},
+            "selected": robot_id,
+        })
+        super().__delitem__(robot_id)
 
 
 def drive(supervisor, robots, cycles=200):
@@ -91,6 +118,91 @@ class NetSupervisorTest(unittest.TestCase):
         supervisor.update()
         self.assertEqual(robots[2].state.PH, {"r"})
         self.assertEqual(list(supervisor.requests), [1])
+
+    def test_grant_rechecks_oldest_after_banker_release_closure_changes(self):
+        # B=0 keeps x until its later {x,y} block. H=1 keeps y into its
+        # {y,z} block, but can release y,z before its later x. C=2 needs x.
+        # Acquiring z changes H's hypothetical Banker release closure even
+        # though the physical coordinate has not reached any actual release.
+        mmrs = MMRSNet.from_agvs([
+            robot(0, [(0, 2, 3, ["x"]), (0, 3.5, 4.5, ["x", "y"])]),
+            robot(1, [(0, 2, 3, ["y"]), (0, 3.5, 4.5, ["y", "z"]), (0, 7, 8, ["x"])]),
+            robot(2, [(0, 2, 3, ["x"])]),
+        ], acquire_lookahead=1.0)
+        b, h, c = robots = [FakeRobot(i) for i in range(3)]
+        supervisor = NetSupervisor(mmrs, robots)
+        supervisor.requests = observed = GrantRecordingRequests(supervisor)
+        firings = []
+        original_fire = supervisor._fire
+
+        def observe_fire(robot_id, name):
+            self.assertTrue(supervisor.net.is_enabled(name))
+            stage = original_fire(robot_id, name)
+            firings.append((robot_id, supervisor.net.transitions[name].data["kind"]))
+            self.assertEqual(mmrs.invariant_violations(), [])
+            return stage
+
+        def update():
+            supervisor.update()
+            self.assertIsNotNone(mmrs.sequential_order())
+            for vehicle in robots:
+                self.assertLessEqual(vehicle.get_s(), vehicle.horizon_s)
+
+        self.assertEqual(mmrs.endpoint_violations(), [])
+        with mock.patch.object(supervisor, "_fire", side_effect=observe_fire):
+            update()  # Publish initial horizons before any movement.
+            h.move(1.0)
+            self.assertEqual(h.get_s(), 1.0)
+            update()
+            self.assertEqual(h.state.PH, {"y"})
+
+            b.move(1.0)
+            self.assertEqual(b.get_s(), 1.0)
+            update()
+            self.assertEqual(list(supervisor.requests), [b.id])
+            self.assertTrue(supervisor.net.is_enabled(supervisor.stages[b.id].acquire))
+            self.assertFalse(supervisor.grantable(b.id))
+            waiting_request = supervisor.requests[b.id]
+            refused_version = supervisor.version
+            self.assertEqual(waiting_request.checked_version, refused_version)
+
+            # An unchanged marking preserves both request identity and the
+            # cached refusal. The later acquisition must invalidate that cache.
+            refusals = supervisor.safety_denials
+            marking = supervisor.net.marking
+            update()
+            self.assertEqual(supervisor.net.marking, marking)
+            self.assertEqual(supervisor.safety_denials, refusals)
+            self.assertIs(supervisor.requests[b.id], waiting_request)
+
+            h.move(1.5)
+            c.move(1.0)
+            self.assertEqual((h.get_s(), c.get_s()), (2.5, 1.0))
+            focal_start = len(observed.grants)
+            update()
+
+        focal = observed.grants[focal_start:]
+        self.assertEqual(len(focal), 2)
+        self.assertEqual(focal[0]["pending"], (b.id, h.id, c.id))
+        self.assertEqual(focal[0]["grantable"], {b.id: False, h.id: True, c.id: True})
+        self.assertTrue(focal[1]["grantable"][b.id])
+        self.assertTrue(all(kind == ACQUIRE for _, kind in firings))
+        self.assertEqual([grant["selected"] for grant in focal], [h.id, b.id],
+                         "H's acquisition makes B grantable before the next elementary grant")
+        self.assertEqual(list(supervisor.requests), [c.id])
+        self.assertEqual((b.state.PH, h.state.PH, c.state.PH), ({"x"}, {"y", "z"}, set()))
+        self.assertIs(focal[0]["requests"][b.id], waiting_request)
+        self.assertIs(focal[1]["requests"][b.id], waiting_request)
+        self.assertEqual(focal[1]["version"], refused_version + 1)
+        self.assertEqual(focal[1]["checked_versions"][b.id], focal[1]["version"])
+
+        # Conformance observation covers every elementary grant, including
+        # the initial holder; it does not replace the production dispatcher.
+        for grant in observed.grants:
+            with self.subTest(pending=grant["pending"], version=grant["version"]):
+                first_eligible = next(rid for rid in grant["pending"] if grant["grantable"][rid])
+                self.assertEqual(grant["selected"], first_eligible)
+                self.assertEqual(mmrs.invariant_violations(grant["marking"]), [])
 
     def test_a_pending_request_does_not_hold_back_the_releases_the_robot_passes(self):
         robots = [FakeRobot(0), FakeRobot(1)]

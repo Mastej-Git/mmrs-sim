@@ -38,7 +38,7 @@
 \vspace{3pt}
 {\large Dynamic Maneuver Reservations for Safe Online Path Reconfiguration in Multiple Mobile Robot Systems\par}
 \vspace{4pt}
-Michał Mastej \qquad Łukasz Janiec
+Micha\l{} Mastej \qquad \L{}ukasz Janiec
 \end{center}
 This supplement documents the earlier single-offer and queue experiments and the recorded handovers. Section~\ref{sec:feedback} compares two wheel controllers on the revised smoothed paths. Times are simulated seconds unless specified. The main paper reports the revised workstation comparison and the local versus global locking experiment.
 
@@ -154,7 +154,9 @@ A third shuttle, B, makes a later request that can already pass admission. With 
 
 On the reference crossing the wheels stopped 50\,ms after the reference reached the rejoin. The measured stop lay $5.13$\,mm from the specified point. Tighter steering exposed a different outcome (Fig.~\ref{fig:reservation-decisions}d). At a yaw limit of $0.30$\,rad/s, braking at the tracking alarm left the centre $51.25$\,mm from the curve, outside the $50$\,mm allowance. Checking the next command and its braking path before issuing it left the centre $44.00$\,mm from the curve at rest. The robot retained its reservation and the maneuver remained unfinished.
 
-\paragraph{Conditional waiting bounds.} The opportunity count above becomes a time bound only after imposing a bound on gaps between decisions at which the whole request is admissible. For instance, if every block of $B$ consecutive decisions while the ticket is waiting contains such a decision, service occurs within $(k+1)B$ decisions. Turning that count into seconds also requires a bound on dispatch latency. A multiresource request can remain inadmissible through arbitrarily many releases. The companion provides the Lean proofs and resource-level counterexamples; relating the simulator's multi-grant queue scan to the atomic selection rule is a separate refinement.
+\paragraph{Conditional waiting bounds.} The opportunity count above becomes a time bound only after imposing a bound on gaps between decisions at which the whole request is admissible. For instance, if every block of $B$ consecutive decisions while the ticket is waiting contains such a decision, service occurs within $(k+1)B$ decisions. Turning that count into seconds also requires a bound on dispatch latency. A multiresource request can remain inadmissible through arbitrarily many releases. The companion provides the Lean proofs and resource-level counterexamples.
+
+\paragraph{Atomic selection in the production supervisor.} A separate resource-model regression starts from the initial marking with three robots and pending order $B,H,C$. Banker initially refuses $B$; granting $H$ its next acquisition changes the check's hypothetical release closure and makes $B$ admissible without any actual release. The former scan continued to $C$ and granted it ahead of $B$. The corrected supervisor restarts its scan after every grant and immediate advance, yielding $H,B$ on the same fixture. The regression observes each elementary grant and checks that it selects the oldest currently admissible request while preserving token invariants and respecting the published horizon bounds. Lean proves equality of the cached-rescan model's winners and remaining queues with the abstract selector, assuming sound current-version refusals; recording a true refusal preserves cache soundness at the same version, and advancing beyond every stored stamp invalidates earlier refusals. Faithful extraction of Python ticket identities and coverage of all admission-relevant state changes remain implementation obligations. This scheduling regression does not replace the archived geometric or wheel-driven experiments.
 
 \FloatBarrier
 \section{Archived handover and benchmark results}
