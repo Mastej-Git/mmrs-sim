@@ -10,6 +10,8 @@ The third-request experiment varies when C joins the queue and which eligible re
 
 The shuttle comparison gives A and C a second job only after each vehicle drives a U-turn and stops on its return aisle. [Physical returns, individual waiting and fleet completion](recurring-requests.md)
 
+The same-tick experiment brings two measured stop acknowledgements into one supervisor tick. The two event orders and adjacent-tick controls use identical geometry. [Release timing and its effect on B and the fleet](cutoff-requests.md)
+
 ## Review from a fresh PR checkout
 
 From the repository root, replay all published workstation, tracking, multi-layout and recovery checks with Python 3.10 or later:
@@ -18,7 +20,7 @@ From the repository root, replay all published workstation, tracking, multi-layo
 python3 docs/maneuver-reservations/bypass/review.py
 ~~~
 
-The command restores the three larger simulation records beside the verification scripts and compares the SHA-256 digest of each of the eight data sets with its published digest. It verifies the native and wheel-driven traces, both request orders, the larger layout matrix, the three-circle reservation cover and the seven-robot recovery. It also regenerates the finite Banker certificates and the two model-specific Lean event tables. No simulator installation, network access or private repository is required for these checks. To restore inputs for the vector plots without running the independent replays, pass `--restore-only`.
+The command restores the three larger simulation records beside the verification scripts and compares the SHA-256 digest of each of the nine data sets with its published digest. It verifies the native and wheel-driven traces, both request orders, the larger layout matrix, the three-circle reservation cover and the seven-robot recovery. It also regenerates the finite Banker certificates and the two model-specific Lean event tables. No simulator installation, network access or private repository is required for these checks. To restore inputs for the vector plots without running the independent replays, pass `--restore-only`.
 
 The archive contains the original JSON texts in XZ-compressed tar format. The restored gzip files are ignored by Git. The manifest includes both the underlying JSON digest, which is independent of the compression library, and the original gzip digest. [Exact digests](trace-digests.json) · [Layout settings](layouts.md) · [Wheel model](tracking.md)
 
@@ -26,7 +28,7 @@ To check all exported Banker orders in Lean 4's kernel, use the standard-library
 
 ~~~bash
 cert=$(mktemp -d)
-(cd docs/maneuver-reservations/bypass && lean +leanprover/lean4:v4.28.0 -o "$cert/PublicBankerOrders.olean" PublicBankerOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 DualBypassOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 LateRequestOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 RecurringRequestOrders.lean)
+(cd docs/maneuver-reservations/bypass && lean +leanprover/lean4:v4.28.0 -o "$cert/PublicBankerOrders.olean" PublicBankerOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 DualBypassOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 LateRequestOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 RecurringRequestOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 CutoffRequestOrders.lean)
 lean +leanprover/lean4:v4.28.0 docs/maneuver-reservations/bypass/BypassQueue.lean
 ~~~
 

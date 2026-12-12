@@ -40,6 +40,11 @@
       "json_sha256": "6d6370d8757b8bed56c133c95df2cd9094239a208a909b9887643fa9e653d81e",
       "gzip_sha256": "22be550fae3ecced0903b76b44500ef17319c2c5007a9026fbf1c6bdb185573d",
       "gzip_level": 8
+    },
+    "bypass/cutoff_requests.json.gz": {
+      "json_sha256": "497f2b5b79d508b4d1beb4b9b1a0e5d3565bdfafa276c50cc53c0185e2f08b3b",
+      "gzip_sha256": "6b51a19b2d38c2ad3713aaa06ac328f406b5439f0cdde48e52c421f1f9981728",
+      "gzip_level": 8
     }
   }
 }

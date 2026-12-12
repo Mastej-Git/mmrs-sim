@@ -28,13 +28,16 @@ LATER_OFFER = 5.0
 
 
 def geometry(setting):
+    return shuttle_geometry(STRAIGHTS[setting])
+
+
+def shuttle_geometry(extension, *, lanes=LANES):
     from control.RouteBypass import quadratic_bspline
 
-    extension = STRAIGHTS[setting]
     u = LENGTH + extension
     paths, patches = {}, {}
     expanded, ranges = {}, {}
-    for n, y in LANES.items():
+    for n, y in lanes.items():
         path = [[(-1.0, y), (0.0, y)], [(0.0, y), (LENGTH, y)]]
         signs = [(1, y)]
         if n == "B":
@@ -188,8 +191,11 @@ class Supervisor:
             ready = self.ready_since.setdefault(job, now)
             if job.endswith("1") and now < ready + DWELL + (LATER_OFFER if n == "C" else 0) - TOL:
                 return
-            self.offers[job] = self.pending[job] = now
-            self.emit("offer", n, job)
+            self.submit_offer(n, job, now)
+
+    def submit_offer(self, n, job, now):
+        self.offers[job] = self.pending[job] = now
+        self.emit("offer", n, job)
 
     def start(self, job, proposed):
         p = self.g["patches"][job]
@@ -211,19 +217,28 @@ class Supervisor:
         del self.pending[job]
         self.emit("grant", n, job)
 
+    def ready_to_release(self, n, job, now):
+        return self.ready(n, self.stage_end(n, self.moves[job].reconnect))
+
     def update(self):
         now = round(self.fleet.sim_time, 9)
         for n in NAMES:
             job = self.active.get(n)
             if job:
-                if not self.ready(n, self.stage_end(n, self.moves[job].reconnect)):
+                if not self.ready_to_release(n, job, now):
                     continue
                 self.state = self.k.finish_maneuver(self.model, self.state, n)
                 del self.active[n]
                 self.emit("release", n, job)
             self.submit_or_advance(n, now)
+        self.serve_pending(self.policy)
+        for n, r in self.agvs.items():
+            q = self.moves[self.active[n]].reconnect if n in self.active else self.state.q[n]
+            r.horizon_s = self.stage_end(n, q)
+
+    def serve_pending(self, policy):
         # Re-evaluate the oldest timestamp or newest timestamp among all genuinely admissible jobs.
-        sign = 1 if self.policy == "fifo" else -1
+        sign = 1 if policy == "fifo" else -1
         ordered = sorted(self.pending, key=lambda j: (sign * self.pending[j], j))
         candidates = {}
         for job in ordered:
@@ -236,16 +251,13 @@ class Supervisor:
             first = next(iter(candidates))
             self.emit("choice", self.moves[first].robot, first, eligible=list(candidates))
             self.start(first, candidates[first])
-        for n, r in self.agvs.items():
-            q = self.moves[self.active[n]].reconnect if n in self.active else self.state.q[n]
-            r.horizon_s = self.stage_end(n, q)
 
 
-def run(kernel, geom, policy, dt, h):
+def run(kernel, geom, policy, dt, h, supervisor_factory=Supervisor):
     from control.StageTransitionControl import ControlMethod
 
     fleet = new_fleet(geom["nominal"], names=NAMES)
-    sup = Supervisor(kernel, fleet, geom, policy)
+    sup = supervisor_factory(kernel, fleet, geom, policy)
     fleet.set_control_method(ControlMethod.DEFAULT)
     fleet.net_supervisor = sup
     goals = {n: [g[0][0], g[-1][-1]] for n, g in geom["nominal"].items()}

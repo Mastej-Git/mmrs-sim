@@ -250,7 +250,7 @@ def footprint_geometry(cfg, radius, allowance):
     return static, covers, shared
 
 
-def replay(cfg, run, static, covers):
+def replay(cfg, run, static, covers, *, policy_at=None):
     native = dict(run["trace"])
     physical = {t: poses for t, _, poses in run["physical_trace"]}
     patches = cfg["patches"]
@@ -274,7 +274,8 @@ def replay(cfg, run, static, covers):
                 )
         return owners, claims, valid_orders(owners, claims)
 
-    def choices():
+    def choices(time):
+        policy = run["policy"] if policy_at is None else policy_at(time)
         owners, _, _ = allocation(active)
         eligible = []
         for job, t in pending.items():
@@ -287,7 +288,7 @@ def replay(cfg, run, static, covers):
         return sorted(
             eligible,
             key=lambda job: (
-                (1 if run["policy"] == "fifo" else -1) * pending[job],
+                (1 if policy == "fifo" else -1) * pending[job],
                 job,
             ),
         )
@@ -307,7 +308,7 @@ def replay(cfg, run, static, covers):
         t, r, job, kind = e["t_s"], e["robot"], e["ticket"], e["kind"]
         require(t in native and last_t <= t, "event chronology")
         if t != last_t and last_t >= 0:
-            require(not choices(), "eligible persistent request was skipped")
+            require(not choices(last_t), "eligible persistent request was skipped")
         if selected:
             require(
                 (kind, job, t) == ("grant", selected, last_t),
@@ -345,7 +346,7 @@ def replay(cfg, run, static, covers):
             standstill(r, t, patches[job]["pieces"][0][0])
             offers[job] = pending[job] = t
         elif kind == "choice":
-            available = choices()
+            available = choices(t)
             require(
                 available and available[0] == job and available == e["eligible"],
                 "wrong selection or eligible set",
@@ -463,7 +464,7 @@ def check_parking(cfg, run, offers, grants, releases):
     return goals, turns
 
 
-def audit_run(report, cfg, run, static, covers):
+def audit_run(report, cfg, run, static, covers, *, policy_at=None, return_receipt_delay=0):
     radius, allowance = report["body_radius_m"], report["tracking_allowance_m"]
     dt, h = run["native_dt_s"], run["physical_dt_s"]
     trace, phys = run["trace"], run["physical_trace"]
@@ -485,7 +486,7 @@ def audit_run(report, cfg, run, static, covers):
             and pose[3:] == [0, 0],
             "wrong initial wheel configuration",
         )
-    offers, grants, releases, choices, marks = replay(cfg, run, static, covers)
+    offers, grants, releases, choices, marks = replay(cfg, run, static, covers, policy_at=policy_at)
     stopped_by_time = {t: s for t, _, s in phys}
     for job, t0 in offers.items():
         p = cfg["patches"][job]
@@ -502,7 +503,7 @@ def audit_run(report, cfg, run, static, covers):
             ),
             None,
         )
-        delay = {"A1": 0.5, "B1": 0.5, "C1": 5.5, "A2": 0, "C2": 0}[job]
+        delay = {"A1": 0.5, "B1": 0.5, "C1": 5.5, "A2": return_receipt_delay, "C2": 0}[job]
         require(
             stopped_at is not None and abs(t0 - stopped_at - delay) < TOL,
             "fresh job was not offered at the prescribed measured stop",
@@ -673,7 +674,8 @@ def audit(report):
     )
 
 
-def certificate(runs):
+def certificate(runs, namespace="RecurringRequestOrders",
+                provenance="the physical return experiment by verify_recurring_requests.py"):
     # The Banker predicate's active set is the open episodes, including a waiting robot.
     # A running maneuver alone would omit B during the overtakes.
     frames = []
@@ -684,11 +686,7 @@ def certificate(runs):
             frame["active"] = [r for r in NAMES if e["targets"][r] is not None]
             events.append({"state": frame})
         frames.append({"events": events})
-    return encode_orders(
-        frames,
-        "RecurringRequestOrders",
-        "the physical return experiment by verify_recurring_requests.py",
-    )
+    return encode_orders(frames, namespace, provenance)
 
 
 def main():

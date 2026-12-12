@@ -27,6 +27,8 @@ Times are seconds since the start of the fleet. “Return” is the interval fro
 
 At 50/10 ms, C's first bypass occupies the bundle for 26.90 s. The short turn takes A 9.10 s, so its second ticket is already pending when C releases. C in turn completes its own short turn before A's second release. Under newest-first B is passed by C's first ticket, A's second ticket, and C's second ticket. With the long turn A needs 36.50 s. At C's first release B is the only pending ticket and is served immediately. In all eight runs every job finishes. These finite missions test physical return and service opportunities. An infinite sequence of new jobs is an additional workload assumption. If an eligible shuttle submits on the release tick, the experimental controller registers it before selecting a ticket. In this order, equality of return and holding times is enough for the newest request to pass B. If selection occurs first, the shuttle must arrive strictly earlier. Lean checks both cases. [Queue proof](BypassQueue.lean)
 
+A separate experiment tests equality at release and the two adjacent ticks on one fixed route. [Same-tick outcomes and matched controls](cutoff-requests.md)
+
 ## Replay
 
 Run from the companion root with the documented pinned simulator and Python environment. The generator outputs full native and wheel trajectories, ticket timestamps, ownership, individually eligible choices, Banker witnesses and measured terminal stops. The geometry includes controls of every executed curve and the correspondence with the nominal stages. [Environment setup](README.md) · [Raw observations](recurring_requests.json.gz)

@@ -1,29 +1,30 @@
 \section{Experiments}\label{sec:experiments}
 
-A stopped robot's detour can encounter an existing route or another proposed detour. The workstation experiments compare how two supervisors handle the first conflict. The shared-aisle experiments keep the reservation rule fixed and change who receives the floor when two or three bypasses compete.
+A stopped robot's detour can encounter an existing route or another proposed detour. The workstation experiments compare how two supervisors handle the first conflict (Table~\ref{tab:experiment-design}). The shared-aisle experiments keep the reservation rule fixed and change who receives the floor when two or three bypasses compete.
 
 \subsection{Design and measurements}\label{sec:stopped-trials}
 
-The simulator's \emph{incremental} supervisor rebuilds conflict sectors after a route change. The paper's \emph{fixed-plant} supervisor reserves the complete bypass before departure. A supplied offer fixes the geometry across policies. Matched stops also fix where each vehicle must stop. In the shared-aisle experiments each request originates at a stopped workstation and remains pending until granted. Reflecting one of two bypasses creates a disjoint control with unchanged route lengths. For three bypasses we vary the third request's arrival and the order in which the supervisor considers eligible requests. Retrying preserves the original arrival time.
+The simulator's \emph{incremental} supervisor rebuilds conflict sectors after a route change. The paper's \emph{fixed-plant} supervisor reserves the complete bypass before departure. A supplied offer fixes the geometry across policies. Matched stops also fix where each vehicle must stop. In the shared-aisle experiments each request originates at a stopped workstation and remains pending until granted. Reflecting one bypass creates a disjoint control with the same route lengths. For three bypasses we vary the third request's arrival and the order in which the supervisor considers eligible requests. Retrying preserves the original arrival time.
 
 \begin{table}[!htb]
 \centering\small
-\caption{Design of the deterministic comparisons. Paired steps give supervisor/wheel integration periods in milliseconds. The reference crossing also appears in the eight-layout comparison.}
+\caption{Design of the deterministic comparisons. The shared-floor and live-control experiments use 50/10 and 25/5\,ms supervisor/wheel steps. The reference crossing is one of the eight aisle layouts.}
 \label{tab:experiment-design}
-\begin{tabular}{@{}p{.22\linewidth}p{.46\linewidth}p{.26\linewidth}@{}}
+\begin{tabular}{@{}p{.21\linewidth}p{.46\linewidth}p{.27\linewidth}@{}}
 \toprule
 Setting & Factors & Coverage\\
 \midrule
-Aisle layouts & Crossing position, reconnect stage, bend direction and supervisor & 8 settings, 80 ideal and 32 wheel runs\\
-Competing bypasses & Shared or disjoint cells, request order and motion model & 16 runs, 50/10 and 25/5\\
-Later request & Third robot requests during B's wait or after its grant, oldest or newest eligible request first & 16 runs, 50/10 and 25/5\\
-Shuttle returns & Two jobs each for A and C, one for B. Short or long U-turns, oldest or newest eligible request first & 8 wheel runs, 50/10 and 25/5\\
-Reference crossing & Nominal, supplied, matched-stop and delayed offers & 6 policies, 50 and 25\\
-Live wheel control & Entry offset, yaw limit and braking rule & 11 conditions, 50/10 and 25/5\\
-Wheel replays & Four policies, entry offset, yaw limit and tracking monitor & 10 conditions per policy, 50/10, 50/5 and 25/5\\
-Three-circle mission & Route replacement and next permission, earlier and current fixtures & 2 handovers per fixture, 50\\
-Benchmark layouts & Nominal and dynamic routes, ordinary and extended lookahead & 28 layouts per comparison, 50\\
-Partial acceptance & Seven moving robots, one late stop request & 2 delays, 50 and 25\\
+Aisle layouts & Crossing, reconnect stage, bend, supervisor & 8 layouts, 112 runs\\
+Competing bypasses & Shared cells, request order, motion model & 16 runs\\
+Later request & Third request's arrival, service priority & 16 runs\\
+Shuttle returns & Return length, service priority & 8 wheel runs\\
+Release timing & Receipt relative to release, order, priority & 24 wheel runs\\
+Reference crossing & Nominal, supplied, matched-stop, delayed & 6 policies, 50 and 25\,ms\\
+Live wheel control & Entry offset, yaw limit, braking rule & 11 conditions\\
+Wheel replays & Policy, entry offset, yaw limit, monitor & 4 policies, 3 clocks\\
+Three-circle mission & Route change and next grant & 2 fixtures, 2 handovers each\\
+Benchmark layouts & Nominal and dynamic routes, lookahead & 28 layouts per comparison\\
+Partial acceptance & Moving fleet, one late stop request & 7 robots, 2 delays, 2 clocks\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -63,21 +64,21 @@ Wheel-limited & 25/5 & 57.040 & 48.325 & 39.390\\
 
 \subsection{Can a later request overtake a waiting robot?}\label{sec:waiting-request}
 
-A third robot, C, requests the same eight cells while A holds them and B is waiting (Fig.~\ref{fig:waiting-request}a). At A's release, B and C could each pass the Banker test. At 50/10\,ms, B parked at $57.00$\,s with oldest-first service and $81.10$\,s with newest-first service (panel b). Waiting for admission accounted for the full $24.10$\,s difference ($24.075$\,s at 25/5\,ms). Moving C's request until after B had its grant made the trajectories identical under both rules. All three robots reached their goals in all 16 runs. The wheel-limited trajectories maintained at least $165$\,mm of body clearance, including between updates.
+A third robot, C, requests the same eight cells while A holds them and B is waiting (Fig.~\ref{fig:waiting-request}a). At release both B and C could pass the Banker test. Giving the newer request priority delayed B's arrival by $24.10$\,s at 50/10\,ms. If C requested after B had its grant, both policies produced identical trajectories (panel b). All three robots finished in all 16 runs.
 
-A separate shuttle layout lets the same robots return with new jobs. A and C each make an outward passage, drive a U-turn on their own aisle and stop before requesting the shared floor again. B has one job. All five passages use ten common cells. Lengthening each straight leg of the U-turn from $0.15$ to $3.30$\,m changes the return time while preserving the curves through the shared cells (panel c).
+Could the same shuttles keep passing B by returning with fresh jobs? In a second layout A and C each cross the shared floor, drive a U-turn and stop before requesting the return passage (panel c). B has one job. All five passages use ten common cells. Under newest-first service, three later requests passed B on the short circuit and only one on the long circuit. At 50/10\,ms, A's request arrived $17.80$\,s before C's release on the short circuit and $9.60$\,s after it on the long circuit. B parked at $147.84$ and $86.14$\,s respectively. Oldest-first let B park at $59.24$\,s in either layout, though on the long circuit the fleet then finished $7.70$\,s later.
 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\linewidth]{figures/waiting-request.pdf}
 \includegraphics[width=\linewidth]{figures/return-opportunity.pdf}
-\caption{One later request (a,b) and repeated shuttle jobs (c,d), at 50/10\,ms. Shading in (a) marks the eight cells in all three reservations. In (b) bars show cell ownership, triangles mark C's request and diamonds mark B's goal. In (c) A's release and next request are at different stops. In (d) zero marks C's first release under newest-first service.}
+\caption{Who goes next when bypasses share floor? Panels (a,b) show one later request. Shading marks eight common cells. Bars show ownership, triangles mark C's request and diamonds mark B's arrival at 50/10\,ms. Panel (c) shows A's return routes in the five-job mission. Panel (d) identifies the next grantee at C's release on the intermediate route. Each column gives the tick on which the supervisor receives A's new request. Both clock resolutions gave the displayed choices.}
 \label{fig:waiting-request}
 \end{figure}
 
-Equation~\eqref{eq:return-window} predicts which release B can obtain. With newest-first service, A returned $17.80$\,s before C's release on the short circuit and $9.60$\,s after it on the long circuit (panel d). The shorter circuit allowed three later requests ahead of B. The longer allowed just one. B parked at $147.84$ and $86.14$\,s respectively. Oldest-first let B park at $59.24$\,s in either layout. On the long circuit that earlier individual arrival cost the fleet $7.70$\,s in total completion time. All eight wheel-limited runs finished, with at least $257$\,mm of body clearance throughout. Both clocks gave the same grant orders.
+An intermediate route puts the two events in the same supervisor tick. At $55.700$\,s the supervisor first saw A stopped at its return workstation and C stopped at reconnection. In the 50/10\,ms run A's wheels had stopped $20$\,ms before C's. With newest-first service, reading A's request before choosing the next robot gave A the cells. C's second job then also passed B. Choosing before reading gave B the cells immediately. B parked at $147.89$\,s in the first case and $86.14$\,s in the second.
 
-
+To test both sides of Eq.~\eqref{eq:return-window} on the same paths, we delayed either C's release acknowledgement or A's request by one tick. Swapping the event order then left the decision unchanged (panel d). Oldest-first at this one release always selected B. All five jobs finished in each of the 24 runs, with at least $262.7$\,mm between robot bodies throughout. Halving both time steps reproduced the grant orders and changed the same-tick difference in B's arrival from $61.750$ to $61.725$\,s.
 
 \FloatBarrier
 \subsection{Can the robot stop inside its reservation?}\label{sec:physical-tracking}

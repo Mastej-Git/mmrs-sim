@@ -158,6 +158,25 @@ theorem timed_release (order : ReceiptOrder) (ready hold : Nat → Nat) (n : Nat
   simp only [returningTickets]
   split <;> rfl
 
+/-- Compare the selected tickets on the same arrival and release schedule. If
+every previous return arrived strictly early, both conventions reach this
+opportunity with the original ticket still waiting. Only a same-tick return
+can change which ticket receives the grant. -/
+theorem receipt_order_changes_grant_iff (ready hold : Nat → Nat) (n : Nat)
+    (earlyReturn : ∀ i, i < n → ready i < hold i) :
+    (contenders .newestFirst [.waiting] (returningTickets .beforeChoice ready hold) n).head? ≠
+        (contenders .newestFirst [.waiting] (returningTickets .afterChoice ready hold) n).head? ↔
+      ready n = hold n := by
+  rw [timed_release .beforeChoice ready hold n (fun i hi => by
+        simp [ReceiptOrder.inTime, Nat.le_of_lt (earlyReturn i hi)]),
+      timed_release .afterChoice ready hold n (fun i hi => by
+        simp [ReceiptOrder.inTime, earlyReturn i hi])]
+  rcases Nat.lt_trichotomy (ready n) (hold n) with early | same | late
+  · simp [ReceiptOrder.inTime, early, Nat.le_of_lt early, Nat.ne_of_lt early]
+  · simp [ReceiptOrder.inTime, same]
+  · simp [ReceiptOrder.inTime, Nat.not_le_of_lt late, Nat.not_lt_of_ge (Nat.le_of_lt late),
+      Nat.ne_of_gt late]
+
 theorem timed_starvation_iff (order : ReceiptOrder) (ready hold : Nat → Nat) :
     (∀ n, (contenders .newestFirst [.waiting] (returningTickets order ready hold) n).head? ≠
           some .waiting) ↔ ∀ n, order.inTime (ready n) (hold n) = true := by

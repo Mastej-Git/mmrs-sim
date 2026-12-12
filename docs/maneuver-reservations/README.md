@@ -2,7 +2,7 @@
 
 [Read the manuscript](paper/dynamic-maneuver-reservations.pdf) · [LaTeX source](paper/main.tex) · [All eight aisle settings](bypass/layouts.md)
 
-The paper asks what a stopped robot must reserve before taking a local bypass. The opening three-robot figure distinguishes a neighbour that already holds a permission from one that could request a conflicting stage later. Section 2 illustrates the approach to a blocked sector and the linked Bézier arcs of a bypass. Section 3 compares eight single-offer layouts, two robots competing for the same cells and the effect of later requests on a waiting robot. In the shuttle study the same vehicles physically turn back and request a second passage. Changing the return length reduces the number of eligible overtakes under newest-first service from three to one. Figure 5 shows the measured return relative to the next release. [Two-request control](bypass/dual-bypass.md) · [Single later request](bypass/late-requests.md) · [Eight shuttle runs](bypass/recurring-requests.md)
+The paper asks what a stopped robot must reserve before taking a local bypass. The opening three-robot figure distinguishes a neighbour that already holds a permission from one that could request a conflicting stage later. Section 2 illustrates the approach to a blocked sector and the linked Bézier arcs of a bypass. Section 3 compares eight single-offer layouts, two robots competing for the same cells and the effect of later requests on a waiting robot. In the shuttle study the same vehicles physically turn back and request a second passage. Changing the return length reduces the number of eligible overtakes under newest-first service from three to one. An intermediate route brings the return and the release into the same supervisor tick. Figure 5 shows which robot receives the cells when the controller processes the returning request before or after selection. [Two-request control](bypass/dual-bypass.md) · [Single later request](bypass/late-requests.md) · [Eight shuttle runs](bypass/recurring-requests.md) · [Same-tick comparison, 24 runs](bypass/cutoff-requests.md)
 
 ## Reproduce the results
 
@@ -29,7 +29,7 @@ The PR's primary Lean project checks the current 40 mm allowance regression. The
 ~~~bash
 (cd verification/lean && lake build && lake env lean Axioms.lean)
 cert=$(mktemp -d)
-(cd docs/maneuver-reservations/bypass && lean +leanprover/lean4:v4.28.0 -o "$cert/PublicBankerOrders.olean" PublicBankerOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 DualBypassOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 LateRequestOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 RecurringRequestOrders.lean)
+(cd docs/maneuver-reservations/bypass && lean +leanprover/lean4:v4.28.0 -o "$cert/PublicBankerOrders.olean" PublicBankerOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 DualBypassOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 LateRequestOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 RecurringRequestOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 CutoffRequestOrders.lean)
 lean +leanprover/lean4:v4.28.0 docs/maneuver-reservations/bypass/BypassQueue.lean
 (cd docs/maneuver-reservations/evidence/lean && lake build && lake env lean ../PermitClearances.lean)
 uv run --frozen python verification/lean/scripts/check_exports.py --kernel-replay

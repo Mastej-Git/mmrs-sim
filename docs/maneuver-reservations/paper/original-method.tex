@@ -100,17 +100,17 @@ The fixed-plant Lean~4 development proves the existence of this continuation fro
 Existence of a continuation leaves a choice at each release. Several waiting robots may each be able to take the newly available floor. As in first-come, first-served mutual exclusion~\cite{lamport1974bakery}, preserving the time of the original request across retries makes a difference to the robot that is still waiting.
 
 \begin{proposition}[Service of a persistent request]\label{prop:service}
-Consider requests competing for one exclusive bundle of cells. At each service opportunity the previous owner has released the bundle, each pending request would individually pass admission, and the supervisor grants one request and removes it from the queue. If a persistent request has $k$ earlier requests ahead of it, oldest-first service grants it by the $(k+1)$st such opportunity, provided these opportunities occur. With newest-first service, an unending sequence of later requests can keep it waiting forever.
+Consider requests competing for one exclusive bundle of cells. At each service opportunity the previous owner has released the bundle, each pending request would individually pass admission, and the supervisor grants one request and removes it from the queue. Order simultaneous requests by a fixed tie rule. If a persistent request has $k$ predecessors in this order of arrival, oldest-first service grants it by the $(k+1)$st opportunity, provided these opportunities occur. With newest-first service, an unending sequence of later requests can keep it waiting forever.
 \end{proposition}
 \begin{proof}
 Under oldest-first service a new arrival joins behind the waiting request. Every grant before its own removes one predecessor. For newest-first service, let one new request arrive before each release. Grant it the bundle and let it finish before the next release. At every choice the original request is still waiting and the newcomer is eligible.
 \end{proof}
-Can the same two robots repeatedly pass a third? Suppose each grant leaves only B waiting and B remains eligible at release. One other robot may return with a fresh request that would also pass admission. Measure from the start of the $n$th holding interval. The quantity $h_n$ is the duration in ticks and $r_n$ is the time to the fresh request (infinite if none arrives). If arrivals on the release tick enter the queue before the decision, newest-first passes over B once more exactly when
+Can two shuttles keep passing a third robot by returning with fresh jobs? Suppose B is the only request left in the queue after a grant and will be eligible when the current holder releases the cells. At most one other shuttle can submit a fresh request eligible at that release. Measured from the grant, let $h_n$ be the number of ticks until release and $r_n$ the number until the supervisor receives the fresh request in interval $n$. If receipt precedes selection on a shared tick, newest-first gives the cells to the returning shuttle exactly when
 \begin{equation}
   r_n\leq h_n.
   \label{eq:return-window}
 \end{equation}
-At the first missed cutoff, B is the sole candidate. If the grant precedes same-tick arrivals, the inequality is strict. Lean~4 checks both conventions. A physical cycle can sustain the alternating schedule only while the returning robots continue to meet this cutoff.
+If selection comes first, the condition is $r_n<h_n$. A missing or late request leaves B alone at the decision. While earlier returns meet the strict cutoff, the two conventions have the same history. Their choices at the next release differ exactly at equality. Lean~4 verifies these statements for the queue model. Applying the criterion to a vehicle requires knowing when its request reaches the supervisor after the vehicle has stopped.
 
 \subsection{What a handover certificate checks}\label{sec:certification}
 
