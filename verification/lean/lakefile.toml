@@ -1,0 +1,11 @@
+name = "mmrs-supervisor"
+version = "0.1.0"
+defaultTargets = ["MMRS"]
+
+[[lean_lib]]
+name = "MMRS"
+roots = [
+    "MMRS", "FixedNet", "Crossroads8", "HorizonTransport", "CirclesExport",
+    "TransportCases", "PermitGeometry", "GeometryCases", "ThreeCirclesPermits",
+    "CurrentPermitClearances", "SubdividedPermits", "CorridorHandover"
+]

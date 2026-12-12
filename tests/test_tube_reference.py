@@ -159,30 +159,30 @@ class CornerTest(unittest.TestCase):
 
 class ReroutedTest(unittest.TestCase):
 
-    START, OLD_END = 5.0, 9.5
+    START = 5.0
 
     @classmethod
     def setUpClass(cls):
         cls.path = [[(x, 0.0), (x + 1.5, 0.0), (x + 3.0, 0.0)] for x in np.arange(0.0, 15.0, 3.0)]
         cls.coord = PathCoordinate(cls.path)
         cls.old = TubeReference(cls.path, cls.coord, [], TB4)
-        polygon, _ = bypass_polygon(cls.path, cls.coord, cls.START, 6.0, 8.0, 0.44, 1, math.radians(75), 24)
+        polygon, cls.old_end = bypass_polygon(cls.path, cls.coord, cls.START, 6.0, 8.0, 0.44, 1, math.radians(75), 24)
         curves = quadratic_bspline(polygon)
         labels = iter(range(100))
         cls.new_path, _, _, first = replace_fragment(cls.path, [str(i) for i in range(5)], set(), cls.coord,
-                                                     cls.START, cls.OLD_END, curves, lambda: f"b{next(labels)}")
+                                                     cls.START, cls.old_end, curves, lambda: f"b{next(labels)}")
         cls.new_coord = PathCoordinate(cls.new_path)
         cls.new_end = cls.new_coord.s(first + len(curves) - 1, 1.0)
-        cls.ref = cls.old.rerouted(cls.new_path, cls.new_coord, cls.START, cls.OLD_END, cls.new_end)
+        cls.ref = cls.old.rerouted(cls.new_path, cls.new_coord, cls.START, cls.old_end, cls.new_end)
 
     def test_reference_before_and_after_the_blend_stretch_is_kept(self):
         blend = TubeReference.BLEND_LENGTH
         head = self.old.sample_path_s <= self.START - blend
         np.testing.assert_array_equal(self.ref.points[:head.sum()], self.old.points[head])
-        tail = self.old.sample_path_s >= self.OLD_END + blend
+        tail = self.old.sample_path_s >= self.old_end + blend
         np.testing.assert_array_equal(self.ref.points[-tail.sum():], self.old.points[tail])
         np.testing.assert_allclose(self.ref.sample_path_s[-tail.sum():],
-                                   self.old.sample_path_s[tail] + self.new_end - self.OLD_END, atol=1e-9)
+                                   self.old.sample_path_s[tail] + self.new_end - self.old_end, atol=1e-9)
         behind = np.linspace(0.0, self.START - blend - 0.1, 200)
         np.testing.assert_allclose(self.ref.point(self.ref.reference_s(behind)),
                                    self.old.point(self.old.reference_s(behind)), atol=1e-9)

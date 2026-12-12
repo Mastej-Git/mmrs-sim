@@ -1,0 +1,343 @@
+{
+  "simulator": "3a345497fcec3e435fb3a0a84a4f02225c8d2054",
+  "mission_pairs": [
+    {
+      "fixture": "cross_reference",
+      "yaw_limit_rad_s": 1.9,
+      "offset_mm": 10,
+      "supervisor_ms": 50,
+      "wheel_ms": 10,
+      "common_wheel_intervals": 4205,
+      "extra_wheel_intervals": [
+        0,
+        0
+      ],
+      "sampled_peak_mm": 0.000832,
+      "interval_upper_mm": 0.005
+    },
+    {
+      "fixture": "cross_reference",
+      "yaw_limit_rad_s": 1.9,
+      "offset_mm": 25,
+      "supervisor_ms": 50,
+      "wheel_ms": 10,
+      "common_wheel_intervals": 4205,
+      "extra_wheel_intervals": [
+        0,
+        0
+      ],
+      "sampled_peak_mm": 0.013003,
+      "interval_upper_mm": 0.015
+    },
+    {
+      "fixture": "cross_reference",
+      "yaw_limit_rad_s": 1.9,
+      "offset_mm": 10,
+      "supervisor_ms": 25,
+      "wheel_ms": 5,
+      "common_wheel_intervals": 8415,
+      "extra_wheel_intervals": [
+        0,
+        0
+      ],
+      "sampled_peak_mm": 0.000836,
+      "interval_upper_mm": 0.002
+    },
+    {
+      "fixture": "cross_reference",
+      "yaw_limit_rad_s": 1.9,
+      "offset_mm": 25,
+      "supervisor_ms": 25,
+      "wheel_ms": 5,
+      "common_wheel_intervals": 8415,
+      "extra_wheel_intervals": [
+        0,
+        0
+      ],
+      "sampled_peak_mm": 0.013047,
+      "interval_upper_mm": 0.014
+    },
+    {
+      "fixture": "guarded",
+      "yaw_limit_rad_s": 1.9,
+      "offset_mm": 10,
+      "supervisor_ms": 50,
+      "wheel_ms": 10,
+      "common_wheel_intervals": 10910,
+      "extra_wheel_intervals": [
+        0,
+        0
+      ],
+      "sampled_peak_mm": 0.00084,
+      "interval_upper_mm": 0.004
+    },
+    {
+      "fixture": "guarded",
+      "yaw_limit_rad_s": 1.9,
+      "offset_mm": 25,
+      "supervisor_ms": 50,
+      "wheel_ms": 10,
+      "common_wheel_intervals": 10910,
+      "extra_wheel_intervals": [
+        0,
+        0
+      ],
+      "sampled_peak_mm": 0.013083,
+      "interval_upper_mm": 0.014
+    },
+    {
+      "fixture": "guarded",
+      "yaw_limit_rad_s": 1.9,
+      "offset_mm": 10,
+      "supervisor_ms": 25,
+      "wheel_ms": 5,
+      "common_wheel_intervals": 21815,
+      "extra_wheel_intervals": [
+        0,
+        0
+      ],
+      "sampled_peak_mm": 0.000841,
+      "interval_upper_mm": 0.001
+    },
+    {
+      "fixture": "guarded",
+      "yaw_limit_rad_s": 1.9,
+      "offset_mm": 25,
+      "supervisor_ms": 25,
+      "wheel_ms": 5,
+      "common_wheel_intervals": 21815,
+      "extra_wheel_intervals": [
+        0,
+        0
+      ],
+      "sampled_peak_mm": 0.013101,
+      "interval_upper_mm": 0.014
+    },
+    {
+      "fixture": "clear",
+      "yaw_limit_rad_s": 1.9,
+      "offset_mm": 10,
+      "supervisor_ms": 50,
+      "wheel_ms": 10,
+      "common_wheel_intervals": 9710,
+      "extra_wheel_intervals": [
+        0,
+        0
+      ],
+      "sampled_peak_mm": 0.00084,
+      "interval_upper_mm": 0.004
+    },
+    {
+      "fixture": "clear",
+      "yaw_limit_rad_s": 1.9,
+      "offset_mm": 25,
+      "supervisor_ms": 50,
+      "wheel_ms": 10,
+      "common_wheel_intervals": 9710,
+      "extra_wheel_intervals": [
+        0,
+        0
+      ],
+      "sampled_peak_mm": 0.013083,
+      "interval_upper_mm": 0.014
+    },
+    {
+      "fixture": "clear",
+      "yaw_limit_rad_s": 1.9,
+      "offset_mm": 10,
+      "supervisor_ms": 25,
+      "wheel_ms": 5,
+      "common_wheel_intervals": 19425,
+      "extra_wheel_intervals": [
+        0,
+        0
+      ],
+      "sampled_peak_mm": 0.000841,
+      "interval_upper_mm": 0.001
+    },
+    {
+      "fixture": "clear",
+      "yaw_limit_rad_s": 1.9,
+      "offset_mm": 25,
+      "supervisor_ms": 25,
+      "wheel_ms": 5,
+      "common_wheel_intervals": 19425,
+      "extra_wheel_intervals": [
+        0,
+        0
+      ],
+      "sampled_peak_mm": 0.013101,
+      "interval_upper_mm": 0.014
+    }
+  ],
+  "brake_guard_pairs": [
+    {
+      "fixture": "stop_guard",
+      "yaw_limit_rad_s": 1.9,
+      "offset_mm": 10,
+      "supervisor_ms": 50,
+      "wheel_ms": 10,
+      "common_wheel_intervals": 4205,
+      "extra_wheel_intervals": [
+        0,
+        0
+      ],
+      "sampled_peak_mm": 0.000832,
+      "interval_upper_mm": 0.005
+    },
+    {
+      "fixture": "stop_guard",
+      "yaw_limit_rad_s": 1.9,
+      "offset_mm": 25,
+      "supervisor_ms": 50,
+      "wheel_ms": 10,
+      "common_wheel_intervals": 4205,
+      "extra_wheel_intervals": [
+        0,
+        0
+      ],
+      "sampled_peak_mm": 0.013003,
+      "interval_upper_mm": 0.015
+    },
+    {
+      "fixture": "stop_guard",
+      "yaw_limit_rad_s": 0.3,
+      "offset_mm": 10,
+      "supervisor_ms": 50,
+      "wheel_ms": 10,
+      "common_wheel_intervals": 348,
+      "extra_wheel_intervals": [
+        0,
+        0
+      ],
+      "sampled_peak_mm": 0.000832,
+      "interval_upper_mm": 0.003
+    },
+    {
+      "fixture": "stop_guard",
+      "yaw_limit_rad_s": 0.3,
+      "offset_mm": 25,
+      "supervisor_ms": 50,
+      "wheel_ms": 10,
+      "common_wheel_intervals": 345,
+      "extra_wheel_intervals": [
+        0,
+        0
+      ],
+      "sampled_peak_mm": 0.013003,
+      "interval_upper_mm": 0.015
+    },
+    {
+      "fixture": "stop_guard",
+      "yaw_limit_rad_s": 0.15,
+      "offset_mm": 10,
+      "supervisor_ms": 50,
+      "wheel_ms": 10,
+      "common_wheel_intervals": 324,
+      "extra_wheel_intervals": [
+        0,
+        0
+      ],
+      "sampled_peak_mm": 0.001244,
+      "interval_upper_mm": 0.002
+    },
+    {
+      "fixture": "stop_guard",
+      "yaw_limit_rad_s": 0.15,
+      "offset_mm": 25,
+      "supervisor_ms": 50,
+      "wheel_ms": 10,
+      "common_wheel_intervals": 321,
+      "extra_wheel_intervals": [
+        0,
+        0
+      ],
+      "sampled_peak_mm": 0.021472,
+      "interval_upper_mm": 0.022
+    },
+    {
+      "fixture": "stop_guard",
+      "yaw_limit_rad_s": 1.9,
+      "offset_mm": 10,
+      "supervisor_ms": 25,
+      "wheel_ms": 5,
+      "common_wheel_intervals": 8415,
+      "extra_wheel_intervals": [
+        0,
+        0
+      ],
+      "sampled_peak_mm": 0.000836,
+      "interval_upper_mm": 0.002
+    },
+    {
+      "fixture": "stop_guard",
+      "yaw_limit_rad_s": 1.9,
+      "offset_mm": 25,
+      "supervisor_ms": 25,
+      "wheel_ms": 5,
+      "common_wheel_intervals": 8415,
+      "extra_wheel_intervals": [
+        0,
+        0
+      ],
+      "sampled_peak_mm": 0.013047,
+      "interval_upper_mm": 0.014
+    },
+    {
+      "fixture": "stop_guard",
+      "yaw_limit_rad_s": 0.3,
+      "offset_mm": 10,
+      "supervisor_ms": 25,
+      "wheel_ms": 5,
+      "common_wheel_intervals": 697,
+      "extra_wheel_intervals": [
+        0,
+        0
+      ],
+      "sampled_peak_mm": 0.000836,
+      "interval_upper_mm": 0.002
+    },
+    {
+      "fixture": "stop_guard",
+      "yaw_limit_rad_s": 0.3,
+      "offset_mm": 25,
+      "supervisor_ms": 25,
+      "wheel_ms": 5,
+      "common_wheel_intervals": 691,
+      "extra_wheel_intervals": [
+        0,
+        0
+      ],
+      "sampled_peak_mm": 0.013047,
+      "interval_upper_mm": 0.014
+    },
+    {
+      "fixture": "stop_guard",
+      "yaw_limit_rad_s": 0.15,
+      "offset_mm": 10,
+      "supervisor_ms": 25,
+      "wheel_ms": 5,
+      "common_wheel_intervals": 651,
+      "extra_wheel_intervals": [
+        0,
+        0
+      ],
+      "sampled_peak_mm": 0.001242,
+      "interval_upper_mm": 0.002
+    },
+    {
+      "fixture": "stop_guard",
+      "yaw_limit_rad_s": 0.15,
+      "offset_mm": 25,
+      "supervisor_ms": 25,
+      "wheel_ms": 5,
+      "common_wheel_intervals": 646,
+      "extra_wheel_intervals": [
+        0,
+        0
+      ],
+      "sampled_peak_mm": 0.021437,
+      "interval_upper_mm": 0.022
+    }
+  ]
+}

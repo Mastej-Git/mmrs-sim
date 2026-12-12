@@ -1,0 +1,748 @@
+{
+  "results": [
+    {
+      "law": "kanayama",
+      "dt_s": 0.05,
+      "h_s": 0.01,
+      "offset_m": 0.01,
+      "yaw_rad_s": 1.9,
+      "admitted": true,
+      "wheel_intervals": 4205,
+      "brake_trigger_s": null,
+      "final_rest_s": 47.19,
+      "trace_end_s": 47.2,
+      "goals_s": {
+        "A": 31.29,
+        "B": 47.19
+      },
+      "stopped_rejoin": {
+        "time_s": 23.45,
+        "point_error_mm": 3.422
+      },
+      "body_clearance_lower_mm": 1678.679,
+      "body_guide_upper_mm": 16.559,
+      "body_spline_upper_mm": 11.19,
+      "peak_sampled_timed_spline_error_upper_mm": 10.127,
+      "sampled_spline_guide_upper_mm": 15.134,
+      "final_goal_errors_mm": [
+        3.738,
+        3.738
+      ]
+    },
+    {
+      "law": "samson",
+      "dt_s": 0.05,
+      "h_s": 0.01,
+      "offset_m": 0.01,
+      "yaw_rad_s": 1.9,
+      "admitted": true,
+      "wheel_intervals": 4205,
+      "brake_trigger_s": null,
+      "final_rest_s": 47.19,
+      "trace_end_s": 47.2,
+      "goals_s": {
+        "A": 31.29,
+        "B": 47.19
+      },
+      "stopped_rejoin": {
+        "time_s": 23.45,
+        "point_error_mm": 3.422
+      },
+      "body_clearance_lower_mm": 1678.679,
+      "body_guide_upper_mm": 16.56,
+      "body_spline_upper_mm": 11.19,
+      "peak_sampled_timed_spline_error_upper_mm": 10.127,
+      "sampled_spline_guide_upper_mm": 15.134,
+      "final_goal_errors_mm": [
+        3.738,
+        3.738
+      ]
+    },
+    {
+      "law": "kanayama",
+      "dt_s": 0.05,
+      "h_s": 0.01,
+      "offset_m": 0.025,
+      "yaw_rad_s": 1.9,
+      "admitted": true,
+      "wheel_intervals": 4205,
+      "brake_trigger_s": null,
+      "final_rest_s": 47.19,
+      "trace_end_s": 47.2,
+      "goals_s": {
+        "A": 31.29,
+        "B": 47.19
+      },
+      "stopped_rejoin": {
+        "time_s": 23.45,
+        "point_error_mm": 3.422
+      },
+      "body_clearance_lower_mm": 1678.679,
+      "body_guide_upper_mm": 25.739,
+      "body_spline_upper_mm": 25.795,
+      "peak_sampled_timed_spline_error_upper_mm": 25.027,
+      "sampled_spline_guide_upper_mm": 15.134,
+      "final_goal_errors_mm": [
+        3.738,
+        3.738
+      ]
+    },
+    {
+      "law": "samson",
+      "dt_s": 0.05,
+      "h_s": 0.01,
+      "offset_m": 0.025,
+      "yaw_rad_s": 1.9,
+      "admitted": true,
+      "wheel_intervals": 4205,
+      "brake_trigger_s": null,
+      "final_rest_s": 47.19,
+      "trace_end_s": 47.2,
+      "goals_s": {
+        "A": 31.29,
+        "B": 47.19
+      },
+      "stopped_rejoin": {
+        "time_s": 23.45,
+        "point_error_mm": 3.422
+      },
+      "body_clearance_lower_mm": 1678.679,
+      "body_guide_upper_mm": 25.739,
+      "body_spline_upper_mm": 25.795,
+      "peak_sampled_timed_spline_error_upper_mm": 25.027,
+      "sampled_spline_guide_upper_mm": 15.134,
+      "final_goal_errors_mm": [
+        3.738,
+        3.738
+      ]
+    },
+    {
+      "law": "kanayama",
+      "dt_s": 0.05,
+      "h_s": 0.01,
+      "offset_m": 0.01,
+      "yaw_rad_s": 0.3,
+      "admitted": true,
+      "wheel_intervals": 348,
+      "brake_trigger_s": 8.35,
+      "final_rest_s": 8.63,
+      "trace_end_s": 8.63,
+      "goals_s": {},
+      "stopped_rejoin": null,
+      "body_clearance_lower_mm": 2184.204,
+      "body_guide_upper_mm": 49.946,
+      "body_spline_upper_mm": 52.805,
+      "peak_sampled_timed_spline_error_upper_mm": 52.764,
+      "sampled_spline_guide_upper_mm": 15.134,
+      "final_goal_errors_mm": [
+        4299.157,
+        5088.963
+      ],
+      "trigger_stop_upper_mm": 49.946,
+      "rejected_step_and_stop_upper_mm": 50.862,
+      "brake_body_guide_upper_mm": 49.946,
+      "final_A_to_frozen_guide_point_mm": 49.905,
+      "A_trigger_to_rest_displacement_mm": 27.944,
+      "final_A_to_bypass_interval_um": [
+        49896,
+        49901
+      ]
+    },
+    {
+      "law": "samson",
+      "dt_s": 0.05,
+      "h_s": 0.01,
+      "offset_m": 0.01,
+      "yaw_rad_s": 0.3,
+      "admitted": true,
+      "wheel_intervals": 348,
+      "brake_trigger_s": 8.35,
+      "final_rest_s": 8.63,
+      "trace_end_s": 8.63,
+      "goals_s": {},
+      "stopped_rejoin": null,
+      "body_clearance_lower_mm": 2184.204,
+      "body_guide_upper_mm": 49.946,
+      "body_spline_upper_mm": 52.804,
+      "peak_sampled_timed_spline_error_upper_mm": 52.764,
+      "sampled_spline_guide_upper_mm": 15.134,
+      "final_goal_errors_mm": [
+        4299.157,
+        5088.963
+      ],
+      "trigger_stop_upper_mm": 49.946,
+      "rejected_step_and_stop_upper_mm": 50.862,
+      "brake_body_guide_upper_mm": 49.946,
+      "final_A_to_frozen_guide_point_mm": 49.904,
+      "A_trigger_to_rest_displacement_mm": 27.944,
+      "final_A_to_bypass_interval_um": [
+        49896,
+        49901
+      ]
+    },
+    {
+      "law": "kanayama",
+      "dt_s": 0.05,
+      "h_s": 0.01,
+      "offset_m": 0.025,
+      "yaw_rad_s": 0.3,
+      "admitted": true,
+      "wheel_intervals": 345,
+      "brake_trigger_s": 8.32,
+      "final_rest_s": 8.6,
+      "trace_end_s": 8.6,
+      "goals_s": {},
+      "stopped_rejoin": null,
+      "body_clearance_lower_mm": 2187.13,
+      "body_guide_upper_mm": 49.736,
+      "body_spline_upper_mm": 53.072,
+      "peak_sampled_timed_spline_error_upper_mm": 53.033,
+      "sampled_spline_guide_upper_mm": 15.134,
+      "final_goal_errors_mm": [
+        4304.674,
+        5095.848
+      ],
+      "trigger_stop_upper_mm": 49.736,
+      "rejected_step_and_stop_upper_mm": 50.687,
+      "brake_body_guide_upper_mm": 49.736,
+      "final_A_to_frozen_guide_point_mm": 49.695,
+      "A_trigger_to_rest_displacement_mm": 27.453,
+      "final_A_to_bypass_interval_um": [
+        49652,
+        49657
+      ]
+    },
+    {
+      "law": "samson",
+      "dt_s": 0.05,
+      "h_s": 0.01,
+      "offset_m": 0.025,
+      "yaw_rad_s": 0.3,
+      "admitted": true,
+      "wheel_intervals": 345,
+      "brake_trigger_s": 8.32,
+      "final_rest_s": 8.6,
+      "trace_end_s": 8.6,
+      "goals_s": {},
+      "stopped_rejoin": null,
+      "body_clearance_lower_mm": 2187.142,
+      "body_guide_upper_mm": 49.725,
+      "body_spline_upper_mm": 53.062,
+      "peak_sampled_timed_spline_error_upper_mm": 53.022,
+      "sampled_spline_guide_upper_mm": 15.134,
+      "final_goal_errors_mm": [
+        4304.679,
+        5095.848
+      ],
+      "trigger_stop_upper_mm": 49.725,
+      "rejected_step_and_stop_upper_mm": 50.677,
+      "brake_body_guide_upper_mm": 49.725,
+      "final_A_to_frozen_guide_point_mm": 49.684,
+      "A_trigger_to_rest_displacement_mm": 27.452,
+      "final_A_to_bypass_interval_um": [
+        49642,
+        49647
+      ]
+    },
+    {
+      "law": "kanayama",
+      "dt_s": 0.05,
+      "h_s": 0.01,
+      "offset_m": 0.01,
+      "yaw_rad_s": 0.15,
+      "admitted": true,
+      "wheel_intervals": 324,
+      "brake_trigger_s": 8.13,
+      "final_rest_s": 8.39,
+      "trace_end_s": 8.39,
+      "goals_s": {},
+      "stopped_rejoin": null,
+      "body_clearance_lower_mm": 2209.284,
+      "body_guide_upper_mm": 49.013,
+      "body_spline_upper_mm": 56.092,
+      "peak_sampled_timed_spline_error_upper_mm": 56.045,
+      "sampled_spline_guide_upper_mm": 15.134,
+      "final_goal_errors_mm": [
+        4345.734,
+        5139.453
+      ],
+      "trigger_stop_upper_mm": 49.013,
+      "rejected_step_and_stop_upper_mm": 50.255,
+      "brake_body_guide_upper_mm": 49.013,
+      "final_A_to_frozen_guide_point_mm": 48.962,
+      "A_trigger_to_rest_displacement_mm": 21.724,
+      "final_A_to_bypass_interval_um": [
+        47275,
+        47280
+      ]
+    },
+    {
+      "law": "samson",
+      "dt_s": 0.05,
+      "h_s": 0.01,
+      "offset_m": 0.01,
+      "yaw_rad_s": 0.15,
+      "admitted": true,
+      "wheel_intervals": 324,
+      "brake_trigger_s": 8.13,
+      "final_rest_s": 8.39,
+      "trace_end_s": 8.39,
+      "goals_s": {},
+      "stopped_rejoin": null,
+      "body_clearance_lower_mm": 2209.285,
+      "body_guide_upper_mm": 49.012,
+      "body_spline_upper_mm": 56.091,
+      "peak_sampled_timed_spline_error_upper_mm": 56.044,
+      "sampled_spline_guide_upper_mm": 15.134,
+      "final_goal_errors_mm": [
+        4345.734,
+        5139.453
+      ],
+      "trigger_stop_upper_mm": 49.012,
+      "rejected_step_and_stop_upper_mm": 50.254,
+      "brake_body_guide_upper_mm": 49.012,
+      "final_A_to_frozen_guide_point_mm": 48.961,
+      "A_trigger_to_rest_displacement_mm": 21.724,
+      "final_A_to_bypass_interval_um": [
+        47274,
+        47279
+      ]
+    },
+    {
+      "law": "kanayama",
+      "dt_s": 0.05,
+      "h_s": 0.01,
+      "offset_m": 0.025,
+      "yaw_rad_s": 0.15,
+      "admitted": true,
+      "wheel_intervals": 321,
+      "brake_trigger_s": 8.1,
+      "final_rest_s": 8.36,
+      "trace_end_s": 8.36,
+      "goals_s": {},
+      "stopped_rejoin": null,
+      "body_clearance_lower_mm": 2213.696,
+      "body_guide_upper_mm": 48.909,
+      "body_spline_upper_mm": 56.674,
+      "peak_sampled_timed_spline_error_upper_mm": 56.623,
+      "sampled_spline_guide_upper_mm": 15.134,
+      "final_goal_errors_mm": [
+        4352.586,
+        5146.338
+      ],
+      "trigger_stop_upper_mm": 48.909,
+      "rejected_step_and_stop_upper_mm": 50.169,
+      "brake_body_guide_upper_mm": 48.909,
+      "final_A_to_frozen_guide_point_mm": 48.854,
+      "A_trigger_to_rest_displacement_mm": 21.323,
+      "final_A_to_bypass_interval_um": [
+        46825,
+        46830
+      ]
+    },
+    {
+      "law": "samson",
+      "dt_s": 0.05,
+      "h_s": 0.01,
+      "offset_m": 0.025,
+      "yaw_rad_s": 0.15,
+      "admitted": true,
+      "wheel_intervals": 321,
+      "brake_trigger_s": 8.1,
+      "final_rest_s": 8.36,
+      "trace_end_s": 8.36,
+      "goals_s": {},
+      "stopped_rejoin": null,
+      "body_clearance_lower_mm": 2213.715,
+      "body_guide_upper_mm": 48.89,
+      "body_spline_upper_mm": 56.655,
+      "peak_sampled_timed_spline_error_upper_mm": 56.604,
+      "sampled_spline_guide_upper_mm": 15.134,
+      "final_goal_errors_mm": [
+        4352.587,
+        5146.338
+      ],
+      "trigger_stop_upper_mm": 48.89,
+      "rejected_step_and_stop_upper_mm": 50.149,
+      "brake_body_guide_upper_mm": 48.89,
+      "final_A_to_frozen_guide_point_mm": 48.835,
+      "A_trigger_to_rest_displacement_mm": 21.323,
+      "final_A_to_bypass_interval_um": [
+        46809,
+        46814
+      ]
+    },
+    {
+      "law": "kanayama",
+      "dt_s": 0.025,
+      "h_s": 0.005,
+      "offset_m": 0.01,
+      "yaw_rad_s": 1.9,
+      "admitted": true,
+      "wheel_intervals": 8415,
+      "brake_trigger_s": null,
+      "final_rest_s": 47.225,
+      "trace_end_s": 47.225,
+      "goals_s": {
+        "A": 31.3,
+        "B": 47.225
+      },
+      "stopped_rejoin": {
+        "time_s": 23.425,
+        "point_error_mm": 1.093
+      },
+      "body_clearance_lower_mm": 1681.464,
+      "body_guide_upper_mm": 16.014,
+      "body_spline_upper_mm": 10.426,
+      "peak_sampled_timed_spline_error_upper_mm": 10.016,
+      "sampled_spline_guide_upper_mm": 15.134,
+      "final_goal_errors_mm": [
+        1.75,
+        1.75
+      ]
+    },
+    {
+      "law": "samson",
+      "dt_s": 0.025,
+      "h_s": 0.005,
+      "offset_m": 0.01,
+      "yaw_rad_s": 1.9,
+      "admitted": true,
+      "wheel_intervals": 8415,
+      "brake_trigger_s": null,
+      "final_rest_s": 47.225,
+      "trace_end_s": 47.225,
+      "goals_s": {
+        "A": 31.3,
+        "B": 47.225
+      },
+      "stopped_rejoin": {
+        "time_s": 23.425,
+        "point_error_mm": 1.093
+      },
+      "body_clearance_lower_mm": 1681.464,
+      "body_guide_upper_mm": 16.014,
+      "body_spline_upper_mm": 10.426,
+      "peak_sampled_timed_spline_error_upper_mm": 10.016,
+      "sampled_spline_guide_upper_mm": 15.134,
+      "final_goal_errors_mm": [
+        1.75,
+        1.75
+      ]
+    },
+    {
+      "law": "kanayama",
+      "dt_s": 0.025,
+      "h_s": 0.005,
+      "offset_m": 0.025,
+      "yaw_rad_s": 1.9,
+      "admitted": true,
+      "wheel_intervals": 8415,
+      "brake_trigger_s": null,
+      "final_rest_s": 47.225,
+      "trace_end_s": 47.225,
+      "goals_s": {
+        "A": 31.3,
+        "B": 47.225
+      },
+      "stopped_rejoin": {
+        "time_s": 23.425,
+        "point_error_mm": 1.093
+      },
+      "body_clearance_lower_mm": 1681.464,
+      "body_guide_upper_mm": 25.263,
+      "body_spline_upper_mm": 25.287,
+      "peak_sampled_timed_spline_error_upper_mm": 25.003,
+      "sampled_spline_guide_upper_mm": 15.134,
+      "final_goal_errors_mm": [
+        1.75,
+        1.75
+      ]
+    },
+    {
+      "law": "samson",
+      "dt_s": 0.025,
+      "h_s": 0.005,
+      "offset_m": 0.025,
+      "yaw_rad_s": 1.9,
+      "admitted": true,
+      "wheel_intervals": 8415,
+      "brake_trigger_s": null,
+      "final_rest_s": 47.225,
+      "trace_end_s": 47.225,
+      "goals_s": {
+        "A": 31.3,
+        "B": 47.225
+      },
+      "stopped_rejoin": {
+        "time_s": 23.425,
+        "point_error_mm": 1.093
+      },
+      "body_clearance_lower_mm": 1681.464,
+      "body_guide_upper_mm": 25.263,
+      "body_spline_upper_mm": 25.287,
+      "peak_sampled_timed_spline_error_upper_mm": 25.003,
+      "sampled_spline_guide_upper_mm": 15.134,
+      "final_goal_errors_mm": [
+        1.75,
+        1.75
+      ]
+    },
+    {
+      "law": "kanayama",
+      "dt_s": 0.025,
+      "h_s": 0.005,
+      "offset_m": 0.01,
+      "yaw_rad_s": 0.3,
+      "admitted": true,
+      "wheel_intervals": 697,
+      "brake_trigger_s": 8.36,
+      "final_rest_s": 8.635,
+      "trace_end_s": 8.635,
+      "goals_s": {},
+      "stopped_rejoin": null,
+      "body_clearance_lower_mm": 2184.234,
+      "body_guide_upper_mm": 49.938,
+      "body_spline_upper_mm": 52.849,
+      "peak_sampled_timed_spline_error_upper_mm": 52.838,
+      "sampled_spline_guide_upper_mm": 15.134,
+      "final_goal_errors_mm": [
+        4299.099,
+        5088.89
+      ],
+      "trigger_stop_upper_mm": 49.938,
+      "rejected_step_and_stop_upper_mm": 50.391,
+      "brake_body_guide_upper_mm": 49.938,
+      "final_A_to_frozen_guide_point_mm": 49.927,
+      "A_trigger_to_rest_displacement_mm": 28.469,
+      "final_A_to_bypass_interval_um": [
+        49922,
+        49927
+      ]
+    },
+    {
+      "law": "samson",
+      "dt_s": 0.025,
+      "h_s": 0.005,
+      "offset_m": 0.01,
+      "yaw_rad_s": 0.3,
+      "admitted": true,
+      "wheel_intervals": 697,
+      "brake_trigger_s": 8.36,
+      "final_rest_s": 8.635,
+      "trace_end_s": 8.635,
+      "goals_s": {},
+      "stopped_rejoin": null,
+      "body_clearance_lower_mm": 2184.234,
+      "body_guide_upper_mm": 49.937,
+      "body_spline_upper_mm": 52.848,
+      "peak_sampled_timed_spline_error_upper_mm": 52.838,
+      "sampled_spline_guide_upper_mm": 15.134,
+      "final_goal_errors_mm": [
+        4299.099,
+        5088.89
+      ],
+      "trigger_stop_upper_mm": 49.937,
+      "rejected_step_and_stop_upper_mm": 50.391,
+      "brake_body_guide_upper_mm": 49.937,
+      "final_A_to_frozen_guide_point_mm": 49.926,
+      "A_trigger_to_rest_displacement_mm": 28.469,
+      "final_A_to_bypass_interval_um": [
+        49921,
+        49926
+      ]
+    },
+    {
+      "law": "kanayama",
+      "dt_s": 0.025,
+      "h_s": 0.005,
+      "offset_m": 0.025,
+      "yaw_rad_s": 0.3,
+      "admitted": true,
+      "wheel_intervals": 691,
+      "brake_trigger_s": 8.33,
+      "final_rest_s": 8.605,
+      "trace_end_s": 8.605,
+      "goals_s": {},
+      "stopped_rejoin": null,
+      "body_clearance_lower_mm": 2187.158,
+      "body_guide_upper_mm": 49.708,
+      "body_spline_upper_mm": 53.099,
+      "peak_sampled_timed_spline_error_upper_mm": 53.089,
+      "sampled_spline_guide_upper_mm": 15.134,
+      "final_goal_errors_mm": [
+        4304.613,
+        5095.775
+      ],
+      "trigger_stop_upper_mm": 49.708,
+      "rejected_step_and_stop_upper_mm": 50.179,
+      "brake_body_guide_upper_mm": 49.708,
+      "final_A_to_frozen_guide_point_mm": 49.697,
+      "A_trigger_to_rest_displacement_mm": 27.978,
+      "final_A_to_bypass_interval_um": [
+        49674,
+        49679
+      ]
+    },
+    {
+      "law": "samson",
+      "dt_s": 0.025,
+      "h_s": 0.005,
+      "offset_m": 0.025,
+      "yaw_rad_s": 0.3,
+      "admitted": true,
+      "wheel_intervals": 691,
+      "brake_trigger_s": 8.33,
+      "final_rest_s": 8.605,
+      "trace_end_s": 8.605,
+      "goals_s": {},
+      "stopped_rejoin": null,
+      "body_clearance_lower_mm": 2187.17,
+      "body_guide_upper_mm": 49.697,
+      "body_spline_upper_mm": 53.089,
+      "peak_sampled_timed_spline_error_upper_mm": 53.079,
+      "sampled_spline_guide_upper_mm": 15.134,
+      "final_goal_errors_mm": [
+        4304.618,
+        5095.775
+      ],
+      "trigger_stop_upper_mm": 49.697,
+      "rejected_step_and_stop_upper_mm": 50.168,
+      "brake_body_guide_upper_mm": 49.697,
+      "final_A_to_frozen_guide_point_mm": 49.687,
+      "A_trigger_to_rest_displacement_mm": 27.977,
+      "final_A_to_bypass_interval_um": [
+        49664,
+        49669
+      ]
+    },
+    {
+      "law": "kanayama",
+      "dt_s": 0.025,
+      "h_s": 0.005,
+      "offset_m": 0.01,
+      "yaw_rad_s": 0.15,
+      "admitted": true,
+      "wheel_intervals": 651,
+      "brake_trigger_s": 8.145,
+      "final_rest_s": 8.405,
+      "trace_end_s": 8.405,
+      "goals_s": {},
+      "stopped_rejoin": null,
+      "body_clearance_lower_mm": 2207.931,
+      "body_guide_upper_mm": 49.468,
+      "body_spline_upper_mm": 56.489,
+      "peak_sampled_timed_spline_error_upper_mm": 56.476,
+      "sampled_spline_guide_upper_mm": 15.134,
+      "final_goal_errors_mm": [
+        4344.768,
+        5138.232
+      ],
+      "trigger_stop_upper_mm": 49.468,
+      "rejected_step_and_stop_upper_mm": 50.079,
+      "brake_body_guide_upper_mm": 49.468,
+      "final_A_to_frozen_guide_point_mm": 49.455,
+      "A_trigger_to_rest_displacement_mm": 22.183,
+      "final_A_to_bypass_interval_um": [
+        47805,
+        47810
+      ]
+    },
+    {
+      "law": "samson",
+      "dt_s": 0.025,
+      "h_s": 0.005,
+      "offset_m": 0.01,
+      "yaw_rad_s": 0.15,
+      "admitted": true,
+      "wheel_intervals": 651,
+      "brake_trigger_s": 8.145,
+      "final_rest_s": 8.405,
+      "trace_end_s": 8.405,
+      "goals_s": {},
+      "stopped_rejoin": null,
+      "body_clearance_lower_mm": 2207.932,
+      "body_guide_upper_mm": 49.467,
+      "body_spline_upper_mm": 56.487,
+      "peak_sampled_timed_spline_error_upper_mm": 56.474,
+      "sampled_spline_guide_upper_mm": 15.134,
+      "final_goal_errors_mm": [
+        4344.768,
+        5138.232
+      ],
+      "trigger_stop_upper_mm": 49.467,
+      "rejected_step_and_stop_upper_mm": 50.078,
+      "brake_body_guide_upper_mm": 49.467,
+      "final_A_to_frozen_guide_point_mm": 49.454,
+      "A_trigger_to_rest_displacement_mm": 22.183,
+      "final_A_to_bypass_interval_um": [
+        47804,
+        47809
+      ]
+    },
+    {
+      "law": "kanayama",
+      "dt_s": 0.025,
+      "h_s": 0.005,
+      "offset_m": 0.025,
+      "yaw_rad_s": 0.15,
+      "admitted": true,
+      "wheel_intervals": 646,
+      "brake_trigger_s": 8.12,
+      "final_rest_s": 8.38,
+      "trace_end_s": 8.38,
+      "goals_s": {},
+      "stopped_rejoin": null,
+      "body_clearance_lower_mm": 2211.025,
+      "body_guide_upper_mm": 49.968,
+      "body_spline_upper_mm": 57.536,
+      "peak_sampled_timed_spline_error_upper_mm": 57.524,
+      "sampled_spline_guide_upper_mm": 15.134,
+      "final_goal_errors_mm": [
+        4350.766,
+        5143.97
+      ],
+      "trigger_stop_upper_mm": 49.968,
+      "rejected_step_and_stop_upper_mm": 50.599,
+      "brake_body_guide_upper_mm": 49.968,
+      "final_A_to_frozen_guide_point_mm": 49.955,
+      "A_trigger_to_rest_displacement_mm": 21.687,
+      "final_A_to_bypass_interval_um": [
+        47828,
+        47833
+      ]
+    },
+    {
+      "law": "samson",
+      "dt_s": 0.025,
+      "h_s": 0.005,
+      "offset_m": 0.025,
+      "yaw_rad_s": 0.15,
+      "admitted": true,
+      "wheel_intervals": 646,
+      "brake_trigger_s": 8.12,
+      "final_rest_s": 8.38,
+      "trace_end_s": 8.38,
+      "goals_s": {},
+      "stopped_rejoin": null,
+      "body_clearance_lower_mm": 2211.044,
+      "body_guide_upper_mm": 49.949,
+      "body_spline_upper_mm": 57.517,
+      "peak_sampled_timed_spline_error_upper_mm": 57.505,
+      "sampled_spline_guide_upper_mm": 15.134,
+      "final_goal_errors_mm": [
+        4350.767,
+        5143.97
+      ],
+      "trigger_stop_upper_mm": 49.949,
+      "rejected_step_and_stop_upper_mm": 50.58,
+      "brake_body_guide_upper_mm": 49.949,
+      "final_A_to_frozen_guide_point_mm": 49.935,
+      "A_trigger_to_rest_displacement_mm": 21.687,
+      "final_A_to_bypass_interval_um": [
+        47812,
+        47817
+      ]
+    }
+  ]
+}

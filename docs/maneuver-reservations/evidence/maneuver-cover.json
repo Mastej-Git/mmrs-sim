@@ -1,0 +1,699 @@
+{
+  "endpoint_stage_conflicts_at_20mm": [
+    {
+      "robot": "0",
+      "piece_zero_based": 0,
+      "foreign_stages": [
+        {
+          "foreign_robot": "1",
+          "piece_zero_based": 6,
+          "witness_sample_indices": [
+            10,
+            16
+          ]
+        },
+        {
+          "foreign_robot": "1",
+          "piece_zero_based": 7,
+          "witness_sample_indices": [
+            13,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "robot": "0",
+      "piece_zero_based": 7,
+      "foreign_stages": []
+    },
+    {
+      "robot": "1",
+      "piece_zero_based": 0,
+      "foreign_stages": []
+    },
+    {
+      "robot": "1",
+      "piece_zero_based": 7,
+      "foreign_stages": [
+        {
+          "foreign_robot": "0",
+          "piece_zero_based": 0,
+          "witness_sample_indices": [
+            0,
+            13
+          ]
+        }
+      ]
+    },
+    {
+      "robot": "2",
+      "piece_zero_based": 0,
+      "foreign_stages": []
+    },
+    {
+      "robot": "2",
+      "piece_zero_based": 7,
+      "foreign_stages": []
+    }
+  ],
+  "subdivision_depth": 5,
+  "grid_pitch_m": 1,
+  "source_time_s": 3.5,
+  "reconnect_piece_zero_based": 2,
+  "cases": [
+    {
+      "margin_mm": 0,
+      "foreign_guards": [
+        {
+          "foreign_robot": "1",
+          "piece_zero_based": 3,
+          "witness_sample_indices": [
+            58,
+            32
+          ]
+        },
+        {
+          "foreign_robot": "1",
+          "piece_zero_based": 4,
+          "witness_sample_indices": [
+            54,
+            6
+          ]
+        }
+      ],
+      "reconnect_conflicts": [
+        {
+          "foreign_robot": "2",
+          "piece_zero_based": 2,
+          "witness_sample_indices": [
+            0,
+            4
+          ]
+        },
+        {
+          "foreign_robot": "2",
+          "piece_zero_based": 3,
+          "witness_sample_indices": [
+            0,
+            0
+          ]
+        }
+      ],
+      "zone_cells": [
+        [
+          6,
+          15
+        ],
+        [
+          6,
+          16
+        ],
+        [
+          7,
+          15
+        ],
+        [
+          7,
+          16
+        ],
+        [
+          8,
+          15
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          9,
+          14
+        ],
+        [
+          9,
+          15
+        ],
+        [
+          9,
+          16
+        ],
+        [
+          10,
+          14
+        ],
+        [
+          10,
+          15
+        ],
+        [
+          11,
+          14
+        ],
+        [
+          11,
+          15
+        ],
+        [
+          12,
+          14
+        ],
+        [
+          12,
+          15
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          13,
+          15
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          15,
+          14
+        ],
+        [
+          15,
+          15
+        ]
+      ]
+    },
+    {
+      "margin_mm": 8,
+      "foreign_guards": [
+        {
+          "foreign_robot": "1",
+          "piece_zero_based": 3,
+          "witness_sample_indices": [
+            58,
+            32
+          ]
+        },
+        {
+          "foreign_robot": "1",
+          "piece_zero_based": 4,
+          "witness_sample_indices": [
+            53,
+            8
+          ]
+        }
+      ],
+      "reconnect_conflicts": [
+        {
+          "foreign_robot": "2",
+          "piece_zero_based": 2,
+          "witness_sample_indices": [
+            0,
+            4
+          ]
+        },
+        {
+          "foreign_robot": "2",
+          "piece_zero_based": 3,
+          "witness_sample_indices": [
+            0,
+            0
+          ]
+        }
+      ],
+      "zone_cells": [
+        [
+          6,
+          15
+        ],
+        [
+          6,
+          16
+        ],
+        [
+          7,
+          15
+        ],
+        [
+          7,
+          16
+        ],
+        [
+          8,
+          15
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          9,
+          14
+        ],
+        [
+          9,
+          15
+        ],
+        [
+          9,
+          16
+        ],
+        [
+          10,
+          14
+        ],
+        [
+          10,
+          15
+        ],
+        [
+          11,
+          14
+        ],
+        [
+          11,
+          15
+        ],
+        [
+          12,
+          14
+        ],
+        [
+          12,
+          15
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          13,
+          15
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          15,
+          14
+        ],
+        [
+          15,
+          15
+        ]
+      ]
+    },
+    {
+      "margin_mm": 20,
+      "foreign_guards": [
+        {
+          "foreign_robot": "1",
+          "piece_zero_based": 3,
+          "witness_sample_indices": [
+            57,
+            32
+          ]
+        },
+        {
+          "foreign_robot": "1",
+          "piece_zero_based": 4,
+          "witness_sample_indices": [
+            53,
+            6
+          ]
+        }
+      ],
+      "reconnect_conflicts": [
+        {
+          "foreign_robot": "2",
+          "piece_zero_based": 2,
+          "witness_sample_indices": [
+            0,
+            4
+          ]
+        },
+        {
+          "foreign_robot": "2",
+          "piece_zero_based": 3,
+          "witness_sample_indices": [
+            0,
+            0
+          ]
+        }
+      ],
+      "zone_cells": [
+        [
+          6,
+          15
+        ],
+        [
+          6,
+          16
+        ],
+        [
+          7,
+          15
+        ],
+        [
+          7,
+          16
+        ],
+        [
+          8,
+          15
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          9,
+          14
+        ],
+        [
+          9,
+          15
+        ],
+        [
+          9,
+          16
+        ],
+        [
+          10,
+          14
+        ],
+        [
+          10,
+          15
+        ],
+        [
+          11,
+          14
+        ],
+        [
+          11,
+          15
+        ],
+        [
+          12,
+          14
+        ],
+        [
+          12,
+          15
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          13,
+          15
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          15,
+          14
+        ],
+        [
+          15,
+          15
+        ]
+      ]
+    },
+    {
+      "margin_mm": 40,
+      "foreign_guards": [
+        {
+          "foreign_robot": "1",
+          "piece_zero_based": 3,
+          "witness_sample_indices": [
+            56,
+            32
+          ]
+        },
+        {
+          "foreign_robot": "1",
+          "piece_zero_based": 4,
+          "witness_sample_indices": [
+            52,
+            6
+          ]
+        }
+      ],
+      "reconnect_conflicts": [
+        {
+          "foreign_robot": "2",
+          "piece_zero_based": 2,
+          "witness_sample_indices": [
+            0,
+            3
+          ]
+        },
+        {
+          "foreign_robot": "2",
+          "piece_zero_based": 3,
+          "witness_sample_indices": [
+            0,
+            0
+          ]
+        }
+      ],
+      "zone_cells": [
+        [
+          6,
+          15
+        ],
+        [
+          6,
+          16
+        ],
+        [
+          7,
+          15
+        ],
+        [
+          7,
+          16
+        ],
+        [
+          8,
+          15
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          9,
+          14
+        ],
+        [
+          9,
+          15
+        ],
+        [
+          9,
+          16
+        ],
+        [
+          10,
+          14
+        ],
+        [
+          10,
+          15
+        ],
+        [
+          11,
+          14
+        ],
+        [
+          11,
+          15
+        ],
+        [
+          12,
+          14
+        ],
+        [
+          12,
+          15
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          13,
+          15
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          15,
+          13
+        ],
+        [
+          15,
+          14
+        ],
+        [
+          15,
+          15
+        ]
+      ]
+    },
+    {
+      "margin_mm": 80,
+      "foreign_guards": [
+        {
+          "foreign_robot": "1",
+          "piece_zero_based": 3,
+          "witness_sample_indices": [
+            54,
+            32
+          ]
+        },
+        {
+          "foreign_robot": "1",
+          "piece_zero_based": 4,
+          "witness_sample_indices": [
+            50,
+            7
+          ]
+        }
+      ],
+      "reconnect_conflicts": [
+        {
+          "foreign_robot": "2",
+          "piece_zero_based": 2,
+          "witness_sample_indices": [
+            0,
+            1
+          ]
+        },
+        {
+          "foreign_robot": "2",
+          "piece_zero_based": 3,
+          "witness_sample_indices": [
+            0,
+            0
+          ]
+        }
+      ],
+      "zone_cells": [
+        [
+          6,
+          15
+        ],
+        [
+          6,
+          16
+        ],
+        [
+          7,
+          15
+        ],
+        [
+          7,
+          16
+        ],
+        [
+          8,
+          15
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          9,
+          14
+        ],
+        [
+          9,
+          15
+        ],
+        [
+          9,
+          16
+        ],
+        [
+          10,
+          14
+        ],
+        [
+          10,
+          15
+        ],
+        [
+          11,
+          14
+        ],
+        [
+          11,
+          15
+        ],
+        [
+          12,
+          14
+        ],
+        [
+          12,
+          15
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          13,
+          15
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          15,
+          13
+        ],
+        [
+          15,
+          14
+        ],
+        [
+          15,
+          15
+        ]
+      ]
+    }
+  ]
+}

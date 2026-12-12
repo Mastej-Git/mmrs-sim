@@ -1,0 +1,129 @@
+{
+  "simulator_revision": "94e9907e12b0b9c5a4058cc66896646edbf89d57",
+  "fixture": "agvs_desc/three_circles.yaml",
+  "fixture_sha256": "8a41eb565e91311c953c2b53819044c9adb75f8703716d37f66b2876c3dc294c",
+  "tick_s": 0.05,
+  "runs": [
+    {
+      "robot_ids": [
+        0,
+        1
+      ],
+      "mode": "DEFAULT",
+      "outcome": "finished",
+      "makespan_s": 31.0,
+      "completion_times_s": {
+        "0": 31.0,
+        "1": 18.25
+      },
+      "grants_by_robot": {
+        "0": 2,
+        "1": 2
+      },
+      "accepted_detours": [],
+      "bypass_attempts": 0,
+      "sampled_contact_onsets": 0
+    },
+    {
+      "robot_ids": [
+        0,
+        1
+      ],
+      "mode": "DYNAMIC",
+      "outcome": "finished",
+      "makespan_s": 31.0,
+      "completion_times_s": {
+        "0": 31.0,
+        "1": 18.25
+      },
+      "grants_by_robot": {
+        "0": 2,
+        "1": 2
+      },
+      "accepted_detours": [],
+      "bypass_attempts": 1,
+      "sampled_contact_onsets": 0
+    },
+    {
+      "robot_ids": [
+        0,
+        1,
+        2
+      ],
+      "mode": "DEFAULT",
+      "outcome": "finished",
+      "makespan_s": 35.25,
+      "completion_times_s": {
+        "0": 35.25,
+        "1": 24.4,
+        "2": 13.3
+      },
+      "grants_by_robot": {
+        "0": 2,
+        "1": 2,
+        "2": 1
+      },
+      "accepted_detours": [],
+      "bypass_attempts": 0,
+      "sampled_contact_onsets": 0
+    },
+    {
+      "robot_ids": [
+        0,
+        1,
+        2
+      ],
+      "mode": "DYNAMIC",
+      "outcome": "finished",
+      "makespan_s": 29.05,
+      "completion_times_s": {
+        "0": 29.05,
+        "1": 23.8,
+        "2": 13.3
+      },
+      "grants_by_robot": {
+        "0": 2,
+        "1": 2,
+        "2": 1
+      },
+      "accepted_detours": [
+        {
+          "robot": 0,
+          "time_s": 3.5,
+          "holders_of_requested_resources": [
+            2
+          ]
+        }
+      ],
+      "bypass_attempts": 2,
+      "sampled_contact_onsets": 0
+    }
+  ],
+  "hypothetical_contact": {
+    "time_s": 3.8,
+    "comparison": "Granted robot-0 endpoint versus an ungranted future robot-1 endpoint",
+    "robot_0": {
+      "piece_index": 2,
+      "parameter": 1,
+      "point_m": [
+        12.402143562412228,
+        14.639339184165078
+      ],
+      "coordinate_m": 7.964137839227001,
+      "old_limit_m": 7.262172595545677,
+      "new_limit": "route_end"
+    },
+    "robot_1": {
+      "piece_index": 3,
+      "parameter": 1,
+      "point_m": [
+        12.0,
+        15.0
+      ],
+      "coordinate_m": 9.439675496433711,
+      "actual_limit_m": 4.79919609623227
+    },
+    "squared_distance_m2_exact": "23118434674056853782862251245/79228162514264337593543950336",
+    "squared_sum_physical_radii_m2_exact": "12980742146337070512478121581609/20282409603651670423947251286016"
+  }
+}

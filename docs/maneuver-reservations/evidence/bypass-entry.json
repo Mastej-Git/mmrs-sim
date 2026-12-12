@@ -1,0 +1,30 @@
+{
+  "simulator": "7a5b4d7bc3cf8bac141187b547ffa6458ffb48ad",
+  "fixture": "agvs_desc/three_circles.yaml",
+  "step_s": 0.05,
+  "event": {
+    "robot": 0,
+    "before_previous_step": {
+      "time_s": 3.45,
+      "centre_m": [
+        15.470016652283935,
+        14.376035521807875
+      ],
+      "route_coordinate_m": 4.757269258378945,
+      "controller_speed_mps": 1.3893162397798229
+    },
+    "at_commit_before_installing_route": {
+      "time_s": 3.5,
+      "centre_m": [
+        15.42585424677985,
+        14.429543506775328
+      ],
+      "route_coordinate_m": 4.8254392444821965,
+      "controller_speed_mps": 1.363399722065013
+    },
+    "centre_displacement_previous_step_m": 0.06937883333686483,
+    "replacement_pieces": 6
+  },
+  "completion_s": 29.05,
+  "collision_events": 0
+}

@@ -1,0 +1,21 @@
+\section{Introduction}
+
+A fleet carrying parts between workstations seldom has the floor to itself. One robot may be waiting at a crossing while a clear strip of floor beside the aisle would take it past the queue. Its planner can find a curve through that strip. Whether it may drive there is a different question. A neighbour can be several metres away and already have permission to enter the same space.
+
+Figure~\ref{fig:local-detour} shows the distinction in a recorded three-robot mission. R0's original arc approaches floor already granted to R2. The replacement clears that permission and rejoins R0's route. A different part of the detour crosses the route of R1, which could ask to enter later. The recorded change took place in motion. We use it to pose a question about a robot that can wait at its point of departure: what must the supervisor reserve before letting it go?
+
+\begin{figure}[!htb]
+\centering\includegraphics[width=.96\linewidth]{figures/local-detour.pdf}
+\caption{A local change of route. The dots in (a) locate the three robots at the same instant. In (b) R0 moves right to left. The replaced arc and its bypass have the same endpoints. The linked circles mark positions on the original routes too close to permit together.}
+\label{fig:local-detour}
+\end{figure}
+
+\paragraph{Coordination through shared floor.}
+Reveliotis and Roszkowska~\cite{reveliotis2011free} treat portions of the floor as resources. As a vehicle follows its path, its body occupies successive sets of cells. Crossing into a new cell requires permission, and the allocation policy must leave the fleet a way to finish. Checking for an unoccupied cell alone cannot settle that second question~\cite{reveliotis2010complexity}. Roszkowska and Reveliotis~\cite{roszkowska2013distributed} developed a distributed protocol in which two vehicles can use the same cell under local coordination. These constructions make explicit which movements remain available after the supervisor has given its consent.
+
+The multilevel $\xi$-MMRS controller~\cite{roszkowska2023multilevel} exploits a different description of the same floor. It partitions prescribed paths into sectors, identifies conflicts between sectors, and delegates motion inside an authorised sector to a vehicle controller. Once a robot has permission, it may proceed to its travel limit even if the supervisor subsequently receives a more attractive route for another robot. A detour can also introduce a conflict with a sector that was private when the nominal routes were analysed. The old conflict relation alone cannot protect such a crossing.
+
+\paragraph{Changing a route after motion has begun.}
+Li et al.~\cite{li2016zonecontrol} allow an automated vehicle to extend its route through guide-path zones. De Vos et al.~\cite{DeVos2025Hybrid} constrain local predictive control through allocated regions of a semantic map. Berndt et al.~\cite{Berndt2024SADG} change the passing order at conflicts in a planned schedule. A continuous bypass may place a conflict where the original routes had none. The time at which a previous commitment expires also matters. Mannucci, Pallottino and Pecora~\cite{mannucci2021online} retain stopping commitments when choosing a new path. Kondo et al.~\cite{kondo2024robust} continue to execute a committed trajectory during the delay check on its replacement.
+
+Here a stopped robot requests one \emph{maneuver reservation}. It includes the nominal stage on which the robot will rejoin, foreign stages crossed by its detour and the floor cells swept along the way. We show why these three components suffice for separation under bounded tracking error, and when the robot can return to nominal supervision without a new acquisition. Two experimental comparisons give the rule an operational meaning. The first asks which bypasses two supervisors admit when given the same route. The second asks whether reserving only the affected floor lets two robots actually travel together. We then examine what can be certified at a moving handover, where the stopped-entry premise is unavailable.

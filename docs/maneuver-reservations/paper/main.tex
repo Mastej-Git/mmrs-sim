@@ -1,0 +1,54 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,mathtools,amssymb,amsthm,booktabs,graphicx}
+\usepackage{xcolor,caption,needspace,placeins,hyperref}
+\definecolor{inkblue}{HTML}{20536B}
+\hypersetup{colorlinks=true,urlcolor=inkblue,linkcolor=black,citecolor=black,
+ pdftitle={Dynamic Maneuver Reservations for Safe Online Path Reconfiguration in Multiple Mobile Robot Systems},
+ pdfauthor={Michał Mastej and Łukasz Janiec},
+ pdfkeywords={mobile robot systems, discrete-event systems, supervisory control, resource allocation, online reconfiguration}}
+\captionsetup{font=small,labelfont=bf,labelsep=period,skip=6pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\setlength{\emergencystretch}{1.2em}
+\setlength{\textfloatsep}{13pt plus 3pt minus 2pt}
+\setlength{\intextsep}{11pt plus 3pt minus 2pt}
+\renewcommand{\floatpagefraction}{.88}
+\renewcommand{\topfraction}{.88}
+\renewcommand{\bottomfraction}{.83}
+\renewcommand{\textfraction}{.10}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Dynamic Maneuver Reservations for Safe Online Path Reconfiguration in Multiple Mobile Robot Systems\par}
+\vspace{7pt}
+{\large Michał Mastej \qquad Łukasz Janiec}\par
+\vspace{3pt}
+{\small Wrocław University of Science and Technology}
+\end{center}
+
+\begin{abstract}
+A stopped robot may have a clear detour around a crossing yet lack permission to return to its route. We give it one reservation for the rejoin stage, foreign stages reached by the detour and the cells swept by its body. With bounded tracking error, exclusive ownership keeps robot bodies separated. A Banker test preserves a continuation to the goals under finite-execution assumptions. In a three-shuttle experiment all 36 bypass cells were free, but another shuttle held the rejoin stage. Reflecting that shuttle's detour allowed immediate departure. On disjoint bypasses two robots travelled together for 17.64\,s under local reservations. A fleet-wide lock removed that concurrency. On shared floor both rules gave identical trajectories. In eight matched workstation layouts, the proposed supervisor admitted eight offers and an incremental supervisor admitted six. The additional admissions did not shorten fleet completion. Separate Lean~4 certificates quantify the clearance of old and new permissions at recorded moving handovers.
+\end{abstract}
+
+\input{introduction}
+\input{original-method}
+\input{experiments}
+\input{handover}
+\input{conclusion}
+
+\begingroup
+\small
+\AddToHook{cmd/bibitem/before}{\setlength{\itemsep}{2pt}}
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}

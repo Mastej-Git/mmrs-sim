@@ -1,0 +1,803 @@
+{
+  "straight_leg_m": 2.194,
+  "common_cells": [
+    [
+      2,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      5,
+      2
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      6,
+      2
+    ]
+  ],
+  "runs": [
+    {
+      "supervisor_ms": 50,
+      "wheel_ms": 10,
+      "focal_policy": "fifo",
+      "receipt_order": "before_choice",
+      "offset_ticks": -1,
+      "measured_A2_stop_s": 55.7,
+      "A2_wheels_stopped_s": 55.68,
+      "C1_wheels_stopped_s": 55.7,
+      "A2_receipt_s": 55.7,
+      "receipt_latency_ticks": 0,
+      "measured_C1_stop_s": 55.7,
+      "C1_release_latency_ticks": 1,
+      "C1_release_s": 55.75,
+      "eligible_at_release": [
+        "B1",
+        "A2"
+      ],
+      "focal_grant": "B1",
+      "grant_order": [
+        "A1",
+        "C1",
+        "B1",
+        "A2",
+        "C2"
+      ],
+      "B_grant_s": 55.75,
+      "B_parked_s": 86.19,
+      "fleet_parked_s": 145.78,
+      "min_clearance_lower_mm": 262.704,
+      "max_tracking_error_upper_mm": 25.768
+    },
+    {
+      "supervisor_ms": 50,
+      "wheel_ms": 10,
+      "focal_policy": "newest",
+      "receipt_order": "before_choice",
+      "offset_ticks": -1,
+      "measured_A2_stop_s": 55.7,
+      "A2_wheels_stopped_s": 55.68,
+      "C1_wheels_stopped_s": 55.7,
+      "A2_receipt_s": 55.7,
+      "receipt_latency_ticks": 0,
+      "measured_C1_stop_s": 55.7,
+      "C1_release_latency_ticks": 1,
+      "C1_release_s": 55.75,
+      "eligible_at_release": [
+        "A2",
+        "B1"
+      ],
+      "focal_grant": "A2",
+      "grant_order": [
+        "A1",
+        "C1",
+        "A2",
+        "C2",
+        "B1"
+      ],
+      "B_grant_s": 117.5,
+      "B_parked_s": 147.94,
+      "fleet_parked_s": 147.94,
+      "min_clearance_lower_mm": 262.704,
+      "max_tracking_error_upper_mm": 25.768
+    },
+    {
+      "supervisor_ms": 50,
+      "wheel_ms": 10,
+      "focal_policy": "fifo",
+      "receipt_order": "after_choice",
+      "offset_ticks": -1,
+      "measured_A2_stop_s": 55.7,
+      "A2_wheels_stopped_s": 55.68,
+      "C1_wheels_stopped_s": 55.7,
+      "A2_receipt_s": 55.7,
+      "receipt_latency_ticks": 0,
+      "measured_C1_stop_s": 55.7,
+      "C1_release_latency_ticks": 1,
+      "C1_release_s": 55.75,
+      "eligible_at_release": [
+        "B1",
+        "A2"
+      ],
+      "focal_grant": "B1",
+      "grant_order": [
+        "A1",
+        "C1",
+        "B1",
+        "A2",
+        "C2"
+      ],
+      "B_grant_s": 55.75,
+      "B_parked_s": 86.19,
+      "fleet_parked_s": 145.78,
+      "min_clearance_lower_mm": 262.704,
+      "max_tracking_error_upper_mm": 25.768
+    },
+    {
+      "supervisor_ms": 50,
+      "wheel_ms": 10,
+      "focal_policy": "newest",
+      "receipt_order": "after_choice",
+      "offset_ticks": -1,
+      "measured_A2_stop_s": 55.7,
+      "A2_wheels_stopped_s": 55.68,
+      "C1_wheels_stopped_s": 55.7,
+      "A2_receipt_s": 55.7,
+      "receipt_latency_ticks": 0,
+      "measured_C1_stop_s": 55.7,
+      "C1_release_latency_ticks": 1,
+      "C1_release_s": 55.75,
+      "eligible_at_release": [
+        "A2",
+        "B1"
+      ],
+      "focal_grant": "A2",
+      "grant_order": [
+        "A1",
+        "C1",
+        "A2",
+        "C2",
+        "B1"
+      ],
+      "B_grant_s": 117.5,
+      "B_parked_s": 147.94,
+      "fleet_parked_s": 147.94,
+      "min_clearance_lower_mm": 262.704,
+      "max_tracking_error_upper_mm": 25.768
+    },
+    {
+      "supervisor_ms": 50,
+      "wheel_ms": 10,
+      "focal_policy": "fifo",
+      "receipt_order": "before_choice",
+      "offset_ticks": 0,
+      "measured_A2_stop_s": 55.7,
+      "A2_wheels_stopped_s": 55.68,
+      "C1_wheels_stopped_s": 55.7,
+      "A2_receipt_s": 55.7,
+      "receipt_latency_ticks": 0,
+      "measured_C1_stop_s": 55.7,
+      "C1_release_latency_ticks": 0,
+      "C1_release_s": 55.7,
+      "eligible_at_release": [
+        "B1",
+        "A2"
+      ],
+      "focal_grant": "B1",
+      "grant_order": [
+        "A1",
+        "C1",
+        "B1",
+        "A2",
+        "C2"
+      ],
+      "B_grant_s": 55.7,
+      "B_parked_s": 86.14,
+      "fleet_parked_s": 145.73,
+      "min_clearance_lower_mm": 262.704,
+      "max_tracking_error_upper_mm": 25.768
+    },
+    {
+      "supervisor_ms": 50,
+      "wheel_ms": 10,
+      "focal_policy": "newest",
+      "receipt_order": "before_choice",
+      "offset_ticks": 0,
+      "measured_A2_stop_s": 55.7,
+      "A2_wheels_stopped_s": 55.68,
+      "C1_wheels_stopped_s": 55.7,
+      "A2_receipt_s": 55.7,
+      "receipt_latency_ticks": 0,
+      "measured_C1_stop_s": 55.7,
+      "C1_release_latency_ticks": 0,
+      "C1_release_s": 55.7,
+      "eligible_at_release": [
+        "A2",
+        "B1"
+      ],
+      "focal_grant": "A2",
+      "grant_order": [
+        "A1",
+        "C1",
+        "A2",
+        "C2",
+        "B1"
+      ],
+      "B_grant_s": 117.45,
+      "B_parked_s": 147.89,
+      "fleet_parked_s": 147.89,
+      "min_clearance_lower_mm": 262.704,
+      "max_tracking_error_upper_mm": 25.768
+    },
+    {
+      "supervisor_ms": 50,
+      "wheel_ms": 10,
+      "focal_policy": "fifo",
+      "receipt_order": "after_choice",
+      "offset_ticks": 0,
+      "measured_A2_stop_s": 55.7,
+      "A2_wheels_stopped_s": 55.68,
+      "C1_wheels_stopped_s": 55.7,
+      "A2_receipt_s": 55.7,
+      "receipt_latency_ticks": 0,
+      "measured_C1_stop_s": 55.7,
+      "C1_release_latency_ticks": 0,
+      "C1_release_s": 55.7,
+      "eligible_at_release": [
+        "B1"
+      ],
+      "focal_grant": "B1",
+      "grant_order": [
+        "A1",
+        "C1",
+        "B1",
+        "A2",
+        "C2"
+      ],
+      "B_grant_s": 55.7,
+      "B_parked_s": 86.14,
+      "fleet_parked_s": 145.73,
+      "min_clearance_lower_mm": 262.704,
+      "max_tracking_error_upper_mm": 25.768
+    },
+    {
+      "supervisor_ms": 50,
+      "wheel_ms": 10,
+      "focal_policy": "newest",
+      "receipt_order": "after_choice",
+      "offset_ticks": 0,
+      "measured_A2_stop_s": 55.7,
+      "A2_wheels_stopped_s": 55.68,
+      "C1_wheels_stopped_s": 55.7,
+      "A2_receipt_s": 55.7,
+      "receipt_latency_ticks": 0,
+      "measured_C1_stop_s": 55.7,
+      "C1_release_latency_ticks": 0,
+      "C1_release_s": 55.7,
+      "eligible_at_release": [
+        "B1"
+      ],
+      "focal_grant": "B1",
+      "grant_order": [
+        "A1",
+        "C1",
+        "B1",
+        "A2",
+        "C2"
+      ],
+      "B_grant_s": 55.7,
+      "B_parked_s": 86.14,
+      "fleet_parked_s": 145.73,
+      "min_clearance_lower_mm": 262.704,
+      "max_tracking_error_upper_mm": 25.768
+    },
+    {
+      "supervisor_ms": 50,
+      "wheel_ms": 10,
+      "focal_policy": "fifo",
+      "receipt_order": "before_choice",
+      "offset_ticks": 1,
+      "measured_A2_stop_s": 55.7,
+      "A2_wheels_stopped_s": 55.68,
+      "C1_wheels_stopped_s": 55.7,
+      "A2_receipt_s": 55.75,
+      "receipt_latency_ticks": 1,
+      "measured_C1_stop_s": 55.7,
+      "C1_release_latency_ticks": 0,
+      "C1_release_s": 55.7,
+      "eligible_at_release": [
+        "B1"
+      ],
+      "focal_grant": "B1",
+      "grant_order": [
+        "A1",
+        "C1",
+        "B1",
+        "A2",
+        "C2"
+      ],
+      "B_grant_s": 55.7,
+      "B_parked_s": 86.14,
+      "fleet_parked_s": 145.73,
+      "min_clearance_lower_mm": 262.704,
+      "max_tracking_error_upper_mm": 25.768
+    },
+    {
+      "supervisor_ms": 50,
+      "wheel_ms": 10,
+      "focal_policy": "newest",
+      "receipt_order": "before_choice",
+      "offset_ticks": 1,
+      "measured_A2_stop_s": 55.7,
+      "A2_wheels_stopped_s": 55.68,
+      "C1_wheels_stopped_s": 55.7,
+      "A2_receipt_s": 55.75,
+      "receipt_latency_ticks": 1,
+      "measured_C1_stop_s": 55.7,
+      "C1_release_latency_ticks": 0,
+      "C1_release_s": 55.7,
+      "eligible_at_release": [
+        "B1"
+      ],
+      "focal_grant": "B1",
+      "grant_order": [
+        "A1",
+        "C1",
+        "B1",
+        "A2",
+        "C2"
+      ],
+      "B_grant_s": 55.7,
+      "B_parked_s": 86.14,
+      "fleet_parked_s": 145.73,
+      "min_clearance_lower_mm": 262.704,
+      "max_tracking_error_upper_mm": 25.768
+    },
+    {
+      "supervisor_ms": 50,
+      "wheel_ms": 10,
+      "focal_policy": "fifo",
+      "receipt_order": "after_choice",
+      "offset_ticks": 1,
+      "measured_A2_stop_s": 55.7,
+      "A2_wheels_stopped_s": 55.68,
+      "C1_wheels_stopped_s": 55.7,
+      "A2_receipt_s": 55.75,
+      "receipt_latency_ticks": 1,
+      "measured_C1_stop_s": 55.7,
+      "C1_release_latency_ticks": 0,
+      "C1_release_s": 55.7,
+      "eligible_at_release": [
+        "B1"
+      ],
+      "focal_grant": "B1",
+      "grant_order": [
+        "A1",
+        "C1",
+        "B1",
+        "A2",
+        "C2"
+      ],
+      "B_grant_s": 55.7,
+      "B_parked_s": 86.14,
+      "fleet_parked_s": 145.73,
+      "min_clearance_lower_mm": 262.704,
+      "max_tracking_error_upper_mm": 25.768
+    },
+    {
+      "supervisor_ms": 50,
+      "wheel_ms": 10,
+      "focal_policy": "newest",
+      "receipt_order": "after_choice",
+      "offset_ticks": 1,
+      "measured_A2_stop_s": 55.7,
+      "A2_wheels_stopped_s": 55.68,
+      "C1_wheels_stopped_s": 55.7,
+      "A2_receipt_s": 55.75,
+      "receipt_latency_ticks": 1,
+      "measured_C1_stop_s": 55.7,
+      "C1_release_latency_ticks": 0,
+      "C1_release_s": 55.7,
+      "eligible_at_release": [
+        "B1"
+      ],
+      "focal_grant": "B1",
+      "grant_order": [
+        "A1",
+        "C1",
+        "B1",
+        "A2",
+        "C2"
+      ],
+      "B_grant_s": 55.7,
+      "B_parked_s": 86.14,
+      "fleet_parked_s": 145.73,
+      "min_clearance_lower_mm": 262.704,
+      "max_tracking_error_upper_mm": 25.768
+    },
+    {
+      "supervisor_ms": 25,
+      "wheel_ms": 5,
+      "focal_policy": "fifo",
+      "receipt_order": "before_choice",
+      "offset_ticks": -1,
+      "measured_A2_stop_s": 55.7,
+      "A2_wheels_stopped_s": 55.685,
+      "C1_wheels_stopped_s": 55.7,
+      "A2_receipt_s": 55.7,
+      "receipt_latency_ticks": 0,
+      "measured_C1_stop_s": 55.7,
+      "C1_release_latency_ticks": 1,
+      "C1_release_s": 55.725,
+      "eligible_at_release": [
+        "B1",
+        "A2"
+      ],
+      "focal_grant": "B1",
+      "grant_order": [
+        "A1",
+        "C1",
+        "B1",
+        "A2",
+        "C2"
+      ],
+      "B_grant_s": 55.725,
+      "B_parked_s": 86.21,
+      "fleet_parked_s": 145.73,
+      "min_clearance_lower_mm": 263.852,
+      "max_tracking_error_upper_mm": 25.277
+    },
+    {
+      "supervisor_ms": 25,
+      "wheel_ms": 5,
+      "focal_policy": "newest",
+      "receipt_order": "before_choice",
+      "offset_ticks": -1,
+      "measured_A2_stop_s": 55.7,
+      "A2_wheels_stopped_s": 55.685,
+      "C1_wheels_stopped_s": 55.7,
+      "A2_receipt_s": 55.7,
+      "receipt_latency_ticks": 0,
+      "measured_C1_stop_s": 55.7,
+      "C1_release_latency_ticks": 1,
+      "C1_release_s": 55.725,
+      "eligible_at_release": [
+        "A2",
+        "B1"
+      ],
+      "focal_grant": "A2",
+      "grant_order": [
+        "A1",
+        "C1",
+        "A2",
+        "C2",
+        "B1"
+      ],
+      "B_grant_s": 117.45,
+      "B_parked_s": 147.935,
+      "fleet_parked_s": 147.935,
+      "min_clearance_lower_mm": 263.852,
+      "max_tracking_error_upper_mm": 25.277
+    },
+    {
+      "supervisor_ms": 25,
+      "wheel_ms": 5,
+      "focal_policy": "fifo",
+      "receipt_order": "after_choice",
+      "offset_ticks": -1,
+      "measured_A2_stop_s": 55.7,
+      "A2_wheels_stopped_s": 55.685,
+      "C1_wheels_stopped_s": 55.7,
+      "A2_receipt_s": 55.7,
+      "receipt_latency_ticks": 0,
+      "measured_C1_stop_s": 55.7,
+      "C1_release_latency_ticks": 1,
+      "C1_release_s": 55.725,
+      "eligible_at_release": [
+        "B1",
+        "A2"
+      ],
+      "focal_grant": "B1",
+      "grant_order": [
+        "A1",
+        "C1",
+        "B1",
+        "A2",
+        "C2"
+      ],
+      "B_grant_s": 55.725,
+      "B_parked_s": 86.21,
+      "fleet_parked_s": 145.73,
+      "min_clearance_lower_mm": 263.852,
+      "max_tracking_error_upper_mm": 25.277
+    },
+    {
+      "supervisor_ms": 25,
+      "wheel_ms": 5,
+      "focal_policy": "newest",
+      "receipt_order": "after_choice",
+      "offset_ticks": -1,
+      "measured_A2_stop_s": 55.7,
+      "A2_wheels_stopped_s": 55.685,
+      "C1_wheels_stopped_s": 55.7,
+      "A2_receipt_s": 55.7,
+      "receipt_latency_ticks": 0,
+      "measured_C1_stop_s": 55.7,
+      "C1_release_latency_ticks": 1,
+      "C1_release_s": 55.725,
+      "eligible_at_release": [
+        "A2",
+        "B1"
+      ],
+      "focal_grant": "A2",
+      "grant_order": [
+        "A1",
+        "C1",
+        "A2",
+        "C2",
+        "B1"
+      ],
+      "B_grant_s": 117.45,
+      "B_parked_s": 147.935,
+      "fleet_parked_s": 147.935,
+      "min_clearance_lower_mm": 263.852,
+      "max_tracking_error_upper_mm": 25.277
+    },
+    {
+      "supervisor_ms": 25,
+      "wheel_ms": 5,
+      "focal_policy": "fifo",
+      "receipt_order": "before_choice",
+      "offset_ticks": 0,
+      "measured_A2_stop_s": 55.7,
+      "A2_wheels_stopped_s": 55.685,
+      "C1_wheels_stopped_s": 55.7,
+      "A2_receipt_s": 55.7,
+      "receipt_latency_ticks": 0,
+      "measured_C1_stop_s": 55.7,
+      "C1_release_latency_ticks": 0,
+      "C1_release_s": 55.7,
+      "eligible_at_release": [
+        "B1",
+        "A2"
+      ],
+      "focal_grant": "B1",
+      "grant_order": [
+        "A1",
+        "C1",
+        "B1",
+        "A2",
+        "C2"
+      ],
+      "B_grant_s": 55.7,
+      "B_parked_s": 86.185,
+      "fleet_parked_s": 145.705,
+      "min_clearance_lower_mm": 263.852,
+      "max_tracking_error_upper_mm": 25.277
+    },
+    {
+      "supervisor_ms": 25,
+      "wheel_ms": 5,
+      "focal_policy": "newest",
+      "receipt_order": "before_choice",
+      "offset_ticks": 0,
+      "measured_A2_stop_s": 55.7,
+      "A2_wheels_stopped_s": 55.685,
+      "C1_wheels_stopped_s": 55.7,
+      "A2_receipt_s": 55.7,
+      "receipt_latency_ticks": 0,
+      "measured_C1_stop_s": 55.7,
+      "C1_release_latency_ticks": 0,
+      "C1_release_s": 55.7,
+      "eligible_at_release": [
+        "A2",
+        "B1"
+      ],
+      "focal_grant": "A2",
+      "grant_order": [
+        "A1",
+        "C1",
+        "A2",
+        "C2",
+        "B1"
+      ],
+      "B_grant_s": 117.425,
+      "B_parked_s": 147.91,
+      "fleet_parked_s": 147.91,
+      "min_clearance_lower_mm": 263.852,
+      "max_tracking_error_upper_mm": 25.277
+    },
+    {
+      "supervisor_ms": 25,
+      "wheel_ms": 5,
+      "focal_policy": "fifo",
+      "receipt_order": "after_choice",
+      "offset_ticks": 0,
+      "measured_A2_stop_s": 55.7,
+      "A2_wheels_stopped_s": 55.685,
+      "C1_wheels_stopped_s": 55.7,
+      "A2_receipt_s": 55.7,
+      "receipt_latency_ticks": 0,
+      "measured_C1_stop_s": 55.7,
+      "C1_release_latency_ticks": 0,
+      "C1_release_s": 55.7,
+      "eligible_at_release": [
+        "B1"
+      ],
+      "focal_grant": "B1",
+      "grant_order": [
+        "A1",
+        "C1",
+        "B1",
+        "A2",
+        "C2"
+      ],
+      "B_grant_s": 55.7,
+      "B_parked_s": 86.185,
+      "fleet_parked_s": 145.705,
+      "min_clearance_lower_mm": 263.852,
+      "max_tracking_error_upper_mm": 25.277
+    },
+    {
+      "supervisor_ms": 25,
+      "wheel_ms": 5,
+      "focal_policy": "newest",
+      "receipt_order": "after_choice",
+      "offset_ticks": 0,
+      "measured_A2_stop_s": 55.7,
+      "A2_wheels_stopped_s": 55.685,
+      "C1_wheels_stopped_s": 55.7,
+      "A2_receipt_s": 55.7,
+      "receipt_latency_ticks": 0,
+      "measured_C1_stop_s": 55.7,
+      "C1_release_latency_ticks": 0,
+      "C1_release_s": 55.7,
+      "eligible_at_release": [
+        "B1"
+      ],
+      "focal_grant": "B1",
+      "grant_order": [
+        "A1",
+        "C1",
+        "B1",
+        "A2",
+        "C2"
+      ],
+      "B_grant_s": 55.7,
+      "B_parked_s": 86.185,
+      "fleet_parked_s": 145.705,
+      "min_clearance_lower_mm": 263.852,
+      "max_tracking_error_upper_mm": 25.277
+    },
+    {
+      "supervisor_ms": 25,
+      "wheel_ms": 5,
+      "focal_policy": "fifo",
+      "receipt_order": "before_choice",
+      "offset_ticks": 1,
+      "measured_A2_stop_s": 55.7,
+      "A2_wheels_stopped_s": 55.685,
+      "C1_wheels_stopped_s": 55.7,
+      "A2_receipt_s": 55.725,
+      "receipt_latency_ticks": 1,
+      "measured_C1_stop_s": 55.7,
+      "C1_release_latency_ticks": 0,
+      "C1_release_s": 55.7,
+      "eligible_at_release": [
+        "B1"
+      ],
+      "focal_grant": "B1",
+      "grant_order": [
+        "A1",
+        "C1",
+        "B1",
+        "A2",
+        "C2"
+      ],
+      "B_grant_s": 55.7,
+      "B_parked_s": 86.185,
+      "fleet_parked_s": 145.705,
+      "min_clearance_lower_mm": 263.852,
+      "max_tracking_error_upper_mm": 25.277
+    },
+    {
+      "supervisor_ms": 25,
+      "wheel_ms": 5,
+      "focal_policy": "newest",
+      "receipt_order": "before_choice",
+      "offset_ticks": 1,
+      "measured_A2_stop_s": 55.7,
+      "A2_wheels_stopped_s": 55.685,
+      "C1_wheels_stopped_s": 55.7,
+      "A2_receipt_s": 55.725,
+      "receipt_latency_ticks": 1,
+      "measured_C1_stop_s": 55.7,
+      "C1_release_latency_ticks": 0,
+      "C1_release_s": 55.7,
+      "eligible_at_release": [
+        "B1"
+      ],
+      "focal_grant": "B1",
+      "grant_order": [
+        "A1",
+        "C1",
+        "B1",
+        "A2",
+        "C2"
+      ],
+      "B_grant_s": 55.7,
+      "B_parked_s": 86.185,
+      "fleet_parked_s": 145.705,
+      "min_clearance_lower_mm": 263.852,
+      "max_tracking_error_upper_mm": 25.277
+    },
+    {
+      "supervisor_ms": 25,
+      "wheel_ms": 5,
+      "focal_policy": "fifo",
+      "receipt_order": "after_choice",
+      "offset_ticks": 1,
+      "measured_A2_stop_s": 55.7,
+      "A2_wheels_stopped_s": 55.685,
+      "C1_wheels_stopped_s": 55.7,
+      "A2_receipt_s": 55.725,
+      "receipt_latency_ticks": 1,
+      "measured_C1_stop_s": 55.7,
+      "C1_release_latency_ticks": 0,
+      "C1_release_s": 55.7,
+      "eligible_at_release": [
+        "B1"
+      ],
+      "focal_grant": "B1",
+      "grant_order": [
+        "A1",
+        "C1",
+        "B1",
+        "A2",
+        "C2"
+      ],
+      "B_grant_s": 55.7,
+      "B_parked_s": 86.185,
+      "fleet_parked_s": 145.705,
+      "min_clearance_lower_mm": 263.852,
+      "max_tracking_error_upper_mm": 25.277
+    },
+    {
+      "supervisor_ms": 25,
+      "wheel_ms": 5,
+      "focal_policy": "newest",
+      "receipt_order": "after_choice",
+      "offset_ticks": 1,
+      "measured_A2_stop_s": 55.7,
+      "A2_wheels_stopped_s": 55.685,
+      "C1_wheels_stopped_s": 55.7,
+      "A2_receipt_s": 55.725,
+      "receipt_latency_ticks": 1,
+      "measured_C1_stop_s": 55.7,
+      "C1_release_latency_ticks": 0,
+      "C1_release_s": 55.7,
+      "eligible_at_release": [
+        "B1"
+      ],
+      "focal_grant": "B1",
+      "grant_order": [
+        "A1",
+        "C1",
+        "B1",
+        "A2",
+        "C2"
+      ],
+      "B_grant_s": 55.7,
+      "B_parked_s": 86.185,
+      "fleet_parked_s": 145.705,
+      "min_clearance_lower_mm": 263.852,
+      "max_tracking_error_upper_mm": 25.277
+    }
+  ]
+}

@@ -1,0 +1,698 @@
+{
+  "common_cells": {
+    "short": [
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        6,
+        1
+      ],
+      [
+        6,
+        2
+      ]
+    ],
+    "long": [
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        6,
+        1
+      ],
+      [
+        6,
+        2
+      ]
+    ]
+  },
+  "runs": [
+    {
+      "setting": "short",
+      "policy": "fifo",
+      "native_dt_s": 0.05,
+      "physical_dt_s": 0.01,
+      "offers_s": {
+        "A1": 5.2,
+        "B1": 5.2,
+        "C1": 10.2,
+        "A2": 37.9,
+        "C2": 88.4
+      },
+      "grants_s": {
+        "A1": 5.2,
+        "B1": 28.8,
+        "C1": 52.4,
+        "A2": 79.3,
+        "C2": 108.1
+      },
+      "releases_s": {
+        "A1": 28.8,
+        "B1": 52.4,
+        "C1": 79.3,
+        "A2": 108.1,
+        "C2": 141.0
+      },
+      "eligible_at_grant": {
+        "A1": [
+          "A1",
+          "B1"
+        ],
+        "B1": [
+          "B1",
+          "C1"
+        ],
+        "C1": [
+          "C1",
+          "A2"
+        ],
+        "A2": [
+          "A2"
+        ],
+        "C2": [
+          "C2"
+        ]
+      },
+      "later_tickets_before_B": [],
+      "B_wait_s": 23.6,
+      "parked_s": {
+        "A": 112.78,
+        "B": 59.24,
+        "C": 145.68
+      },
+      "B_goal_s": 59.24,
+      "last_goal_s": 145.68,
+      "physical_returns": {
+        "A": {
+          "return_s": 9.1,
+          "travel_m": 1.760962,
+          "heading_change_rad": -3.145774
+        },
+        "C": {
+          "return_s": 9.1,
+          "travel_m": 1.760996,
+          "heading_change_rad": 3.147707
+        }
+      },
+      "native_clearance_lower_mm": 259.999,
+      "physical_clearance_lower_mm": 257.704,
+      "tracking_error_upper_mm": 25.768
+    },
+    {
+      "setting": "short",
+      "policy": "newest",
+      "native_dt_s": 0.05,
+      "physical_dt_s": 0.01,
+      "offers_s": {
+        "A1": 5.2,
+        "B1": 5.2,
+        "C1": 10.2,
+        "A2": 37.9,
+        "C2": 64.8
+      },
+      "grants_s": {
+        "A1": 5.2,
+        "C1": 28.8,
+        "A2": 55.7,
+        "C2": 84.5,
+        "B1": 117.4
+      },
+      "releases_s": {
+        "A1": 28.8,
+        "C1": 55.7,
+        "A2": 84.5,
+        "C2": 117.4,
+        "B1": 141.0
+      },
+      "eligible_at_grant": {
+        "A1": [
+          "A1",
+          "B1"
+        ],
+        "C1": [
+          "C1",
+          "B1"
+        ],
+        "A2": [
+          "A2",
+          "B1"
+        ],
+        "C2": [
+          "C2",
+          "B1"
+        ],
+        "B1": [
+          "B1"
+        ]
+      },
+      "later_tickets_before_B": [
+        "C1",
+        "A2",
+        "C2"
+      ],
+      "B_wait_s": 112.2,
+      "parked_s": {
+        "A": 89.18,
+        "B": 147.84,
+        "C": 122.08
+      },
+      "B_goal_s": 147.84,
+      "last_goal_s": 147.84,
+      "physical_returns": {
+        "A": {
+          "return_s": 9.1,
+          "travel_m": 1.760962,
+          "heading_change_rad": -3.145774
+        },
+        "C": {
+          "return_s": 9.1,
+          "travel_m": 1.760996,
+          "heading_change_rad": 3.147707
+        }
+      },
+      "native_clearance_lower_mm": 259.95,
+      "physical_clearance_lower_mm": 257.704,
+      "tracking_error_upper_mm": 25.768
+    },
+    {
+      "setting": "short",
+      "policy": "fifo",
+      "native_dt_s": 0.025,
+      "physical_dt_s": 0.005,
+      "offers_s": {
+        "A1": 5.2,
+        "B1": 5.2,
+        "C1": 10.2,
+        "A2": 37.8,
+        "C2": 88.275
+      },
+      "grants_s": {
+        "A1": 5.2,
+        "B1": 28.8,
+        "C1": 52.4,
+        "A2": 79.275,
+        "C2": 108.05
+      },
+      "releases_s": {
+        "A1": 28.8,
+        "B1": 52.4,
+        "C1": 79.275,
+        "A2": 108.05,
+        "C2": 140.95
+      },
+      "eligible_at_grant": {
+        "A1": [
+          "A1",
+          "B1"
+        ],
+        "B1": [
+          "B1",
+          "C1"
+        ],
+        "C1": [
+          "C1",
+          "A2"
+        ],
+        "A2": [
+          "A2"
+        ],
+        "C2": [
+          "C2"
+        ]
+      },
+      "later_tickets_before_B": [],
+      "B_wait_s": 23.6,
+      "parked_s": {
+        "A": 112.73,
+        "B": 59.285,
+        "C": 145.63
+      },
+      "B_goal_s": 59.285,
+      "last_goal_s": 145.63,
+      "physical_returns": {
+        "A": {
+          "return_s": 9.0,
+          "travel_m": 1.761114,
+          "heading_change_rad": -3.143949
+        },
+        "C": {
+          "return_s": 9.0,
+          "travel_m": 1.761023,
+          "heading_change_rad": 3.145007
+        }
+      },
+      "native_clearance_lower_mm": 259.999,
+      "physical_clearance_lower_mm": 258.852,
+      "tracking_error_upper_mm": 25.277
+    },
+    {
+      "setting": "short",
+      "policy": "newest",
+      "native_dt_s": 0.025,
+      "physical_dt_s": 0.005,
+      "offers_s": {
+        "A1": 5.2,
+        "B1": 5.2,
+        "C1": 10.2,
+        "A2": 37.8,
+        "C2": 64.675
+      },
+      "grants_s": {
+        "A1": 5.2,
+        "C1": 28.8,
+        "A2": 55.675,
+        "C2": 84.45,
+        "B1": 117.35
+      },
+      "releases_s": {
+        "A1": 28.8,
+        "C1": 55.675,
+        "A2": 84.45,
+        "C2": 117.35,
+        "B1": 140.95
+      },
+      "eligible_at_grant": {
+        "A1": [
+          "A1",
+          "B1"
+        ],
+        "C1": [
+          "C1",
+          "B1"
+        ],
+        "A2": [
+          "A2",
+          "B1"
+        ],
+        "C2": [
+          "C2",
+          "B1"
+        ],
+        "B1": [
+          "B1"
+        ]
+      },
+      "later_tickets_before_B": [
+        "C1",
+        "A2",
+        "C2"
+      ],
+      "B_wait_s": 112.15,
+      "parked_s": {
+        "A": 89.13,
+        "B": 147.835,
+        "C": 122.03
+      },
+      "B_goal_s": 147.835,
+      "last_goal_s": 147.835,
+      "physical_returns": {
+        "A": {
+          "return_s": 9.0,
+          "travel_m": 1.761114,
+          "heading_change_rad": -3.143949
+        },
+        "C": {
+          "return_s": 9.0,
+          "travel_m": 1.761023,
+          "heading_change_rad": 3.145007
+        }
+      },
+      "native_clearance_lower_mm": 259.997,
+      "physical_clearance_lower_mm": 258.852,
+      "tracking_error_upper_mm": 25.277
+    },
+    {
+      "setting": "long",
+      "policy": "fifo",
+      "native_dt_s": 0.05,
+      "physical_dt_s": 0.01,
+      "offers_s": {
+        "A1": 5.2,
+        "B1": 5.2,
+        "C1": 10.2,
+        "A2": 65.3,
+        "C2": 115.8
+      },
+      "grants_s": {
+        "A1": 5.2,
+        "B1": 28.8,
+        "C1": 52.4,
+        "A2": 79.3,
+        "C2": 115.8
+      },
+      "releases_s": {
+        "A1": 28.8,
+        "B1": 52.4,
+        "C1": 79.3,
+        "A2": 108.1,
+        "C2": 148.7
+      },
+      "eligible_at_grant": {
+        "A1": [
+          "A1",
+          "B1"
+        ],
+        "B1": [
+          "B1",
+          "C1"
+        ],
+        "C1": [
+          "C1"
+        ],
+        "A2": [
+          "A2"
+        ],
+        "C2": [
+          "C2"
+        ]
+      },
+      "later_tickets_before_B": [],
+      "B_wait_s": 23.6,
+      "parked_s": {
+        "A": 112.78,
+        "B": 59.24,
+        "C": 153.38
+      },
+      "B_goal_s": 59.24,
+      "last_goal_s": 153.38,
+      "physical_returns": {
+        "A": {
+          "return_s": 36.5,
+          "travel_m": 8.06042,
+          "heading_change_rad": -3.14463
+        },
+        "C": {
+          "return_s": 36.5,
+          "travel_m": 8.060391,
+          "heading_change_rad": 3.146563
+        }
+      },
+      "native_clearance_lower_mm": 259.999,
+      "physical_clearance_lower_mm": 257.704,
+      "tracking_error_upper_mm": 25.768
+    },
+    {
+      "setting": "long",
+      "policy": "newest",
+      "native_dt_s": 0.05,
+      "physical_dt_s": 0.01,
+      "offers_s": {
+        "A1": 5.2,
+        "B1": 5.2,
+        "C1": 10.2,
+        "A2": 65.3,
+        "C2": 92.2
+      },
+      "grants_s": {
+        "A1": 5.2,
+        "C1": 28.8,
+        "B1": 55.7,
+        "A2": 79.3,
+        "C2": 108.1
+      },
+      "releases_s": {
+        "A1": 28.8,
+        "C1": 55.7,
+        "B1": 79.3,
+        "A2": 108.1,
+        "C2": 141.0
+      },
+      "eligible_at_grant": {
+        "A1": [
+          "A1",
+          "B1"
+        ],
+        "C1": [
+          "C1",
+          "B1"
+        ],
+        "B1": [
+          "B1"
+        ],
+        "A2": [
+          "A2"
+        ],
+        "C2": [
+          "C2"
+        ]
+      },
+      "later_tickets_before_B": [
+        "C1"
+      ],
+      "B_wait_s": 50.5,
+      "parked_s": {
+        "A": 112.78,
+        "B": 86.14,
+        "C": 145.68
+      },
+      "B_goal_s": 86.14,
+      "last_goal_s": 145.68,
+      "physical_returns": {
+        "A": {
+          "return_s": 36.5,
+          "travel_m": 8.06042,
+          "heading_change_rad": -3.14463
+        },
+        "C": {
+          "return_s": 36.5,
+          "travel_m": 8.060391,
+          "heading_change_rad": 3.146563
+        }
+      },
+      "native_clearance_lower_mm": 259.95,
+      "physical_clearance_lower_mm": 257.704,
+      "tracking_error_upper_mm": 25.768
+    },
+    {
+      "setting": "long",
+      "policy": "fifo",
+      "native_dt_s": 0.025,
+      "physical_dt_s": 0.005,
+      "offers_s": {
+        "A1": 5.2,
+        "B1": 5.2,
+        "C1": 10.2,
+        "A2": 65.25,
+        "C2": 115.725
+      },
+      "grants_s": {
+        "A1": 5.2,
+        "B1": 28.8,
+        "C1": 52.4,
+        "A2": 79.275,
+        "C2": 115.725
+      },
+      "releases_s": {
+        "A1": 28.8,
+        "B1": 52.4,
+        "C1": 79.275,
+        "A2": 108.05,
+        "C2": 148.625
+      },
+      "eligible_at_grant": {
+        "A1": [
+          "A1",
+          "B1"
+        ],
+        "B1": [
+          "B1",
+          "C1"
+        ],
+        "C1": [
+          "C1"
+        ],
+        "A2": [
+          "A2"
+        ],
+        "C2": [
+          "C2"
+        ]
+      },
+      "later_tickets_before_B": [],
+      "B_wait_s": 23.6,
+      "parked_s": {
+        "A": 112.73,
+        "B": 59.285,
+        "C": 153.305
+      },
+      "B_goal_s": 59.285,
+      "last_goal_s": 153.305,
+      "physical_returns": {
+        "A": {
+          "return_s": 36.45,
+          "travel_m": 8.06109,
+          "heading_change_rad": -3.14294
+        },
+        "C": {
+          "return_s": 36.45,
+          "travel_m": 8.060964,
+          "heading_change_rad": 3.143998
+        }
+      },
+      "native_clearance_lower_mm": 259.999,
+      "physical_clearance_lower_mm": 258.852,
+      "tracking_error_upper_mm": 25.277
+    },
+    {
+      "setting": "long",
+      "policy": "newest",
+      "native_dt_s": 0.025,
+      "physical_dt_s": 0.005,
+      "offers_s": {
+        "A1": 5.2,
+        "B1": 5.2,
+        "C1": 10.2,
+        "A2": 65.25,
+        "C2": 92.125
+      },
+      "grants_s": {
+        "A1": 5.2,
+        "C1": 28.8,
+        "B1": 55.675,
+        "A2": 79.275,
+        "C2": 108.05
+      },
+      "releases_s": {
+        "A1": 28.8,
+        "C1": 55.675,
+        "B1": 79.275,
+        "A2": 108.05,
+        "C2": 140.95
+      },
+      "eligible_at_grant": {
+        "A1": [
+          "A1",
+          "B1"
+        ],
+        "C1": [
+          "C1",
+          "B1"
+        ],
+        "B1": [
+          "B1"
+        ],
+        "A2": [
+          "A2"
+        ],
+        "C2": [
+          "C2"
+        ]
+      },
+      "later_tickets_before_B": [
+        "C1"
+      ],
+      "B_wait_s": 50.475,
+      "parked_s": {
+        "A": 112.73,
+        "B": 86.16,
+        "C": 145.63
+      },
+      "B_goal_s": 86.16,
+      "last_goal_s": 145.63,
+      "physical_returns": {
+        "A": {
+          "return_s": 36.45,
+          "travel_m": 8.06109,
+          "heading_change_rad": -3.14294
+        },
+        "C": {
+          "return_s": 36.45,
+          "travel_m": 8.060964,
+          "heading_change_rad": 3.143998
+        }
+      },
+      "native_clearance_lower_mm": 259.997,
+      "physical_clearance_lower_mm": 258.852,
+      "tracking_error_upper_mm": 25.277
+    }
+  ],
+  "comparisons": [
+    {
+      "setting": "long",
+      "native_dt_s": 0.025,
+      "physical_dt_s": 0.005,
+      "added_wait_s": 26.875,
+      "added_time_to_B_goal_s": 26.875
+    },
+    {
+      "setting": "long",
+      "native_dt_s": 0.05,
+      "physical_dt_s": 0.01,
+      "added_wait_s": 26.9,
+      "added_time_to_B_goal_s": 26.9
+    },
+    {
+      "setting": "short",
+      "native_dt_s": 0.025,
+      "physical_dt_s": 0.005,
+      "added_wait_s": 88.55,
+      "added_time_to_B_goal_s": 88.55
+    },
+    {
+      "setting": "short",
+      "native_dt_s": 0.05,
+      "physical_dt_s": 0.01,
+      "added_wait_s": 88.6,
+      "added_time_to_B_goal_s": 88.6
+    }
+  ]
+}

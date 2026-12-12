@@ -1,0 +1,675 @@
+{
+  "acquire_lookahead_m": 0.34,
+  "revision": "31d5c1541735beeec57b5bbb35cafcefd47428ab",
+  "runs": [
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 29.7,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 594
+      },
+      "one_diameter": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 29.7,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 594
+      },
+      "scenario": "simple_deadlock.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 88.2,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 1764
+      },
+      "one_diameter": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 88.2,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 1764
+      },
+      "scenario": "single_agv.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": null,
+        "net_feasibility": "invalid",
+        "outcome": "stalled",
+        "steps": 1200
+      },
+      "one_diameter": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": null,
+        "net_feasibility": "invalid",
+        "outcome": "stalled",
+        "steps": 1200
+      },
+      "scenario": "six_circles.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 127.6,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 2552
+      },
+      "one_diameter": {
+        "bypass_stats": {
+          "attempts": 11,
+          "rejected_blocked": 5,
+          "rejected_cost": 2,
+          "rejected_endpoint": 1,
+          "rejected_geometry": 22,
+          "rejected_revoke": 14
+        },
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 127.6,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 2552
+      },
+      "scenario": "small_croslines.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 86.6,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 1732
+      },
+      "one_diameter": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 86.6,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 1732
+      },
+      "scenario": "small_croslines2.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 87.75,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 1755
+      },
+      "one_diameter": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 87.75,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 1755
+      },
+      "scenario": "small_croslines3.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 90.9,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 1818
+      },
+      "one_diameter": {
+        "bypass_stats": {
+          "attempts": 2,
+          "rejected_blocked": 4,
+          "rejected_geometry": 4
+        },
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 90.9,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 1818
+      },
+      "scenario": "small_croslines4.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 151.35,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 3027
+      },
+      "one_diameter": {
+        "bypass_stats": {
+          "attempts": 3,
+          "rejected_endpoint": 1,
+          "rejected_geometry": 10,
+          "rejected_revoke": 1,
+          "short_wait": 1
+        },
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 151.35,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 3027
+      },
+      "scenario": "thesis_experiment_1.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 197.65,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 3953
+      },
+      "one_diameter": {
+        "bypass_stats": {
+          "attempts": 6,
+          "rejected_blocked": 8,
+          "rejected_geometry": 15,
+          "rejected_occupied": 1,
+          "short_wait": 2
+        },
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 178.4,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 3568
+      },
+      "scenario": "thesis_experiment_2.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 90.9,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 1818
+      },
+      "one_diameter": {
+        "bypass_stats": {
+          "attempts": 2,
+          "rejected_blocked": 4,
+          "rejected_geometry": 4
+        },
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 90.9,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 1818
+      },
+      "scenario": "thesis_experiment_3.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 166.75,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 3335
+      },
+      "one_diameter": {
+        "bypass_stats": {
+          "attempts": 7,
+          "rejected_blocked": 12,
+          "rejected_endpoint": 2,
+          "rejected_geometry": 14,
+          "short_wait": 2
+        },
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 166.75,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 3335
+      },
+      "scenario": "thesis_experiment_4.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 95.95,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 1919
+      },
+      "one_diameter": {
+        "bypass_stats": {
+          "attempts": 7,
+          "rejected_blocked": 2,
+          "rejected_geometry": 14,
+          "rejected_revoke": 12
+        },
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 95.95,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 1919
+      },
+      "scenario": "thesis_experiment_5.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 225.55,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 4511
+      },
+      "one_diameter": {
+        "bypass_stats": {
+          "attempts": 5,
+          "rejected_geometry": 17,
+          "rejected_revoke": 3
+        },
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 225.55,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 4511
+      },
+      "scenario": "thesis_experiment_6.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 60.85,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 1217
+      },
+      "one_diameter": {
+        "bypass_stats": {
+          "attempts": 2,
+          "rejected_cost": 1,
+          "rejected_geometry": 6,
+          "rejected_revoke": 1
+        },
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 60.85,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 1217
+      },
+      "scenario": "three_agvs.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 56.6,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 1132
+      },
+      "one_diameter": {
+        "bypass_stats": {
+          "attempts": 1,
+          "rejected_geometry": 4,
+          "short_wait": 1
+        },
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 56.6,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 1132
+      },
+      "scenario": "three_agvs_star.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 87.15,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 1743
+      },
+      "one_diameter": {
+        "bypass_stats": {
+          "attempts": 2,
+          "rejected_blocked": 2,
+          "rejected_geometry": 5,
+          "rejected_revoke": 1
+        },
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 87.15,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 1743
+      },
+      "scenario": "three_circles.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 37.0,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 740
+      },
+      "one_diameter": {
+        "bypass_stats": {
+          "attempts": 2,
+          "rejected_geometry": 8
+        },
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 37.0,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 740
+      },
+      "scenario": "three_robots_close_paths.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 181.4,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 3628
+      },
+      "one_diameter": {
+        "bypass_stats": {
+          "attempts": 5,
+          "rejected_blocked": 6,
+          "rejected_geometry": 12,
+          "rejected_revoke": 2
+        },
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 181.4,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 3628
+      },
+      "scenario": "twisted_path_1.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 151.35,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 3027
+      },
+      "one_diameter": {
+        "bypass_stats": {
+          "attempts": 3,
+          "rejected_endpoint": 1,
+          "rejected_geometry": 10,
+          "rejected_revoke": 1,
+          "short_wait": 1
+        },
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 151.35,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 3027
+      },
+      "scenario": "twisted_path_1_new.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": null,
+        "net_feasibility": "invalid",
+        "outcome": "stalled",
+        "steps": 1200
+      },
+      "one_diameter": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": null,
+        "net_feasibility": "invalid",
+        "outcome": "stalled",
+        "steps": 1200
+      },
+      "scenario": "twisted_path_2.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 169.9,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 3398
+      },
+      "one_diameter": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 169.9,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 3398
+      },
+      "scenario": "twisted_single.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 86.1,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 1722
+      },
+      "one_diameter": {
+        "bypass_stats": {
+          "attempts": 1,
+          "rejected_blocked": 2,
+          "rejected_geometry": 2
+        },
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 86.1,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 1722
+      },
+      "scenario": "two_circles.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 38.45,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 769
+      },
+      "one_diameter": {
+        "bypass_stats": {
+          "attempts": 1,
+          "rejected_blocked": 1,
+          "rejected_cost": 1,
+          "rejected_geometry": 2
+        },
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 38.45,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 769
+      },
+      "scenario": "two_parabolas.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 59.8,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 1196
+      },
+      "one_diameter": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 59.8,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 1196
+      },
+      "scenario": "two_parabolas_2.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 45.85,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 917
+      },
+      "one_diameter": {
+        "bypass_stats": {
+          "short_wait": 1
+        },
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 45.85,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 917
+      },
+      "scenario": "two_parabolas_proper_uerror_1.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": null,
+        "net_feasibility": "invalid",
+        "outcome": "stalled",
+        "steps": 1200
+      },
+      "one_diameter": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": null,
+        "net_feasibility": "invalid",
+        "outcome": "stalled",
+        "steps": 1200
+      },
+      "scenario": "two_parabolas_uerror.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": null,
+        "net_feasibility": "invalid",
+        "outcome": "stalled",
+        "steps": 1200
+      },
+      "one_diameter": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": null,
+        "net_feasibility": "invalid",
+        "outcome": "stalled",
+        "steps": 1200
+      },
+      "scenario": "two_parabolas_uerror_2.yaml"
+    },
+    {
+      "default": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 71.35,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 1427
+      },
+      "one_diameter": {
+        "bypass_stats": {},
+        "collisions": 0,
+        "dynamic_reconfigs": 0,
+        "makespan": 71.35,
+        "net_feasibility": "feasible",
+        "outcome": "finished",
+        "steps": 1427
+      },
+      "scenario": "two_parabolas_uerror_3.yaml"
+    }
+  ]
+}

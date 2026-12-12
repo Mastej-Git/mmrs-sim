@@ -1,0 +1,839 @@
+{
+  "common_cells": [
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      4,
+      2
+    ]
+  ],
+  "foreign_guards": {
+    "A": [],
+    "B": [],
+    "C": [
+      "B1"
+    ]
+  },
+  "runs": [
+    {
+      "arrival": "during",
+      "policy": "fifo",
+      "native_dt_s": 0.05,
+      "physical_dt_s": null,
+      "offers_s": {
+        "A": 5.15,
+        "B": 5.15,
+        "C": 10.15
+      },
+      "grants_s": {
+        "A": 5.15,
+        "B": 22.75,
+        "C": 42.6
+      },
+      "releases_s": {
+        "A": 22.75,
+        "B": 40.35,
+        "C": 66.6
+      },
+      "admissible_at_grant": {
+        "A": [
+          "A",
+          "B"
+        ],
+        "B": [
+          "B",
+          "C"
+        ],
+        "C": [
+          "C"
+        ]
+      },
+      "B_wait_s": 17.6,
+      "native_completion_s": {
+        "A": 30.5,
+        "B": 56.8,
+        "C": 74.75
+      },
+      "native_clearance_lower_mm": 259.999,
+      "B_goal_s": 56.8,
+      "last_goal_s": 74.75
+    },
+    {
+      "arrival": "during",
+      "policy": "fifo",
+      "native_dt_s": 0.05,
+      "physical_dt_s": 0.01,
+      "offers_s": {
+        "A": 5.15,
+        "B": 5.15,
+        "C": 10.15
+      },
+      "grants_s": {
+        "A": 5.15,
+        "B": 22.8,
+        "C": 42.75
+      },
+      "releases_s": {
+        "A": 22.8,
+        "B": 40.45,
+        "C": 66.85
+      },
+      "admissible_at_grant": {
+        "A": [
+          "A",
+          "B"
+        ],
+        "B": [
+          "B",
+          "C"
+        ],
+        "C": [
+          "C"
+        ]
+      },
+      "B_wait_s": 17.65,
+      "native_completion_s": {
+        "A": 30.6,
+        "B": 56.95,
+        "C": 75.1
+      },
+      "native_clearance_lower_mm": 259.999,
+      "physical_clearance_lower_mm": 259.999,
+      "tube_radius_upper_mm": 29.196,
+      "parked_s": {
+        "A": 30.64,
+        "B": 57.0,
+        "C": 75.14
+      },
+      "B_goal_s": 57.0,
+      "last_goal_s": 75.14
+    },
+    {
+      "arrival": "during",
+      "policy": "fifo",
+      "native_dt_s": 0.025,
+      "physical_dt_s": null,
+      "offers_s": {
+        "A": 5.15,
+        "B": 5.15,
+        "C": 10.15
+      },
+      "grants_s": {
+        "A": 5.15,
+        "B": 22.775,
+        "C": 42.7
+      },
+      "releases_s": {
+        "A": 22.775,
+        "B": 40.4,
+        "C": 66.75
+      },
+      "admissible_at_grant": {
+        "A": [
+          "A",
+          "B"
+        ],
+        "B": [
+          "B",
+          "C"
+        ],
+        "C": [
+          "C"
+        ]
+      },
+      "B_wait_s": 17.625,
+      "native_completion_s": {
+        "A": 30.6,
+        "B": 56.95,
+        "C": 74.975
+      },
+      "native_clearance_lower_mm": 259.999,
+      "B_goal_s": 56.95,
+      "last_goal_s": 74.975
+    },
+    {
+      "arrival": "during",
+      "policy": "fifo",
+      "native_dt_s": 0.025,
+      "physical_dt_s": 0.005,
+      "offers_s": {
+        "A": 5.15,
+        "B": 5.15,
+        "C": 10.15
+      },
+      "grants_s": {
+        "A": 5.15,
+        "B": 22.8,
+        "C": 42.775
+      },
+      "releases_s": {
+        "A": 22.8,
+        "B": 40.45,
+        "C": 66.85
+      },
+      "admissible_at_grant": {
+        "A": [
+          "A",
+          "B"
+        ],
+        "B": [
+          "B",
+          "C"
+        ],
+        "C": [
+          "C"
+        ]
+      },
+      "B_wait_s": 17.65,
+      "native_completion_s": {
+        "A": 30.65,
+        "B": 57.025,
+        "C": 75.1
+      },
+      "native_clearance_lower_mm": 259.999,
+      "physical_clearance_lower_mm": 259.999,
+      "tube_radius_upper_mm": 27.241,
+      "parked_s": {
+        "A": 30.675,
+        "B": 57.04,
+        "C": 75.125
+      },
+      "B_goal_s": 57.04,
+      "last_goal_s": 75.125
+    },
+    {
+      "arrival": "during",
+      "policy": "newest",
+      "native_dt_s": 0.05,
+      "physical_dt_s": null,
+      "offers_s": {
+        "A": 5.15,
+        "B": 5.15,
+        "C": 10.15
+      },
+      "grants_s": {
+        "A": 5.15,
+        "C": 22.75,
+        "B": 46.75
+      },
+      "releases_s": {
+        "A": 22.75,
+        "C": 46.75,
+        "B": 64.35
+      },
+      "admissible_at_grant": {
+        "A": [
+          "A",
+          "B"
+        ],
+        "C": [
+          "B",
+          "C"
+        ],
+        "B": [
+          "B"
+        ]
+      },
+      "B_wait_s": 41.6,
+      "native_completion_s": {
+        "A": 30.5,
+        "C": 54.9,
+        "B": 80.8
+      },
+      "native_clearance_lower_mm": 172.062,
+      "B_goal_s": 80.8,
+      "last_goal_s": 80.8
+    },
+    {
+      "arrival": "during",
+      "policy": "newest",
+      "native_dt_s": 0.05,
+      "physical_dt_s": 0.01,
+      "offers_s": {
+        "A": 5.15,
+        "B": 5.15,
+        "C": 10.15
+      },
+      "grants_s": {
+        "A": 5.15,
+        "C": 22.8,
+        "B": 46.9
+      },
+      "releases_s": {
+        "A": 22.8,
+        "C": 46.9,
+        "B": 64.55
+      },
+      "admissible_at_grant": {
+        "A": [
+          "A",
+          "B"
+        ],
+        "C": [
+          "B",
+          "C"
+        ],
+        "B": [
+          "B"
+        ]
+      },
+      "B_wait_s": 41.75,
+      "native_completion_s": {
+        "A": 30.6,
+        "C": 55.15,
+        "B": 81.05
+      },
+      "native_clearance_lower_mm": 172.062,
+      "physical_clearance_lower_mm": 165.067,
+      "tube_radius_upper_mm": 29.196,
+      "parked_s": {
+        "A": 30.64,
+        "C": 55.19,
+        "B": 81.1
+      },
+      "B_goal_s": 81.1,
+      "last_goal_s": 81.1
+    },
+    {
+      "arrival": "during",
+      "policy": "newest",
+      "native_dt_s": 0.025,
+      "physical_dt_s": null,
+      "offers_s": {
+        "A": 5.15,
+        "B": 5.15,
+        "C": 10.15
+      },
+      "grants_s": {
+        "A": 5.15,
+        "C": 22.775,
+        "B": 46.825
+      },
+      "releases_s": {
+        "A": 22.775,
+        "C": 46.825,
+        "B": 64.45
+      },
+      "admissible_at_grant": {
+        "A": [
+          "A",
+          "B"
+        ],
+        "C": [
+          "B",
+          "C"
+        ],
+        "B": [
+          "B"
+        ]
+      },
+      "B_wait_s": 41.675,
+      "native_completion_s": {
+        "A": 30.6,
+        "C": 55.05,
+        "B": 81.0
+      },
+      "native_clearance_lower_mm": 174.761,
+      "B_goal_s": 81.0,
+      "last_goal_s": 81.0
+    },
+    {
+      "arrival": "during",
+      "policy": "newest",
+      "native_dt_s": 0.025,
+      "physical_dt_s": 0.005,
+      "offers_s": {
+        "A": 5.15,
+        "B": 5.15,
+        "C": 10.15
+      },
+      "grants_s": {
+        "A": 5.15,
+        "C": 22.8,
+        "B": 46.875
+      },
+      "releases_s": {
+        "A": 22.8,
+        "C": 46.875,
+        "B": 64.525
+      },
+      "admissible_at_grant": {
+        "A": [
+          "A",
+          "B"
+        ],
+        "C": [
+          "B",
+          "C"
+        ],
+        "B": [
+          "B"
+        ]
+      },
+      "B_wait_s": 41.725,
+      "native_completion_s": {
+        "A": 30.65,
+        "C": 55.125,
+        "B": 81.1
+      },
+      "native_clearance_lower_mm": 174.761,
+      "physical_clearance_lower_mm": 165.233,
+      "tube_radius_upper_mm": 27.241,
+      "parked_s": {
+        "A": 30.675,
+        "C": 55.15,
+        "B": 81.115
+      },
+      "B_goal_s": 81.115,
+      "last_goal_s": 81.115
+    },
+    {
+      "arrival": "after",
+      "policy": "fifo",
+      "native_dt_s": 0.05,
+      "physical_dt_s": null,
+      "offers_s": {
+        "A": 5.15,
+        "B": 5.15,
+        "C": 26.15
+      },
+      "grants_s": {
+        "A": 5.15,
+        "B": 22.75,
+        "C": 42.6
+      },
+      "releases_s": {
+        "A": 22.75,
+        "B": 40.35,
+        "C": 66.6
+      },
+      "admissible_at_grant": {
+        "A": [
+          "A",
+          "B"
+        ],
+        "B": [
+          "B"
+        ],
+        "C": [
+          "C"
+        ]
+      },
+      "B_wait_s": 17.6,
+      "native_completion_s": {
+        "A": 30.5,
+        "B": 56.8,
+        "C": 74.75
+      },
+      "native_clearance_lower_mm": 259.999,
+      "B_goal_s": 56.8,
+      "last_goal_s": 74.75
+    },
+    {
+      "arrival": "after",
+      "policy": "fifo",
+      "native_dt_s": 0.05,
+      "physical_dt_s": 0.01,
+      "offers_s": {
+        "A": 5.15,
+        "B": 5.15,
+        "C": 26.15
+      },
+      "grants_s": {
+        "A": 5.15,
+        "B": 22.8,
+        "C": 42.75
+      },
+      "releases_s": {
+        "A": 22.8,
+        "B": 40.45,
+        "C": 66.85
+      },
+      "admissible_at_grant": {
+        "A": [
+          "A",
+          "B"
+        ],
+        "B": [
+          "B"
+        ],
+        "C": [
+          "C"
+        ]
+      },
+      "B_wait_s": 17.65,
+      "native_completion_s": {
+        "A": 30.6,
+        "B": 56.95,
+        "C": 75.1
+      },
+      "native_clearance_lower_mm": 259.999,
+      "physical_clearance_lower_mm": 259.999,
+      "tube_radius_upper_mm": 29.196,
+      "parked_s": {
+        "A": 30.64,
+        "B": 57.0,
+        "C": 75.14
+      },
+      "B_goal_s": 57.0,
+      "last_goal_s": 75.14
+    },
+    {
+      "arrival": "after",
+      "policy": "fifo",
+      "native_dt_s": 0.025,
+      "physical_dt_s": null,
+      "offers_s": {
+        "A": 5.15,
+        "B": 5.15,
+        "C": 26.15
+      },
+      "grants_s": {
+        "A": 5.15,
+        "B": 22.775,
+        "C": 42.7
+      },
+      "releases_s": {
+        "A": 22.775,
+        "B": 40.4,
+        "C": 66.75
+      },
+      "admissible_at_grant": {
+        "A": [
+          "A",
+          "B"
+        ],
+        "B": [
+          "B"
+        ],
+        "C": [
+          "C"
+        ]
+      },
+      "B_wait_s": 17.625,
+      "native_completion_s": {
+        "A": 30.6,
+        "B": 56.95,
+        "C": 74.975
+      },
+      "native_clearance_lower_mm": 259.999,
+      "B_goal_s": 56.95,
+      "last_goal_s": 74.975
+    },
+    {
+      "arrival": "after",
+      "policy": "fifo",
+      "native_dt_s": 0.025,
+      "physical_dt_s": 0.005,
+      "offers_s": {
+        "A": 5.15,
+        "B": 5.15,
+        "C": 26.15
+      },
+      "grants_s": {
+        "A": 5.15,
+        "B": 22.8,
+        "C": 42.775
+      },
+      "releases_s": {
+        "A": 22.8,
+        "B": 40.45,
+        "C": 66.85
+      },
+      "admissible_at_grant": {
+        "A": [
+          "A",
+          "B"
+        ],
+        "B": [
+          "B"
+        ],
+        "C": [
+          "C"
+        ]
+      },
+      "B_wait_s": 17.65,
+      "native_completion_s": {
+        "A": 30.65,
+        "B": 57.025,
+        "C": 75.1
+      },
+      "native_clearance_lower_mm": 259.999,
+      "physical_clearance_lower_mm": 259.999,
+      "tube_radius_upper_mm": 27.241,
+      "parked_s": {
+        "A": 30.675,
+        "B": 57.04,
+        "C": 75.125
+      },
+      "B_goal_s": 57.04,
+      "last_goal_s": 75.125
+    },
+    {
+      "arrival": "after",
+      "policy": "newest",
+      "native_dt_s": 0.05,
+      "physical_dt_s": null,
+      "offers_s": {
+        "A": 5.15,
+        "B": 5.15,
+        "C": 26.15
+      },
+      "grants_s": {
+        "A": 5.15,
+        "B": 22.75,
+        "C": 42.6
+      },
+      "releases_s": {
+        "A": 22.75,
+        "B": 40.35,
+        "C": 66.6
+      },
+      "admissible_at_grant": {
+        "A": [
+          "A",
+          "B"
+        ],
+        "B": [
+          "B"
+        ],
+        "C": [
+          "C"
+        ]
+      },
+      "B_wait_s": 17.6,
+      "native_completion_s": {
+        "A": 30.5,
+        "B": 56.8,
+        "C": 74.75
+      },
+      "native_clearance_lower_mm": 259.999,
+      "B_goal_s": 56.8,
+      "last_goal_s": 74.75
+    },
+    {
+      "arrival": "after",
+      "policy": "newest",
+      "native_dt_s": 0.05,
+      "physical_dt_s": 0.01,
+      "offers_s": {
+        "A": 5.15,
+        "B": 5.15,
+        "C": 26.15
+      },
+      "grants_s": {
+        "A": 5.15,
+        "B": 22.8,
+        "C": 42.75
+      },
+      "releases_s": {
+        "A": 22.8,
+        "B": 40.45,
+        "C": 66.85
+      },
+      "admissible_at_grant": {
+        "A": [
+          "A",
+          "B"
+        ],
+        "B": [
+          "B"
+        ],
+        "C": [
+          "C"
+        ]
+      },
+      "B_wait_s": 17.65,
+      "native_completion_s": {
+        "A": 30.6,
+        "B": 56.95,
+        "C": 75.1
+      },
+      "native_clearance_lower_mm": 259.999,
+      "physical_clearance_lower_mm": 259.999,
+      "tube_radius_upper_mm": 29.196,
+      "parked_s": {
+        "A": 30.64,
+        "B": 57.0,
+        "C": 75.14
+      },
+      "B_goal_s": 57.0,
+      "last_goal_s": 75.14
+    },
+    {
+      "arrival": "after",
+      "policy": "newest",
+      "native_dt_s": 0.025,
+      "physical_dt_s": null,
+      "offers_s": {
+        "A": 5.15,
+        "B": 5.15,
+        "C": 26.15
+      },
+      "grants_s": {
+        "A": 5.15,
+        "B": 22.775,
+        "C": 42.7
+      },
+      "releases_s": {
+        "A": 22.775,
+        "B": 40.4,
+        "C": 66.75
+      },
+      "admissible_at_grant": {
+        "A": [
+          "A",
+          "B"
+        ],
+        "B": [
+          "B"
+        ],
+        "C": [
+          "C"
+        ]
+      },
+      "B_wait_s": 17.625,
+      "native_completion_s": {
+        "A": 30.6,
+        "B": 56.95,
+        "C": 74.975
+      },
+      "native_clearance_lower_mm": 259.999,
+      "B_goal_s": 56.95,
+      "last_goal_s": 74.975
+    },
+    {
+      "arrival": "after",
+      "policy": "newest",
+      "native_dt_s": 0.025,
+      "physical_dt_s": 0.005,
+      "offers_s": {
+        "A": 5.15,
+        "B": 5.15,
+        "C": 26.15
+      },
+      "grants_s": {
+        "A": 5.15,
+        "B": 22.8,
+        "C": 42.775
+      },
+      "releases_s": {
+        "A": 22.8,
+        "B": 40.45,
+        "C": 66.85
+      },
+      "admissible_at_grant": {
+        "A": [
+          "A",
+          "B"
+        ],
+        "B": [
+          "B"
+        ],
+        "C": [
+          "C"
+        ]
+      },
+      "B_wait_s": 17.65,
+      "native_completion_s": {
+        "A": 30.65,
+        "B": 57.025,
+        "C": 75.1
+      },
+      "native_clearance_lower_mm": 259.999,
+      "physical_clearance_lower_mm": 259.999,
+      "tube_radius_upper_mm": 27.241,
+      "parked_s": {
+        "A": 30.675,
+        "B": 57.04,
+        "C": 75.125
+      },
+      "B_goal_s": 57.04,
+      "last_goal_s": 75.125
+    }
+  ],
+  "comparisons": [
+    {
+      "arrival": "during",
+      "native_dt_s": 0.05,
+      "physical_dt_s": null,
+      "B_extra_wait_s": 24.0,
+      "B_extra_goal_time_s": 24.0
+    },
+    {
+      "arrival": "after",
+      "native_dt_s": 0.05,
+      "physical_dt_s": null,
+      "B_extra_wait_s": 0.0,
+      "B_extra_goal_time_s": 0.0
+    },
+    {
+      "arrival": "during",
+      "native_dt_s": 0.05,
+      "physical_dt_s": 0.01,
+      "B_extra_wait_s": 24.1,
+      "B_extra_goal_time_s": 24.1
+    },
+    {
+      "arrival": "after",
+      "native_dt_s": 0.05,
+      "physical_dt_s": 0.01,
+      "B_extra_wait_s": 0.0,
+      "B_extra_goal_time_s": 0.0
+    },
+    {
+      "arrival": "during",
+      "native_dt_s": 0.025,
+      "physical_dt_s": null,
+      "B_extra_wait_s": 24.05,
+      "B_extra_goal_time_s": 24.05
+    },
+    {
+      "arrival": "after",
+      "native_dt_s": 0.025,
+      "physical_dt_s": null,
+      "B_extra_wait_s": 0.0,
+      "B_extra_goal_time_s": 0.0
+    },
+    {
+      "arrival": "during",
+      "native_dt_s": 0.025,
+      "physical_dt_s": 0.005,
+      "B_extra_wait_s": 24.075,
+      "B_extra_goal_time_s": 24.075
+    },
+    {
+      "arrival": "after",
+      "native_dt_s": 0.025,
+      "physical_dt_s": 0.005,
+      "B_extra_wait_s": 0.0,
+      "B_extra_goal_time_s": 0.0
+    }
+  ]
+}

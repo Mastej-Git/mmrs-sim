@@ -1,0 +1,1811 @@
+{
+  "per_robot_allowance_m": "1/50",
+  "edge": "old permit of i intersects new permit of j, i != j",
+  "bounds": "Marking-derived permits before motion. Tick comparisons span all events in one tick.",
+  "pairs_requiring_mixed_checks": "Directed pairs left after containment and endpoint separation.",
+  "changes": "Only altered or unresolved permits listed. Directions identify strict support inequalities.",
+  "totals": {
+    "events": {
+      "changed_robots_0": 130,
+      "changed_robots_1": 51,
+      "changed_robots_2": 0,
+      "expansion": 47,
+      "contraction": 0,
+      "incomparable": 4,
+      "undecided": 0,
+      "endpoint_pair_checks": 2526,
+      "mixed_pair_checks": 2526,
+      "pairs_requiring_mixed_checks": 0,
+      "decisions": 181,
+      "edges": 0,
+      "two_or_more_incomparable": 0
+    },
+    "decision_ticks": {
+      "changed_robots_0": 109,
+      "changed_robots_1": 46,
+      "changed_robots_2": 2,
+      "expansion": 46,
+      "contraction": 0,
+      "incomparable": 4,
+      "undecided": 0,
+      "endpoint_pair_checks": 2142,
+      "mixed_pair_checks": 2142,
+      "pairs_requiring_mixed_checks": 0,
+      "decisions": 157,
+      "edges": 0,
+      "two_or_more_incomparable": 0
+    }
+  },
+  "scenarios": [
+    {
+      "scenario": "six_circles",
+      "fixture_sha256": "217e13150e8b545464d9abfbba219dbe008489662ab053e067f09b6f4d178bf1",
+      "simulator_revision": "94e9907e12b0b9c5a4058cc66896646edbf89d57",
+      "event_counts": {
+        "grant": 13,
+        "release": 45,
+        "rewrite": 2
+      },
+      "events": {
+        "changed_robots_0": 45,
+        "changed_robots_1": 15,
+        "changed_robots_2": 0,
+        "expansion": 13,
+        "contraction": 0,
+        "incomparable": 2,
+        "undecided": 0,
+        "endpoint_pair_checks": 1800,
+        "mixed_pair_checks": 1800,
+        "pairs_requiring_mixed_checks": 0,
+        "decisions": 60,
+        "edges": 0,
+        "two_or_more_incomparable": 0
+      },
+      "decision_ticks": {
+        "changed_robots_0": 36,
+        "changed_robots_1": 13,
+        "changed_robots_2": 1,
+        "expansion": 13,
+        "contraction": 0,
+        "incomparable": 2,
+        "undecided": 0,
+        "endpoint_pair_checks": 1500,
+        "mixed_pair_checks": 1500,
+        "pairs_requiring_mixed_checks": 0,
+        "decisions": 50,
+        "edges": 0,
+        "two_or_more_incomparable": 0
+      },
+      "changed_events": [
+        {
+          "event_id": "six_circles:1",
+          "kind": "grant",
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "six_circles:2",
+          "kind": "grant",
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "six_circles:3",
+          "kind": "grant",
+          "changes": {
+            "2": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "six_circles:4",
+          "kind": "grant",
+          "changes": {
+            "3": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "six_circles:9",
+          "kind": "grant",
+          "changes": {
+            "4": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "six_circles:11",
+          "kind": "rewrite",
+          "changes": {
+            "0": {
+              "relation": "incomparable",
+              "old_exceeds_new_along": [
+                0,
+                1
+              ],
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "six_circles:12",
+          "kind": "grant",
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "six_circles:16",
+          "kind": "grant",
+          "changes": {
+            "4": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "six_circles:19",
+          "kind": "grant",
+          "changes": {
+            "5": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "six_circles:25",
+          "kind": "grant",
+          "changes": {
+            "3": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "six_circles:31",
+          "kind": "rewrite",
+          "changes": {
+            "0": {
+              "relation": "incomparable",
+              "old_exceeds_new_along": [
+                0,
+                1
+              ],
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "six_circles:36",
+          "kind": "grant",
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "six_circles:46",
+          "kind": "grant",
+          "changes": {
+            "5": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "six_circles:49",
+          "kind": "grant",
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "six_circles:53",
+          "kind": "grant",
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        }
+      ],
+      "changed_decision_ticks": [
+        {
+          "tick": 0,
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            },
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "six_circles:1",
+            "six_circles:2"
+          ]
+        },
+        {
+          "tick": 33,
+          "changes": {
+            "2": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "six_circles:3"
+          ]
+        },
+        {
+          "tick": 45,
+          "changes": {
+            "3": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "six_circles:4"
+          ]
+        },
+        {
+          "tick": 53,
+          "changes": {
+            "4": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "six_circles:6",
+            "six_circles:7",
+            "six_circles:8",
+            "six_circles:9"
+          ]
+        },
+        {
+          "tick": 70,
+          "changes": {
+            "0": {
+              "relation": "incomparable",
+              "old_exceeds_new_along": [
+                0,
+                1
+              ],
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "six_circles:11"
+          ]
+        },
+        {
+          "tick": 76,
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "six_circles:12"
+          ]
+        },
+        {
+          "tick": 104,
+          "changes": {
+            "4": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "six_circles:15",
+            "six_circles:16"
+          ]
+        },
+        {
+          "tick": 117,
+          "changes": {
+            "5": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "six_circles:19"
+          ]
+        },
+        {
+          "tick": 147,
+          "changes": {
+            "3": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "six_circles:25"
+          ]
+        },
+        {
+          "tick": 180,
+          "changes": {
+            "0": {
+              "relation": "incomparable",
+              "old_exceeds_new_along": [
+                0,
+                1
+              ],
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "six_circles:31"
+          ]
+        },
+        {
+          "tick": 212,
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "six_circles:35",
+            "six_circles:36"
+          ]
+        },
+        {
+          "tick": 322,
+          "changes": {
+            "5": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "six_circles:46"
+          ]
+        },
+        {
+          "tick": 364,
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "six_circles:49"
+          ]
+        },
+        {
+          "tick": 393,
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "six_circles:53"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "three_circles",
+      "fixture_sha256": "8a41eb565e91311c953c2b53819044c9adb75f8703716d37f66b2876c3dc294c",
+      "simulator_revision": "94e9907e12b0b9c5a4058cc66896646edbf89d57",
+      "event_counts": {
+        "grant": 5,
+        "release": 21,
+        "rewrite": 1
+      },
+      "events": {
+        "changed_robots_0": 21,
+        "changed_robots_1": 6,
+        "changed_robots_2": 0,
+        "expansion": 5,
+        "contraction": 0,
+        "incomparable": 1,
+        "undecided": 0,
+        "endpoint_pair_checks": 162,
+        "mixed_pair_checks": 162,
+        "pairs_requiring_mixed_checks": 0,
+        "decisions": 27,
+        "edges": 0,
+        "two_or_more_incomparable": 0
+      },
+      "decision_ticks": {
+        "changed_robots_0": 19,
+        "changed_robots_1": 6,
+        "changed_robots_2": 0,
+        "expansion": 5,
+        "contraction": 0,
+        "incomparable": 1,
+        "undecided": 0,
+        "endpoint_pair_checks": 150,
+        "mixed_pair_checks": 150,
+        "pairs_requiring_mixed_checks": 0,
+        "decisions": 25,
+        "edges": 0,
+        "two_or_more_incomparable": 0
+      },
+      "changed_events": [
+        {
+          "event_id": "three_circles:1",
+          "kind": "grant",
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "three_circles:2",
+          "kind": "grant",
+          "changes": {
+            "2": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "three_circles:5",
+          "kind": "rewrite",
+          "changes": {
+            "0": {
+              "relation": "incomparable",
+              "old_exceeds_new_along": [
+                0,
+                1
+              ],
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "three_circles:6",
+          "kind": "grant",
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "three_circles:15",
+          "kind": "grant",
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "three_circles:25",
+          "kind": "grant",
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        }
+      ],
+      "changed_decision_ticks": [
+        {
+          "tick": 0,
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "three_circles:1"
+          ]
+        },
+        {
+          "tick": 33,
+          "changes": {
+            "2": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "three_circles:2"
+          ]
+        },
+        {
+          "tick": 70,
+          "changes": {
+            "0": {
+              "relation": "incomparable",
+              "old_exceeds_new_along": [
+                0,
+                1
+              ],
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "three_circles:5"
+          ]
+        },
+        {
+          "tick": 76,
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "three_circles:6"
+          ]
+        },
+        {
+          "tick": 212,
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "three_circles:14",
+            "three_circles:15"
+          ]
+        },
+        {
+          "tick": 364,
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "three_circles:25"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "twisted_path_1",
+      "fixture_sha256": "57e17458570c143adb9062e2d68728a01aa4418de9710cf52ea65ae575b5f70d",
+      "simulator_revision": "94e9907e12b0b9c5a4058cc66896646edbf89d57",
+      "event_counts": {
+        "grant": 29,
+        "release": 64,
+        "rewrite": 1
+      },
+      "events": {
+        "changed_robots_0": 64,
+        "changed_robots_1": 30,
+        "changed_robots_2": 0,
+        "expansion": 29,
+        "contraction": 0,
+        "incomparable": 1,
+        "undecided": 0,
+        "endpoint_pair_checks": 564,
+        "mixed_pair_checks": 564,
+        "pairs_requiring_mixed_checks": 0,
+        "decisions": 94,
+        "edges": 0,
+        "two_or_more_incomparable": 0
+      },
+      "decision_ticks": {
+        "changed_robots_0": 54,
+        "changed_robots_1": 27,
+        "changed_robots_2": 1,
+        "expansion": 28,
+        "contraction": 0,
+        "incomparable": 1,
+        "undecided": 0,
+        "endpoint_pair_checks": 492,
+        "mixed_pair_checks": 492,
+        "pairs_requiring_mixed_checks": 0,
+        "decisions": 82,
+        "edges": 0,
+        "two_or_more_incomparable": 0
+      },
+      "changed_events": [
+        {
+          "event_id": "twisted_path_1:1",
+          "kind": "grant",
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:2",
+          "kind": "grant",
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:3",
+          "kind": "grant",
+          "changes": {
+            "2": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:4",
+          "kind": "grant",
+          "changes": {
+            "2": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:7",
+          "kind": "grant",
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:10",
+          "kind": "grant",
+          "changes": {
+            "2": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:15",
+          "kind": "grant",
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:17",
+          "kind": "grant",
+          "changes": {
+            "2": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:19",
+          "kind": "grant",
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:26",
+          "kind": "grant",
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:27",
+          "kind": "grant",
+          "changes": {
+            "2": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:30",
+          "kind": "grant",
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:31",
+          "kind": "grant",
+          "changes": {
+            "2": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:35",
+          "kind": "grant",
+          "changes": {
+            "2": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:37",
+          "kind": "grant",
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:44",
+          "kind": "grant",
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:45",
+          "kind": "grant",
+          "changes": {
+            "2": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:48",
+          "kind": "grant",
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:49",
+          "kind": "grant",
+          "changes": {
+            "2": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:54",
+          "kind": "grant",
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:55",
+          "kind": "grant",
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:59",
+          "kind": "rewrite",
+          "changes": {
+            "2": {
+              "relation": "incomparable",
+              "old_exceeds_new_along": [
+                1,
+                0
+              ],
+              "new_exceeds_old_along": [
+                0,
+                1
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:60",
+          "kind": "grant",
+          "changes": {
+            "2": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:67",
+          "kind": "grant",
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:76",
+          "kind": "grant",
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:77",
+          "kind": "grant",
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:82",
+          "kind": "grant",
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:84",
+          "kind": "grant",
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:86",
+          "kind": "grant",
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        },
+        {
+          "event_id": "twisted_path_1:91",
+          "kind": "grant",
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": []
+        }
+      ],
+      "changed_decision_ticks": [
+        {
+          "tick": 38,
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:1"
+          ]
+        },
+        {
+          "tick": 42,
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:2"
+          ]
+        },
+        {
+          "tick": 43,
+          "changes": {
+            "2": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:3"
+          ]
+        },
+        {
+          "tick": 79,
+          "changes": {
+            "2": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:4"
+          ]
+        },
+        {
+          "tick": 91,
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:6",
+            "twisted_path_1:7"
+          ]
+        },
+        {
+          "tick": 135,
+          "changes": {
+            "2": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:10"
+          ]
+        },
+        {
+          "tick": 174,
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:15"
+          ]
+        },
+        {
+          "tick": 182,
+          "changes": {
+            "2": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:16",
+            "twisted_path_1:17"
+          ]
+        },
+        {
+          "tick": 206,
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:19"
+          ]
+        },
+        {
+          "tick": 272,
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            },
+            "2": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:26",
+            "twisted_path_1:27"
+          ]
+        },
+        {
+          "tick": 279,
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:29",
+            "twisted_path_1:30"
+          ]
+        },
+        {
+          "tick": 293,
+          "changes": {
+            "2": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:31"
+          ]
+        },
+        {
+          "tick": 342,
+          "changes": {
+            "2": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:34",
+            "twisted_path_1:35"
+          ]
+        },
+        {
+          "tick": 359,
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:37"
+          ]
+        },
+        {
+          "tick": 457,
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:44"
+          ]
+        },
+        {
+          "tick": 498,
+          "changes": {
+            "2": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:45"
+          ]
+        },
+        {
+          "tick": 532,
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:48"
+          ]
+        },
+        {
+          "tick": 539,
+          "changes": {
+            "2": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:49"
+          ]
+        },
+        {
+          "tick": 584,
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:53",
+            "twisted_path_1:54"
+          ]
+        },
+        {
+          "tick": 586,
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:55"
+          ]
+        },
+        {
+          "tick": 620,
+          "changes": {
+            "2": {
+              "relation": "incomparable",
+              "old_exceeds_new_along": [
+                1,
+                0
+              ],
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:58",
+            "twisted_path_1:59",
+            "twisted_path_1:60"
+          ]
+        },
+        {
+          "tick": 658,
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:66",
+            "twisted_path_1:67"
+          ]
+        },
+        {
+          "tick": 721,
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:76"
+          ]
+        },
+        {
+          "tick": 779,
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:77"
+          ]
+        },
+        {
+          "tick": 836,
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:81",
+            "twisted_path_1:82"
+          ]
+        },
+        {
+          "tick": 855,
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:84"
+          ]
+        },
+        {
+          "tick": 876,
+          "changes": {
+            "1": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:86"
+          ]
+        },
+        {
+          "tick": 950,
+          "changes": {
+            "0": {
+              "relation": "expansion",
+              "old_exceeds_new_along": null,
+              "new_exceeds_old_along": [
+                -1,
+                0
+              ]
+            }
+          },
+          "edges": [],
+          "events": [
+            "twisted_path_1:91"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -245,6 +245,8 @@ speed and acceleration are `reference_ratio` times the actuator limits.
 
 ## Theoretical Background
 
+The [maneuver-reservation paper and reproducible experiments](docs/maneuver-reservations/README.md) compare whole-bypass and incremental permissions on crossing and parallel routes.
+
 ### Path Generation
 
 Trajectories are generated using **quadratic Bézier curves**:
@@ -335,6 +337,8 @@ uv run python3.13 benchmark.py --block-release --block-acquisition   # whole mer
 time, collisions, held resources, safety denials and bypass statistics. Results are written
 to `benchmark_results/latest.json`; `--compare FILE` lists the runs that got better or worse.
 Runs are deterministic.
+
+The [Lean 4 verification package](verification/lean/README.md) checks the current fixed-net invariants and swept motion permissions from two control events in an explicit synthetic regression scene. The scene uses the current controller and profile API; it is separate from the scaled TurtleBot 4 demonstration.
 
 ## Project Structure
 

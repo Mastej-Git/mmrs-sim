@@ -1,0 +1,75 @@
+{
+  "archive_sha256": "8cbbad95ce6a91bcede920f64cdfb34b856bbf503682c26f5872de2aa4afb685",
+  "records": {
+    "bypass/trials.json.gz": {
+      "json_sha256": "0e1fbd3dcdfa98e9a76b1608289cb2e6734e5e9cb9e4ec024aa00919b35ffd17",
+      "gzip_sha256": "35ade29fe00d44f4eb71827a43fdd064677f59da09dafa2f4c462287b60ec528",
+      "gzip_level": 9
+    },
+    "bypass/live.json.gz": {
+      "json_sha256": "476188305aed751847477273b8f78ab3c8fef8930c4963de530401c07220c473",
+      "gzip_sha256": "4f9b179cb9ebff5bc874d22257e1383512a7e4d9f928c742f801d3ceabd1f472",
+      "gzip_level": 8
+    },
+    "bypass/layouts.json.gz": {
+      "json_sha256": "556bf00965f3e56e8a3e32af543ee6ba6092731a97d10159b65c114ff7e100c6",
+      "gzip_sha256": "d40507c522165607da7ac23c4b6bde73171d450f06a3697b9afac1bf7a3765f0",
+      "gzip_level": 8
+    },
+    "bypass/tracking.json.gz": {
+      "json_sha256": "c456ea7b9e574ca9d4d5bad1b7930fb10902cfb13c28f82252f4a9c57542a802",
+      "gzip_sha256": "adfdc9102bf5affa6c81ee3d490aa61c2691dd6874751b42ce616a1f41563725",
+      "gzip_level": 7
+    },
+    "recovery/results.json.gz": {
+      "json_sha256": "f4ebd481353f20371377259b35c6adf6bc0e3d841d44ef22041773b3dce7f5a0",
+      "gzip_sha256": "c37a88f2de8f9ae4933aa246da8eba40a6623c082316af1331fee703a91e1f21",
+      "gzip_level": 9
+    },
+    "bypass/dual_bypass.json.gz": {
+      "json_sha256": "cac0ec699afae2aa1652397955e452f7d99dac37645172eb39102a81282441dd",
+      "gzip_sha256": "75d7246510499b01cab2353fbbb969ce14606ab60cafe5102dc453fc11a2bdeb",
+      "gzip_level": 8
+    },
+    "bypass/late_requests.json.gz": {
+      "json_sha256": "669e6c7056026d9edd4f34e86104c7cd5854d29d8f5079ae9719f601b70bc3a8",
+      "gzip_sha256": "a27c14dc0b5973d05b9b5ccfeeff3b5114db1fb2797dd7219bbd8f0e8aedaaa8",
+      "gzip_level": 8
+    },
+    "bypass/recurring_requests.json.gz": {
+      "json_sha256": "6d6370d8757b8bed56c133c95df2cd9094239a208a909b9887643fa9e653d81e",
+      "gzip_sha256": "22be550fae3ecced0903b76b44500ef17319c2c5007a9026fbf1c6bdb185573d",
+      "gzip_level": 8
+    },
+    "bypass/cutoff_requests.json.gz": {
+      "json_sha256": "497f2b5b79d508b4d1beb4b9b1a0e5d3565bdfafa276c50cc53c0185e2f08b3b",
+      "gzip_sha256": "6b51a19b2d38c2ad3713aaa06ac328f406b5439f0cdde48e52c421f1f9981728",
+      "gzip_level": 8
+    },
+    "bypass/guard_requests.json.gz": {
+      "json_sha256": "b09cbd41cbdce846d68aba7eadcbdf75802a29d16d6b1d01c2db94ccccce4e20",
+      "gzip_sha256": "95ce4af7040d45bbe15dde688095edbeab32dc8316615f2cdbc938af96752e1d",
+      "gzip_level": 8
+    },
+    "bypass/local_global.json.gz": {
+      "json_sha256": "ae78c869a203106460f5c6f46177e44cc46ddd1566c984fbaeb6408b1aa97f31",
+      "gzip_sha256": "70477ae2821c7d83a27929fb37ea51371de07aad5ccb8407bf1c22d2d46395e2",
+      "gzip_level": 8
+    },
+    "bypass/revised_aisles.json.gz": {
+      "json_sha256": "426366da3f28c8cb78b20e403be559fcb586a4bc58a76bfa585eacdcaf90f422",
+      "gzip_sha256": "581125cf5f19f107e24529f21139798bafc26ada7d6a2ec31c13678a5c4ec064",
+      "gzip_level": 6
+    },
+    "bypass/feedback_cases.jsonl.gz": {
+      "json_sha256": "9d252c176ff655288d9651ba694bda4ec0e3fedfc3b4f51124b419b2bb2fca3b",
+      "gzip_sha256": "ff97709a7336c2922b105cabd222cf1d0c644aba56fddac3f933a112c3465aac",
+      "gzip_level": 6
+    },
+    "bypass/feedback_braking.json.gz": {
+      "json_sha256": "ed13f8090795ec8570a318da4713e7ffdb5e584e5af6def3c3aec010b010a98e",
+      "gzip_sha256": "3c978957ae8f593b1067866ceb8bd3d9a095b393c3a81f466de44c769f7932e1",
+      "gzip_level": 9
+    }
+  }
+}

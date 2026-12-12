@@ -1,0 +1,45 @@
+\section{Experiments with stopped robots}\label{sec:experiments}
+
+We ask two questions. If two supervisors are offered the same curve from the same stopped state, do they admit it, and does it shorten the mission? If two vehicles both want a bypass, how much motion can take place concurrently? The first comparison fixes the proposal and changes the supervisor. The second keeps the supervisor and changes a single resource in its admission rule.
+
+\subsection{One offer, two supervisors}
+
+A stops for service on a horizontal aisle. B either crosses the aisle or travels beside it. Crossings lie 0.80, 2.00 or 2.40\,m ahead of A's workstation. In the 2.00\,m crossing we also move the start of the rejoin stage downstream by 0.85\,m or offer the opposite bend. The parallel aisles are 1.20 or 1.55\,m apart. In the near pair we offer A a bend towards or away from B. These choices give the eight layouts in Table~\ref{tab:revised}. The \emph{incremental} supervisor rebuilds the sector conflicts for the proposed path and maps existing grants to the resulting net. The \emph{fixed-plant} supervisor keeps its nominal sectors and requests the cover~\eqref{eq:dynamic-cover}. For each supervisor we also run the same mission with A staying on its route. These controls distinguish the effect of taking the offered path from the effects of the two nominal allocation policies.
+
+Each pair begins the comparison with the same positions and wheel speeds after A's half-second service stop. The generator leaves a straight approach of 0.50\,m before the local curve departs from the aisle. Both supervisors evaluate the same replacement and rejoin point. A's fixed-plant request covers the approach as well as the curve. Stage-boundary stops are matched across the policies. The permissions already held at those stops are part of each supervisor's state. A refusal leaves A on the nominal path.
+
+The robots are discs of radius 170\,mm. From the offer onward we integrate differential-drive wheels with Kanayama pose feedback~\cite{kanayama1991tracking}, a 0.306\,m/s wheel-speed limit and a 0.9\,m/s$^2$ wheel-acceleration limit. Wheel commands in this comparison track the simulator's smoothed reference. A starts 10\,mm to one side of the nominal guide. We use 50/10 and 25/5\,ms supervisor/wheel steps. A goal requires standstill within 5\,mm of the target. Times are measured from fleet start. The model assumes exact pose observation, ideal wheel actuation and no slip.
+
+\input{figures/revised-aisles-rows}
+\begin{table}[!htb]
+\centering\small
+\caption{Eight stopped offers, each paired with a nominal run under the same supervisor. Entries are seconds until both robots park at 50/10\,ms. The fixed plant accepted every offer. A declined offer gives the time on the route retained by the incremental supervisor.}
+\label{tab:revised}
+\begin{tabular}{@{}l c rr rr@{}}
+\toprule
+& Incremental & \multicolumn{2}{c}{Incremental} & \multicolumn{2}{c}{Fixed plant}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Layout & admitted? & Nominal & Offer & Nominal & Offer\\
+\midrule
+\RevisedAisleRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+The fixed plant admitted all eight offers and the incremental supervisor admitted six at both resolutions (Table~\ref{tab:revised}). In the two refusals the mapped Petri net still admitted a sequential order of completion. The incremental supervisor found that another robot already held resources A would need before it could rejoin. In the near parallel aisle, B had been granted its full 10\,m route; the fixed plant had granted its first 2.30\,m stage. At the physical stop the experiment imposed the same immediate travel limits, but those limits did not withdraw B's outstanding permission. The difference in what the supervisors could offer A therefore depends on what they had already promised B.
+
+Admission and mission time give different answers. At the reference crossing the incremental supervisor's detour saved 0.70\,s relative to its nominal route. The fixed plant's detour cost 3.40\,s relative to its own nominal route. Across the eight layouts at 50/10\,ms, the fixed plant finished six offered missions later than the incremental supervisor and tied in two. The independent wheel replay found at least 117.298\,mm of body clearance throughout the 64 runs from the offer onward. All 28 admitted offers rejoined with the wheels at rest. The largest continuous bound on centre deviation from the nominal guide was 16.559\,mm. At the wheel samples, the largest upper bounds for deviation of the reference from the nominal guide and of the centre from the reference were 15.134 and 10.127\,mm, respectively.
+
+\subsection{Two offers, one change to the locking rule}
+
+Two robots stop at workstations on parallel aisles and request bypasses at the same instant. In Fig.~\ref{fig:local-global}a the bypass centre paths share half a metre and the two reservations share eight floor cells. Reflecting B's bypass across its aisle preserves its length and endpoints and makes the covers disjoint (panel b). We compare the local rule~\eqref{eq:dynamic-cover} with the same rule augmented by one fleet-wide maneuver token. Every bypass under the latter rule must acquire this token at departure and hold it through confirmed reconnection. All stage guards, cell tokens, Banker checks and stop conditions are common to both rules.
+
+\begin{figure}[!htb]
+\centering\includegraphics[width=\linewidth]{figures/local-global.pdf}
+\caption{When does reserving less floor allow more motion? In the shared layout (a,c), either rule admits one robot at a time. In the reflected layout (b,d), both local reservations can be held at once. Bars show ownership until confirmed reconnection; diamonds mark arrival at rest. The timelines show A's request considered first at the coarser clock.}
+\label{fig:local-global}
+\end{figure}
+
+We ran both request orders in both layouts with both rules and at both resolutions, giving 16 runs. These supplied curves leave directly from the workstation. The wheel controller follows their linked Bézier guides with an initial 10\,mm lateral offset. We measure simultaneous translation from the wheel speeds while both bypass permissions are active. A robot holding a reservation while stationary contributes no time to that measure.
+
+On shared floor, both rules produced identical trajectories for a given request order. On separate floor, the robots held local reservations together for 17.65\,s and actually travelled on their bypasses together for 17.64\,s at 50/10\,ms. The fleet parked at 39.35\,s in either order. The global token reduced simultaneous bypass travel to zero and delayed fleet completion by 17.65\,s with A first and 8.94\,s with B first. B has the longer route after rejoining, so its early passage also matters once both bypasses must run in sequence. At the finer clock the local policy permitted 17.645\,s of joint travel. All 16 missions finished, with at least 1.056\,m of body clearance between wheel updates. The supplementary material examines dispatch priority when later requests continue to arrive.

@@ -15,9 +15,10 @@ class NetSupervisor:
 
     Release transitions are uncontrollable: they fire when a robot physically passes them,
     also while one of its requests is pending. An acquisition is requested when the robot
-    reaches its position and granted first come, first served, once its resources are free
-    and the marking after firing is safe (banker's check). A robot may move up to the entry
-    of its next ungranted acquisition, its permitted horizon.
+    reaches its position. Each grant selects the oldest pending request whose resources
+    are free and whose resulting marking is safe (banker's check). The scan restarts
+    after each grant, because that grant can change an earlier refusal. A robot may
+    move up to the entry of its next ungranted acquisition, its permitted horizon.
     """
 
     # Distance to the horizon below which a robot with a pending request is waiting
@@ -103,6 +104,9 @@ class NetSupervisor:
                 self._fire(request.robot_id, name)
                 self._advance(request.robot_id)
                 granted = True
+                # Even an acquisition can change an older request's Banker result.
+                # Reconsider the complete pending order after this state change.
+                break
 
     def _apply(self, robot_id: int, agv) -> None:
         stage = self.stages[robot_id]

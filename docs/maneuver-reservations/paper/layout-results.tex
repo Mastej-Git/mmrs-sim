@@ -1,0 +1,14 @@
+\input{figures/layout-rows}
+\begin{table}[!htb]
+\centering\small
+\caption{Bypass admission and fleet completion at a 50\,ms step. Distance locates the crossing ($x$) or parallel aisle ($y$). Break locates the start of the reconnect stage. N and S denote north and south bends. The fixed plant accepted every offer. Where incremental control declined, its time is for the nominal route. Elsewhere both policies used the bypass and matched stop locations.}
+\label{tab:aisles}
+\begin{tabular}{@{}lrrrrcrr@{}}
+\toprule
+Neighbour & Distance & Turn & Break & Guards & Incremental & \multicolumn{2}{c}{Last arrival (s)}\\
+ & (m) & & (m) & & accepted? & Incremental & Fixed\\
+\midrule
+\AisleRows
+\bottomrule
+\end{tabular}
+\end{table}

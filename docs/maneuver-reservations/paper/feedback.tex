@@ -1,0 +1,41 @@
+\section{Does wheel feedback change the reservation outcome?}\label{sec:feedback}
+
+A robot that receives permission to return to its route must still steer to the rejoin point and stop there. We compared two wheel controllers on the same timed smoothed reference. Within each pair the initial poses, wheel limits and measured-stop gate were identical. Each controller used its own measured pose during motion. The Kanayama controller follows the body-frame law of~\cite{kanayama1991tracking}. For the Samson family we implemented the moving-reference law in~\cite[Sec.~5.3]{deluca2001wheeled}, following~\cite{samson1993time}.
+
+Let $(e_x,e_y)$ be the reference position expressed in the robot frame, $a$ the wrapped reference heading minus the measured heading, and $(v_r,\omega_r)$ the reference forward and angular speeds. For a moving reference both laws command $v=v_r\cos a+k_x e_x$. Their angular commands are
+\begin{align}
+  \omega_{\mathrm K} &= \omega_r+v_r(k_y e_y+k_\theta\sin a), \label{eq:fb-kanayama}\\
+  \omega_{\mathrm S} &= \omega_r+v_r(k_y e_y\operatorname{sinc}a+k_\theta a),
+   \qquad \operatorname{sinc}a=\sin(a)/a,\quad \operatorname{sinc}0=1. \label{eq:fb-samson}
+\end{align}
+We chose $k_x=3$\,s$^{-1}$, $k_y=40$\,m$^{-2}$ and $k_\theta=10$\,m$^{-1}$, which gives the same linearized steering response at each positive reference speed. At a stationary reference both controllers request zero wheel speed and brake under the same acceleration limit. At moving references both commands pass through the same wheel and yaw limiters.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Outcomes for both feedback laws. Each row covers eight runs, with 10 and 25\,mm lateral starting offsets at 50/10 and 25/5\,ms. Times give fleet parking at the coarse and fine clocks. A parked fleet has both wheels at rest on every robot, within 5\,mm of its goal.}
+\label{tab:feedback}
+\begin{tabular}{@{}lccr@{}}
+\toprule
+Fixture & Yaw cap (rad/s) & Fleets parked & Parking times (s)\\
+\midrule
+Workstation crossing & 1.90 & 8/8 & 47.190 / 47.225\\
+Return with stage guarded & 1.90 & 8/8 & 109.080 / 109.055\\
+Return with stage clear & 1.90 & 8/8 & 97.090 / 97.110\\
+\addlinespace
+Crossing with prospective braking & 1.90 & 8/8 & 47.190 / 47.225\\
+ & 0.30 & 0/8 & A stopped on bypass\\
+ & 0.15 & 0/8 & A stopped on bypass\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In the first three fixtures, switching feedback left the grant, rejoin and parking times unchanged within every matched pair. In the guarded layout the returning robot waited 37.75\,s. A neighbour held its rejoin stage at receipt, and another shuttle acquired the shared bypass cells before that stage became free. Reflecting the first neighbour's bypass allowed immediate admission. Independent integration bounded clearance between bodies below by 1.257\,m throughout these 24 runs. At a 10\,mm offset the centre stayed within 11.190\,mm of the active smoothed path between wheel updates. The 25\,mm start deliberately exceeded the controller's 20\,mm allowance. A successful arrival from that start is evidence about recovery in these runs.
+
+In the last three rows the supervisor tests one further wheel command followed by a full stop. If it cannot enclose this continuation in the nominal 50\,mm allowance, it orders the stop already available and retains the reservation. At full steering authority every fleet rejoined and parked. At both reduced limits every fleet stopped before rejoining (Fig.~\ref{fig:feedback-stop}). During the sixteen interrupted missions the centre remained within 49.968\,mm of its authorised nominal path. Its sampled distance from the \emph{timed} smoothed reference reached 57.524\,mm as the reference was held during braking. Geometric containment and close tracking of a particular timed point are different demands on the wheels.
+
+\begin{figure}[!htbp]
+\centering\includegraphics[width=\linewidth]{figures/feedback-stop.pdf}
+\caption{A's measured centre from the braking decision at 8.35\,s (circle) to rest at 8.63\,s (square), at 0.30\,rad/s, 10\,mm offset and 50/10\,ms. The two sampled traces differ by less than 1\,$\mu$m and are drawn once. The solid circle uses a fixed point on the nominal guide. The dashed circle shows the 20\,mm allowance around the held timed reference. The 50.86\,mm bound belongs to a proposed continuation that the supervisor declined.}\label{fig:feedback-stop}
+\end{figure}
+
+At equal simulated times, corresponding centres under the two laws remained within 0.022\,mm across all 24 pairs, including braking. The replay integrates the recorded wheel speeds. On a wheel interval of duration $h$ the centre acceleration has magnitude $|v\omega|$, so the maximum distance between the two wheel trajectories is at most the larger endpoint separation plus $(|v_{\mathrm K}\omega_{\mathrm K}|+|v_{\mathrm S}\omega_{\mathrm S}|)h^2/8$. Equations~\eqref{eq:fb-kanayama} and~\eqref{eq:fb-samson} explain why the laws can behave alike near the reference. These tests began with lateral displacements and with headings aligned to the nominal guides. Larger heading errors and independently chosen gains may produce a different comparison.

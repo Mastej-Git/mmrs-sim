@@ -1,0 +1,13 @@
+id,kind,policy,later_jobs,older_pending,maximum_opportunity_gap,grant_time,waiting_ticks,younger_grants_before_target,older_grants_before_target,grants_while_target_eligible,target_admissible_opportunities,max_resource_holders,max_pending_tickets,occupied_refusals,banker_refusals
+alternating_8_oldest_admissible,alternating_resource_availability,oldest_admissible,8,,,10,10,8,0,0,1,2,2,10,0
+alternating_32_oldest_admissible,alternating_resource_availability,oldest_admissible,32,,,34,34,32,0,0,1,2,2,34,0
+alternating_128_oldest_admissible,alternating_resource_availability,oldest_admissible,128,,,130,130,128,0,0,1,2,2,130,0
+alternating_8_strict_head_of_line,alternating_resource_availability,strict_head_of_line,8,,,2,2,0,0,0,1,1,3,2,0
+free_but_banker_unsafe,banker_admissibility,oldest_admissible,,,,4,4,1,0,0,1,2,2,2,3
+banker_head_of_line_oldest_admissible,head_of_line_banker_control,oldest_admissible,,,,1,1,1,0,0,1,1,2,0,1
+banker_head_of_line_strict_head_of_line,head_of_line_banker_control,strict_head_of_line,,,,,,0,0,0,0,1,2,0,2
+retry_age_8_oldest_admissible,original_age_vs_retry_age,oldest_admissible,8,,,2,2,0,0,0,1,1,2,2,0
+retry_age_8_reset_on_retry,original_age_vs_retry_age,reset_on_retry,8,,,18,18,8,0,8,9,1,2,10,0
+retry_age_32_oldest_admissible,original_age_vs_retry_age,oldest_admissible,32,,,2,2,0,0,0,1,1,2,2,0
+retry_age_32_reset_on_retry,original_age_vs_retry_age,reset_on_retry,32,,,66,66,32,0,32,33,1,2,34,0
+opportunity_bound_m2_gap3,abstract_admissibility_mask,oldest_admissible,,2,3,9,9,6,2,2,3,,,,
