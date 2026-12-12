@@ -88,6 +88,8 @@ def audit(work):
         ("verify_recurring_requests.py", "verified-recurring-requests.json", "RecurringRequestOrders.lean"),
         ("verify_cutoff_requests.py", "verified-cutoff-requests.json", "CutoffRequestOrders.lean"),
         ("verify_guard_requests.py", "verified-guard-requests.json", "GuardRequestOrders.lean"),
+        ("local_global_verify.py", "local_global_verified.json", "local_global_orders.lean"),
+        ("revised_aisles_verify.py", "revised_aisles_verified.json", "RevisedAisleOrders.lean"),
     ):
         cert = work / name
         observed = subprocess.check_output(
@@ -129,7 +131,11 @@ def regenerate(checkout, work, model, guard_checkout=None):
         ("recovery/results", "recovery/partial_recovery.py", [checkout]),
     ]
     if guard_checkout:
-        commands.append(("bypass/guard_requests", "bypass/guard_requests.py", [guard_checkout, model]))
+        commands.extend([
+            ("bypass/guard_requests", "bypass/guard_requests.py", [guard_checkout, model]),
+            ("bypass/local_global", "bypass/local_global.py", [guard_checkout]),
+            ("bypass/revised_aisles", "bypass/revised_aisles.py", [guard_checkout]),
+        ])
     for stem, driver, positional in commands:
         fresh = work / (Path(stem).name + ".json.gz")
         subprocess.run([sys.executable, "-B", driver, *positional, "--output", fresh],
@@ -166,12 +172,13 @@ def main():
     opts = parser.add_mutually_exclusive_group()
     opts.add_argument("--restore-only", action="store_true", help="restore inputs and verify digests")
     opts.add_argument("--regenerate", type=Path, metavar="SIM", help="also rerun the pinned simulator checkout")
-    parser.add_argument("--guard-simulator", type=Path, metavar="SIM", help="also run the guarded return on the reference-smoothing revision")
+    parser.add_argument("--reference-simulator", "--guard-simulator", dest="guard_simulator", type=Path,
+                        metavar="SIM", help="rerun the guarded return, stopped aisles and locking trials on the reference-smoothing revision")
     parser.add_argument("--original-model", type=Path, metavar="MODEL",
                         help="rerun with an authorized checkout of the original fixed-plant implementation")
     args = parser.parse_args()
     if args.guard_simulator and not args.regenerate:
-        parser.error("--guard-simulator requires --regenerate")
+        parser.error("--reference-simulator requires --regenerate")
     if args.original_model and not args.regenerate:
         parser.error("--original-model requires --regenerate")
     restore()

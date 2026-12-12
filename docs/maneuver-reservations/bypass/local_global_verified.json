@@ -1,0 +1,602 @@
+{
+  "geometry": {
+    "shared_cells": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        4,
+        2
+      ]
+    ],
+    "shared_straight_length_m": 0.5,
+    "disjoint_common_cells": 0
+  },
+  "runs": [
+    {
+      "setting": "shared",
+      "order": "AB",
+      "native_dt_s": 0.05,
+      "physical_dt_s": 0.01,
+      "offer_s": 5.15,
+      "grant_s": {
+        "A": 5.15,
+        "B": 22.8
+      },
+      "release_s": {
+        "A": 22.8,
+        "B": 40.45
+      },
+      "completion_s": {
+        "A": 30.6,
+        "B": 56.95
+      },
+      "native_clearance_lower_mm": 1059.305,
+      "physical_clearance_lower_mm": 1071.333,
+      "tube_radius_upper_mm": 11.509,
+      "parked_s": {
+        "A": 30.64,
+        "B": 57.0
+      },
+      "policy": "local",
+      "trajectory_id": "6e5ccd926a304d5fc23d2ff793ed4299aef585e1977ee8baa6ba29b84efd8225",
+      "wait_s": {
+        "A": 0.0,
+        "B": 17.65
+      },
+      "reservation_overlap_s": 0.0,
+      "both_moving_on_bypasses_s": 0.0,
+      "fleet_parked_s": 57.0
+    },
+    {
+      "setting": "shared",
+      "order": "AB",
+      "native_dt_s": 0.05,
+      "physical_dt_s": 0.01,
+      "offer_s": 5.15,
+      "grant_s": {
+        "A": 5.15,
+        "B": 22.8
+      },
+      "release_s": {
+        "A": 22.8,
+        "B": 40.45
+      },
+      "completion_s": {
+        "A": 30.6,
+        "B": 56.95
+      },
+      "native_clearance_lower_mm": 1059.305,
+      "physical_clearance_lower_mm": 1071.333,
+      "tube_radius_upper_mm": 11.509,
+      "parked_s": {
+        "A": 30.64,
+        "B": 57.0
+      },
+      "policy": "global",
+      "trajectory_id": "6e5ccd926a304d5fc23d2ff793ed4299aef585e1977ee8baa6ba29b84efd8225",
+      "wait_s": {
+        "A": 0.0,
+        "B": 17.65
+      },
+      "reservation_overlap_s": 0.0,
+      "both_moving_on_bypasses_s": 0.0,
+      "fleet_parked_s": 57.0
+    },
+    {
+      "setting": "shared",
+      "order": "AB",
+      "native_dt_s": 0.025,
+      "physical_dt_s": 0.005,
+      "offer_s": 5.15,
+      "grant_s": {
+        "A": 5.15,
+        "B": 22.8
+      },
+      "release_s": {
+        "A": 22.8,
+        "B": 40.45
+      },
+      "completion_s": {
+        "A": 30.65,
+        "B": 57.025
+      },
+      "native_clearance_lower_mm": 1062.122,
+      "physical_clearance_lower_mm": 1071.875,
+      "tube_radius_upper_mm": 10.519,
+      "parked_s": {
+        "A": 30.675,
+        "B": 57.04
+      },
+      "policy": "local",
+      "trajectory_id": "a20c8f9387b80e6626dcce6a083143c48ba1d680c78359123933eaeca7d1a33d",
+      "wait_s": {
+        "A": 0.0,
+        "B": 17.65
+      },
+      "reservation_overlap_s": 0.0,
+      "both_moving_on_bypasses_s": 0.0,
+      "fleet_parked_s": 57.04
+    },
+    {
+      "setting": "shared",
+      "order": "AB",
+      "native_dt_s": 0.025,
+      "physical_dt_s": 0.005,
+      "offer_s": 5.15,
+      "grant_s": {
+        "A": 5.15,
+        "B": 22.8
+      },
+      "release_s": {
+        "A": 22.8,
+        "B": 40.45
+      },
+      "completion_s": {
+        "A": 30.65,
+        "B": 57.025
+      },
+      "native_clearance_lower_mm": 1062.122,
+      "physical_clearance_lower_mm": 1071.875,
+      "tube_radius_upper_mm": 10.519,
+      "parked_s": {
+        "A": 30.675,
+        "B": 57.04
+      },
+      "policy": "global",
+      "trajectory_id": "a20c8f9387b80e6626dcce6a083143c48ba1d680c78359123933eaeca7d1a33d",
+      "wait_s": {
+        "A": 0.0,
+        "B": 17.65
+      },
+      "reservation_overlap_s": 0.0,
+      "both_moving_on_bypasses_s": 0.0,
+      "fleet_parked_s": 57.04
+    },
+    {
+      "setting": "shared",
+      "order": "BA",
+      "native_dt_s": 0.05,
+      "physical_dt_s": 0.01,
+      "offer_s": 5.15,
+      "grant_s": {
+        "B": 5.15,
+        "A": 22.8
+      },
+      "release_s": {
+        "B": 22.8,
+        "A": 40.45
+      },
+      "completion_s": {
+        "B": 39.3,
+        "A": 48.25
+      },
+      "native_clearance_lower_mm": 1059.305,
+      "physical_clearance_lower_mm": 1056.285,
+      "tube_radius_upper_mm": 11.509,
+      "parked_s": {
+        "B": 39.35,
+        "A": 48.29
+      },
+      "policy": "local",
+      "trajectory_id": "7396f42b863a766e2dd72e7dfe89d364bf73643b818d7a4461408c5a50f08951",
+      "wait_s": {
+        "B": 0.0,
+        "A": 17.65
+      },
+      "reservation_overlap_s": 0.0,
+      "both_moving_on_bypasses_s": 0.0,
+      "fleet_parked_s": 48.29
+    },
+    {
+      "setting": "shared",
+      "order": "BA",
+      "native_dt_s": 0.05,
+      "physical_dt_s": 0.01,
+      "offer_s": 5.15,
+      "grant_s": {
+        "B": 5.15,
+        "A": 22.8
+      },
+      "release_s": {
+        "B": 22.8,
+        "A": 40.45
+      },
+      "completion_s": {
+        "B": 39.3,
+        "A": 48.25
+      },
+      "native_clearance_lower_mm": 1059.305,
+      "physical_clearance_lower_mm": 1056.285,
+      "tube_radius_upper_mm": 11.509,
+      "parked_s": {
+        "B": 39.35,
+        "A": 48.29
+      },
+      "policy": "global",
+      "trajectory_id": "7396f42b863a766e2dd72e7dfe89d364bf73643b818d7a4461408c5a50f08951",
+      "wait_s": {
+        "B": 0.0,
+        "A": 17.65
+      },
+      "reservation_overlap_s": 0.0,
+      "both_moving_on_bypasses_s": 0.0,
+      "fleet_parked_s": 48.29
+    },
+    {
+      "setting": "shared",
+      "order": "BA",
+      "native_dt_s": 0.025,
+      "physical_dt_s": 0.005,
+      "offer_s": 5.15,
+      "grant_s": {
+        "B": 5.15,
+        "A": 22.8
+      },
+      "release_s": {
+        "B": 22.8,
+        "A": 40.45
+      },
+      "completion_s": {
+        "B": 39.375,
+        "A": 48.3
+      },
+      "native_clearance_lower_mm": 1062.122,
+      "physical_clearance_lower_mm": 1056.826,
+      "tube_radius_upper_mm": 10.519,
+      "parked_s": {
+        "B": 39.39,
+        "A": 48.325
+      },
+      "policy": "local",
+      "trajectory_id": "e2bd1aebb74561a3c9bea9fd6989018a90325f4eff11508a9f54820df483cea6",
+      "wait_s": {
+        "B": 0.0,
+        "A": 17.65
+      },
+      "reservation_overlap_s": 0.0,
+      "both_moving_on_bypasses_s": 0.0,
+      "fleet_parked_s": 48.325
+    },
+    {
+      "setting": "shared",
+      "order": "BA",
+      "native_dt_s": 0.025,
+      "physical_dt_s": 0.005,
+      "offer_s": 5.15,
+      "grant_s": {
+        "B": 5.15,
+        "A": 22.8
+      },
+      "release_s": {
+        "B": 22.8,
+        "A": 40.45
+      },
+      "completion_s": {
+        "B": 39.375,
+        "A": 48.3
+      },
+      "native_clearance_lower_mm": 1062.122,
+      "physical_clearance_lower_mm": 1056.826,
+      "tube_radius_upper_mm": 10.519,
+      "parked_s": {
+        "B": 39.39,
+        "A": 48.325
+      },
+      "policy": "global",
+      "trajectory_id": "e2bd1aebb74561a3c9bea9fd6989018a90325f4eff11508a9f54820df483cea6",
+      "wait_s": {
+        "B": 0.0,
+        "A": 17.65
+      },
+      "reservation_overlap_s": 0.0,
+      "both_moving_on_bypasses_s": 0.0,
+      "fleet_parked_s": 48.325
+    },
+    {
+      "setting": "disjoint",
+      "order": "AB",
+      "native_dt_s": 0.05,
+      "physical_dt_s": 0.01,
+      "offer_s": 5.15,
+      "grant_s": {
+        "A": 5.15,
+        "B": 5.15
+      },
+      "release_s": {
+        "A": 22.8,
+        "B": 22.8
+      },
+      "completion_s": {
+        "A": 30.6,
+        "B": 39.3
+      },
+      "native_clearance_lower_mm": 1450.786,
+      "physical_clearance_lower_mm": 1457.694,
+      "tube_radius_upper_mm": 11.053,
+      "parked_s": {
+        "A": 30.64,
+        "B": 39.35
+      },
+      "policy": "local",
+      "trajectory_id": "5f59f480a3ed881dac63f7af10028863fc0bd9ada3a3319b5040cce1234e1704",
+      "wait_s": {
+        "A": 0.0,
+        "B": 0.0
+      },
+      "reservation_overlap_s": 17.65,
+      "both_moving_on_bypasses_s": 17.64,
+      "fleet_parked_s": 39.35
+    },
+    {
+      "setting": "disjoint",
+      "order": "AB",
+      "native_dt_s": 0.05,
+      "physical_dt_s": 0.01,
+      "offer_s": 5.15,
+      "grant_s": {
+        "A": 5.15,
+        "B": 22.8
+      },
+      "release_s": {
+        "A": 22.8,
+        "B": 40.45
+      },
+      "completion_s": {
+        "A": 30.6,
+        "B": 56.95
+      },
+      "native_clearance_lower_mm": 1059.305,
+      "physical_clearance_lower_mm": 1071.333,
+      "tube_radius_upper_mm": 11.053,
+      "parked_s": {
+        "A": 30.64,
+        "B": 57.0
+      },
+      "policy": "global",
+      "trajectory_id": "2aa1baf0a6e3379169ac72739f8548312749e43f6bbcf6368261126f85abcb0b",
+      "wait_s": {
+        "A": 0.0,
+        "B": 17.65
+      },
+      "reservation_overlap_s": 0.0,
+      "both_moving_on_bypasses_s": 0.0,
+      "fleet_parked_s": 57.0
+    },
+    {
+      "setting": "disjoint",
+      "order": "AB",
+      "native_dt_s": 0.025,
+      "physical_dt_s": 0.005,
+      "offer_s": 5.15,
+      "grant_s": {
+        "A": 5.15,
+        "B": 5.15
+      },
+      "release_s": {
+        "A": 22.8,
+        "B": 22.8
+      },
+      "completion_s": {
+        "A": 30.65,
+        "B": 39.375
+      },
+      "native_clearance_lower_mm": 1455.391,
+      "physical_clearance_lower_mm": 1458.846,
+      "tube_radius_upper_mm": 10.361,
+      "parked_s": {
+        "A": 30.675,
+        "B": 39.39
+      },
+      "policy": "local",
+      "trajectory_id": "ec20441e5e6b366e3892db6f84e68223ec84cebe037b07212e0069da81a5d3de",
+      "wait_s": {
+        "A": 0.0,
+        "B": 0.0
+      },
+      "reservation_overlap_s": 17.65,
+      "both_moving_on_bypasses_s": 17.645,
+      "fleet_parked_s": 39.39
+    },
+    {
+      "setting": "disjoint",
+      "order": "AB",
+      "native_dt_s": 0.025,
+      "physical_dt_s": 0.005,
+      "offer_s": 5.15,
+      "grant_s": {
+        "A": 5.15,
+        "B": 22.8
+      },
+      "release_s": {
+        "A": 22.8,
+        "B": 40.45
+      },
+      "completion_s": {
+        "A": 30.65,
+        "B": 57.025
+      },
+      "native_clearance_lower_mm": 1062.122,
+      "physical_clearance_lower_mm": 1071.875,
+      "tube_radius_upper_mm": 10.361,
+      "parked_s": {
+        "A": 30.675,
+        "B": 57.04
+      },
+      "policy": "global",
+      "trajectory_id": "0fb64a156bb5394a064eec2724e4223978b7af580ab3fb1a47e5fd29943ff62d",
+      "wait_s": {
+        "A": 0.0,
+        "B": 17.65
+      },
+      "reservation_overlap_s": 0.0,
+      "both_moving_on_bypasses_s": 0.0,
+      "fleet_parked_s": 57.04
+    },
+    {
+      "setting": "disjoint",
+      "order": "BA",
+      "native_dt_s": 0.05,
+      "physical_dt_s": 0.01,
+      "offer_s": 5.15,
+      "grant_s": {
+        "B": 5.15,
+        "A": 5.15
+      },
+      "release_s": {
+        "A": 22.8,
+        "B": 22.8
+      },
+      "completion_s": {
+        "A": 30.6,
+        "B": 39.3
+      },
+      "native_clearance_lower_mm": 1450.786,
+      "physical_clearance_lower_mm": 1457.694,
+      "tube_radius_upper_mm": 11.053,
+      "parked_s": {
+        "A": 30.64,
+        "B": 39.35
+      },
+      "policy": "local",
+      "trajectory_id": "5f59f480a3ed881dac63f7af10028863fc0bd9ada3a3319b5040cce1234e1704",
+      "wait_s": {
+        "B": 0.0,
+        "A": 0.0
+      },
+      "reservation_overlap_s": 17.65,
+      "both_moving_on_bypasses_s": 17.64,
+      "fleet_parked_s": 39.35
+    },
+    {
+      "setting": "disjoint",
+      "order": "BA",
+      "native_dt_s": 0.05,
+      "physical_dt_s": 0.01,
+      "offer_s": 5.15,
+      "grant_s": {
+        "B": 5.15,
+        "A": 22.8
+      },
+      "release_s": {
+        "B": 22.8,
+        "A": 40.45
+      },
+      "completion_s": {
+        "B": 39.3,
+        "A": 48.25
+      },
+      "native_clearance_lower_mm": 1459.999,
+      "physical_clearance_lower_mm": 1459.999,
+      "tube_radius_upper_mm": 11.053,
+      "parked_s": {
+        "B": 39.35,
+        "A": 48.29
+      },
+      "policy": "global",
+      "trajectory_id": "107e56c6ccba4cc0b157ed3c8e2df4e3e73f6f7a5edca904405d63f089c1b3d6",
+      "wait_s": {
+        "B": 0.0,
+        "A": 17.65
+      },
+      "reservation_overlap_s": 0.0,
+      "both_moving_on_bypasses_s": 0.0,
+      "fleet_parked_s": 48.29
+    },
+    {
+      "setting": "disjoint",
+      "order": "BA",
+      "native_dt_s": 0.025,
+      "physical_dt_s": 0.005,
+      "offer_s": 5.15,
+      "grant_s": {
+        "B": 5.15,
+        "A": 5.15
+      },
+      "release_s": {
+        "A": 22.8,
+        "B": 22.8
+      },
+      "completion_s": {
+        "A": 30.65,
+        "B": 39.375
+      },
+      "native_clearance_lower_mm": 1455.391,
+      "physical_clearance_lower_mm": 1458.846,
+      "tube_radius_upper_mm": 10.361,
+      "parked_s": {
+        "A": 30.675,
+        "B": 39.39
+      },
+      "policy": "local",
+      "trajectory_id": "ec20441e5e6b366e3892db6f84e68223ec84cebe037b07212e0069da81a5d3de",
+      "wait_s": {
+        "B": 0.0,
+        "A": 0.0
+      },
+      "reservation_overlap_s": 17.65,
+      "both_moving_on_bypasses_s": 17.645,
+      "fleet_parked_s": 39.39
+    },
+    {
+      "setting": "disjoint",
+      "order": "BA",
+      "native_dt_s": 0.025,
+      "physical_dt_s": 0.005,
+      "offer_s": 5.15,
+      "grant_s": {
+        "B": 5.15,
+        "A": 22.8
+      },
+      "release_s": {
+        "B": 22.8,
+        "A": 40.45
+      },
+      "completion_s": {
+        "B": 39.375,
+        "A": 48.3
+      },
+      "native_clearance_lower_mm": 1459.999,
+      "physical_clearance_lower_mm": 1459.999,
+      "tube_radius_upper_mm": 10.361,
+      "parked_s": {
+        "B": 39.39,
+        "A": 48.325
+      },
+      "policy": "global",
+      "trajectory_id": "c1a62fc0e0dd23935c4230883ec3a3d2555d59553cd61f2ef80b92953adfa165",
+      "wait_s": {
+        "B": 0.0,
+        "A": 17.65
+      },
+      "reservation_overlap_s": 0.0,
+      "both_moving_on_bypasses_s": 0.0,
+      "fleet_parked_s": 48.325
+    }
+  ]
+}

@@ -10,7 +10,7 @@ from scipy.spatial import ConvexHull
 
 
 HERE = Path(__file__).resolve().parent
-TRIAL = HERE.parents[1] / "bypass" / "trials.json.gz"
+TRIAL = HERE.parents[1] / "bypass" / "revised_aisles.json.gz"
 INK, TEAL, ORANGE = "#203643", "#00766d", "#9d4929"
 
 
@@ -72,21 +72,24 @@ def curve_panel(ax, pieces, radius):
         ax.plot(*quadratic(controls, t).T, color=TEAL, lw=2.2)
     joint = first[-1]
     ax.plot(*joint, "o", ms=4.2, mfc="white", mec=INK, zorder=5)
-    ax.annotate("Join", xy=joint, xytext=(.77,.25), color=INK,
+    ax.annotate("Join", xy=joint, xytext=(1.03,.25), color=INK,
                 arrowprops={"arrowstyle": "-", "color": INK, "lw": .7})
-    ax.annotate("Control", xy=first[1], xytext=(.63,-.15), color=ORANGE,
+    ax.annotate("Control", xy=first[1], xytext=(.92,-.15), color=ORANGE,
                 arrowprops={"arrowstyle": "-", "color": ORANGE, "lw": .7})
-    ax.text(.00, .90, "Inflated\nhulls", ha="left", va="center")
-    ax.annotate("", xy=(.47,.54), xytext=(.25,.78),
+    ax.text(.16, .90, "Inflated\nhulls", ha="left", va="center")
+    ax.annotate("", xy=(.67,.54), xytext=(.25,.78),
                 arrowprops={"arrowstyle": "-", "color": INK, "lw": .7})
-    ax.set(xlim=(-.28, 1.52), ylim=(-.28, 1.18), aspect="equal")
+    ax.set(xlim=(.05, 1.57), ylim=(-.28, 1.18), aspect="equal")
     ax.axis("off")
 
 
 def main():
     with gzip.open(TRIAL, "rt") as source:
-        geometry = json.load(source)["geometry"]
-    pieces = np.asarray(geometry["maneuver"][:2])
+        case, = [c for c in json.load(source)["layouts"] if c["name"] == "cross_reference"]
+    geometry = case["geometry"]
+    approach, first, second = geometry["maneuver"][:3]
+    assert len(approach) == 2 and approach[-1] == first[0]
+    pieces = np.asarray([first, second])
     radius = geometry["body_radius_m"] + geometry["tracking_allowance_m"]
     plt.rcParams.update({"font.family":"DejaVu Sans", "font.size":8.4,
                          "text.color":INK, "pdf.fonttype":42})

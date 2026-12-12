@@ -223,7 +223,7 @@ class DualSupervisor:
 class WheelIntegration:
     """Run the same two-wheeled tracking plants inside the native fleet's contact hook."""
 
-    def __init__(self, fleet, supervisor, dt, h, routes=ROUTES):
+    def __init__(self, fleet, supervisor, dt, h, routes=ROUTES, *, lateral_offset=LATERAL_OFFSET):
         self.routes = routes
         self.fleet, self.dt, self.h = fleet, dt, h
         self.profile = fleet.agvs[0].profile
@@ -233,8 +233,8 @@ class WheelIntegration:
         refs = [reference(r, s) for r, s in zip(fleet.agvs, self.last)]
         for n, (x, y, theta) in zip(self.routes, refs):
             p = Plant(
-                x - LATERAL_OFFSET * math.sin(theta),
-                y + LATERAL_OFFSET * math.cos(theta),
+                x - lateral_offset * math.sin(theta),
+                y + lateral_offset * math.cos(theta),
                 theta,
                 0.0,
                 0.0,
@@ -280,12 +280,12 @@ class WheelIntegration:
                 del r.get_render_pos
 
 
-def run(kernel, setting, order, dt, h):
+def run(kernel, setting, order, dt, h, *, supervisor_factory=DualSupervisor, lateral_offset=LATERAL_OFFSET):
     from control.StageTransitionControl import ControlMethod
 
     fleet = new_fleet(PATHS)
     patches, geometry = proposals(fleet, setting)
-    f = DualSupervisor(kernel, fleet, patches, geometry, order)
+    f = supervisor_factory(kernel, fleet, patches, geometry, order)
     fleet.set_control_method(ControlMethod.DEFAULT)
     fleet.net_supervisor = f
     trace = [[0.0, [native_state(r) for r in fleet.agvs]]]
@@ -300,7 +300,7 @@ def run(kernel, setting, order, dt, h):
             if (tick - parked) * dt >= DWELL - TOL:
                 offer = now
                 if h is not None:
-                    wheels = WheelIntegration(fleet, f, dt, h)
+                    wheels = WheelIntegration(fleet, f, dt, h, lateral_offset=lateral_offset)
                 f.pending.update(order)
                 f.emit(
                     "offer", order=list(order), native_poses=[native_state(r) for r in fleet.agvs]

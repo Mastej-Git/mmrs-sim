@@ -1,10 +1,10 @@
 # Dynamic Maneuver Reservations for Safe Online Path Reconfiguration in Multiple Mobile Robot Systems
 
-[Read the manuscript](paper/dynamic-maneuver-reservations.pdf) · [LaTeX source](paper/main.tex) · [All eight aisle settings](bypass/layouts.md)
+[Manuscript](paper/dynamic-maneuver-reservations.pdf) · [Supplement](paper/supplement.pdf) · [LaTeX source](paper/main.tex)
 
-The paper asks what a stopped robot must reserve before taking a local bypass. The opening three-robot figure distinguishes a neighbour that already holds a permission from one that could request a conflicting stage later. Section 2 illustrates the approach to a blocked sector and the linked Bézier arcs of a bypass. Section 3 compares eight single-offer layouts, two robots competing for the same cells and the effect of later requests on a waiting robot. In the shuttle study the same vehicles physically turn back and request a second passage. Changing the return length reduces the number of eligible overtakes under newest-first service from three to one. An intermediate route brings the return and the release into the same supervisor tick. Figure 5 shows which robot receives the cells when the controller processes the returning request before or after selection. [Two-request control](bypass/dual-bypass.md) · [Single later request](bypass/late-requests.md) · [Eight shuttle runs](bypass/recurring-requests.md) · [Same-tick comparison, 24 runs](bypass/cutoff-requests.md)
+A stopped robot requests one reservation for its rejoin stage, foreign stages crossed by its detour and the swept floor. Figure 3 shows all three components on one measured bypass. Figure 4 isolates a blocked rejoin with all 36 cells free. Figure 5 compares the local rule with an additional fleet-wide lock. The 64 single-offer trials include a nominal-route control for each supervisor; the locking study has 16 matched runs. [Revised aisle results](bypass/revised_aisles.md) · [Local versus global locking](bypass/local_global.md) · [Guard geometry](bypass/guard-requests.md)
 
-The revised simulator is the base of the guard experiment. In 16 runs we isolate a rejoin-stage guard that can block an otherwise free bypass. The native benchmark and three-circle replays distinguish the two earlier certified handovers from the moving corridor rewrite that actually occurs on the revised base. [Guard comparison](bypass/guard-requests.md) · [Native replay instructions](evidence/benchmarks/README.md) · [Next experiments and proofs](research-plan.md)
+Lean checks the recorded Banker orders and the archived three-circle permissions. In the native corridor the executor receives the revised horizon before motion. Its mixed-permission certificate gives 100 mm clearance beyond the two protected radii. Proofs for arbitrary grants, rewrites and delayed retirement remain open. [Corridor observation and proof](evidence/corridor-executor.md) · [Next experiments](research-plan.md)
 
 ## Reproduce the results
 
@@ -14,13 +14,13 @@ Run from the root of this PR checkout. The first command only needs Python's sta
 python3 docs/maneuver-reservations/bypass/review.py
 ~~~
 
-To execute the simulator comparisons again, pass a checkout of the exact simulator base. The review program uses the public executable version of the paper's allocation rules. It compares with the recorded reference-controller runs at every event and physical sample, allowing for the explicit change of controller provenance. The two robot controllers for path tracking are a different layer: the reported wheel integrations use Kanayama feedback. The simulator now constructs a smoothed reference. Comparing the connected Samson wheel controller on that reference is a planned experiment.
+To execute the simulator comparisons again, pass a checkout of the exact simulator base. The review program uses the public executable version of the paper's allocation rules. It compares with the recorded reference-controller runs at every event and physical sample, allowing for the explicit change of controller provenance. Wheel integrations use Kanayama feedback. The revised single-offer trials track the smoothed reference, while the locking trials track the supplied Bézier guide. The simulator now constructs a smoothed reference. Comparing the connected Samson wheel controller on that reference is a planned experiment.
 
 ~~~bash
 work=$(mktemp -d)
 git worktree add --detach "$work/simulator" 31d5c1541735beeec57b5bbb35cafcefd47428ab
 git worktree add --detach "$work/reference-simulator" 3a345497fcec3e435fb3a0a84a4f02225c8d2054
-uv run --frozen python docs/maneuver-reservations/bypass/review.py --regenerate "$work/simulator" --guard-simulator "$work/reference-simulator"
+uv run --frozen python docs/maneuver-reservations/bypass/review.py --regenerate "$work/simulator" --reference-simulator "$work/reference-simulator"
 ~~~
 
 The seven-robot recovery uses the same pinned simulator. Its independent checker reads the saved time series and requires only the standard library. [Recovery experiment](recovery/partial_recovery.py) · [Tracking model, wheel limits and assumptions](bypass/tracking.md)
@@ -32,7 +32,7 @@ The PR's primary Lean project checks the archived 40 mm allowance regression. Th
 ~~~bash
 (cd verification/lean && lake build && lake env lean Axioms.lean)
 cert=$(mktemp -d)
-(cd docs/maneuver-reservations/bypass && lean +leanprover/lean4:v4.28.0 -o "$cert/PublicBankerOrders.olean" PublicBankerOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 DualBypassOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 LateRequestOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 RecurringRequestOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 CutoffRequestOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 GuardRequestOrders.lean)
+(cd docs/maneuver-reservations/bypass && lean +leanprover/lean4:v4.28.0 -o "$cert/PublicBankerOrders.olean" PublicBankerOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 DualBypassOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 LateRequestOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 RecurringRequestOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 CutoffRequestOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 GuardRequestOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 local_global_orders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 RevisedAisleOrders.lean)
 lean +leanprover/lean4:v4.28.0 docs/maneuver-reservations/bypass/BypassQueue.lean
 lean +leanprover/lean4:v4.28.0 docs/maneuver-reservations/bypass/EligibleService.lean
 (cd docs/maneuver-reservations/evidence/lean && lake build && lake env lean ../PermitClearances.lean)
@@ -41,18 +41,21 @@ uv run --frozen python verification/lean/scripts/check_exports.py --kernel-repla
 
 The exporter has a separate strict byte-identity mode. On the tested ARM64 host, two three-circle exports differed in binary64 values from the stored files. The fresh inputs from the pre-smoothing simulator reproduced both event ticks and proved all six pairwise separation checks and all six clearance bounds for that fixture. The historical bounds use their own stored fixture. The [Lean guide](../../verification/lean/README.md) describes the two validation modes. General preservation by arbitrary grants and route changes, including every instruction still executable by a moving vehicle, remains open. [Executor-contract issue](https://github.com/Mastej-Git/mmrs-sim/issues/75)
 
+The additional queue theory covers conditional waiting bounds and resource-level counterexamples. [Queue development](liveness/README.md)
+
 ## Rebuild the paper
 
 The checked-in vector figures allow a TeX-only rebuild. From the companion's `paper` directory run the following command.
 
 ~~~bash
 latexmk -pdf -interaction=nonstopmode -halt-on-error -jobname=dynamic-maneuver-reservations main.tex
+latexmk -pdf -interaction=nonstopmode -halt-on-error supplement.tex
 ~~~
 
-To regenerate the six manuscript figures and the eight-row layout table, run the following from the PR root after the trace checks. Each plot reads archived measurements or verified geometric constructions.
+To regenerate the five manuscript figures, the comparison table and the supplementary figures, run the following from the PR root after the trace checks. Each plot reads archived measurements or verified geometric constructions.
 
 ~~~bash
-for figure in local-detour sector-and-bypass reservation-cover layout-comparison reservation-decisions waiting-request return-opportunity reconnect-guard; do
+for figure in local-detour sector-and-bypass reservation-cover guard-reflection local-global revised-aisles layout-comparison reservation-decisions waiting-request return-opportunity reconnect-guard; do
   uv run --frozen python "docs/maneuver-reservations/paper/figures/$figure.py"
 done
 ~~~

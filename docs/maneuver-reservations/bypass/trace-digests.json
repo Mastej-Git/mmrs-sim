@@ -50,6 +50,16 @@
       "json_sha256": "b09cbd41cbdce846d68aba7eadcbdf75802a29d16d6b1d01c2db94ccccce4e20",
       "gzip_sha256": "95ce4af7040d45bbe15dde688095edbeab32dc8316615f2cdbc938af96752e1d",
       "gzip_level": 8
+    },
+    "bypass/local_global.json.gz": {
+      "json_sha256": "ae78c869a203106460f5c6f46177e44cc46ddd1566c984fbaeb6408b1aa97f31",
+      "gzip_sha256": "70477ae2821c7d83a27929fb37ea51371de07aad5ccb8407bf1c22d2d46395e2",
+      "gzip_level": 8
+    },
+    "bypass/revised_aisles.json.gz": {
+      "json_sha256": "426366da3f28c8cb78b20e403be559fcb586a4bc58a76bfa585eacdcaf90f422",
+      "gzip_sha256": "581125cf5f19f107e24529f21139798bafc26ada7d6a2ec31c13678a5c4ec064",
+      "gzip_level": 6
     }
   }
 }

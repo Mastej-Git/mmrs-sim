@@ -4,6 +4,8 @@ This package models the firing rules in `MMRSNet` and the foreign-horizon loop i
 
 The [maneuver-reservation manuscript and experiments](../../docs/maneuver-reservations/README.md) compare whole-bypass and incremental admissions and report the certified margins for both three-circle fixtures.
 
+On the reference-smoothing simulator at commit `3a34549`, the native corridor rewrites at 6.05 s. The four corridor theorems certify 100 mm extra clearance for every combination of outgoing and incoming permissions, with 275 mm protected radius per vehicle. The trace records both the supervisor and executor through the first physical step of each vehicle. [Corridor evidence, scope and replay](../../docs/maneuver-reservations/evidence/corridor-executor.md)
+
 ## Reproduce
 
 The package pins Lean 4.28.0 and uses its standard library. From the repository root:

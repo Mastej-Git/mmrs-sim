@@ -1,0 +1,23 @@
+\section{Handover in motion}\label{sec:certification}
+
+During delivery of a new instruction a vehicle may still act on the old one. Let $E_i^-$ and $E_i^+$ be the inflated sweeps of the two permissions, each extending from the vehicle's current position to its permitted limit. If these cover everything still executable, a sufficient test for the handover is
+\begin{equation}
+ (E_i^-\cup E_i^+)\cap(E_j^-\cup E_j^+)=\varnothing\qquad(i\ne j).
+ \label{eq:mixed-permits}
+\end{equation}
+Its four combinations include the case in which one vehicle has accepted the new instruction and its neighbour still follows the old one. In a resource implementation the supervisor must protect all still-executable modes on a common resource model until the old commands expire.
+
+For quadratic Bézier segments the Lean checker restricts both paths to their permitted parameter intervals. A sufficient certificate for a pair of restricted control polygons with vertices $u_k,v_k$ is a rational unit direction $d$ such that
+\begin{equation}
+ \max_k d\cdot u_k+r_i+\varepsilon
+ < \min_k d\cdot v_k-r_j-\varepsilon .
+ \label{eq:projected-gap}
+\end{equation}
+Every point of a Bézier segment projects between its extreme projected controls~\cite{kielas2022bernstein}. Thus~\eqref{eq:projected-gap} separates the closed sweeps, including their boundaries. Subdivision permits different directions on different subarcs. The soundness theorem turns a successful check of every pair into~\eqref{eq:mixed-permits}. The extraction of all still-executable permissions from a running controller is a further obligation.
+\paragraph{Two recorded decisions on three circles.}
+In the archived three-circle regression, R0 first replaced part of its route at 3.55\,s. At 3.95\,s, it acquired the first new group of resources on that route. Lean~4 checked~\eqref{eq:mixed-permits} for all three pairs of robots at each decision, over the complete exported intervals. With each body radius enlarged by the full 40\,mm tracking allowance, the smallest certified gaps were 11\,mm at the rewrite and 36\,mm at the grant. These statements allow either robot in a pair to occupy any position permitted by either instruction. The earlier geometry in Fig.~\ref{fig:local-detour} also has certificates at its own event times (Supplementary Table~S4). On the present stock three-circle layout no rewrite occurred.
+
+\paragraph{A moving change on the revised simulator.}
+In a two-robot corridor the incremental supervisor accepted one bypass while R0 was moving at 1.00\,m/s. The last robot arrived at 24.20\,s with the bypass and at 28.45\,s on the nominal routes. There was no later acquisition. To identify which permission applied at the rewrite, we recorded the route, coordinate and travel limit on both sides of the commit, after the next supervisor update and at the first vehicle steps.
+
+At 6.05\,s the new supervisor permitted R0 to reach the end of its revised route. The executor briefly paired that route with its previous travel limit of 7.387\,m. The sequential simulator published the updated limits before advancing either robot. R1's permission was unchanged. For the exported corridor intervals, Lean checked every old/new pairing with an additional 100\,mm of clearance beyond both 275\,mm protected radii (250\,mm body plus 25\,mm tracking allowance per robot). This is a conservative lower bound on permission clearance at that event. A delayed command, or motion on a smoothed curve outside the certified interval, would require a corresponding enlargement or a separate proof of containment.

@@ -7,5 +7,5 @@ name = "MMRS"
 roots = [
     "MMRS", "FixedNet", "Crossroads8", "HorizonTransport", "CirclesExport",
     "TransportCases", "PermitGeometry", "GeometryCases", "ThreeCirclesPermits",
-    "CurrentPermitClearances"
+    "CurrentPermitClearances", "SubdividedPermits", "CorridorHandover"
 ]

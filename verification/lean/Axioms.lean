@@ -18,3 +18,7 @@ import MMRS
 #print axioms CurrentPermitClearances.grant01_mm
 #print axioms CurrentPermitClearances.grant02_mm
 #print axioms CurrentPermitClearances.grant12_mm
+#print axioms CorridorHandover.old0_old1
+#print axioms CorridorHandover.old0_new1
+#print axioms CorridorHandover.new0_old1
+#print axioms CorridorHandover.new0_new1

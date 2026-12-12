@@ -36,12 +36,13 @@
 \end{center}
 
 \begin{abstract}
-A mobile robot waiting for a crossing may have room to drive around it. Which parts of the floor must it reserve before it leaves its route? We give the stopped robot one reservation for the stages it could enter, the cells its body will sweep and the resources it needs to rejoin. Under a bound on tracking error this rule preserves separation. A Banker test retains a continuation to the goals under finite-execution assumptions. In eight layouts on the pre-smoothing simulator, the proposed supervisor admitted all eight supplied bypasses and the incremental supervisor admitted six. On the revised simulator, a neighbour blocked reconnection even though all 36 requested cells were free. Reflecting its detour away from the rejoin stage allowed immediate departure. At two recorded three-robot handovers, Lean~4 verified separation for every combination of old and new permissions. In a wheel-level test, braking at a tracking alarm overran the reservation. Checking the stopping path before issuing motion kept the robot inside.
+A stopped robot may have a clear detour around a crossing yet lack permission to return to its route. We give it one reservation for the rejoin stage, foreign stages reached by the detour and the cells swept by its body. With bounded tracking error, exclusive ownership keeps robot bodies separated. A Banker test preserves a continuation to the goals under finite-execution assumptions. In a three-shuttle experiment all 36 bypass cells were free, but another shuttle held the rejoin stage. Reflecting that shuttle's detour allowed immediate departure. On disjoint bypasses two robots travelled together for 17.64\,s under local reservations. A fleet-wide lock removed that concurrency. On shared floor both rules gave identical trajectories. In eight matched workstation layouts, the proposed supervisor admitted eight offers and an incremental supervisor admitted six. The additional admissions did not shorten fleet completion. Separate Lean~4 certificates quantify the clearance of old and new permissions at recorded moving handovers.
 \end{abstract}
 
 \input{introduction}
 \input{original-method}
 \input{experiments}
+\input{handover}
 \input{conclusion}
 
 \begingroup
