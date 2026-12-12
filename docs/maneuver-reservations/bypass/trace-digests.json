@@ -35,6 +35,11 @@
       "json_sha256": "669e6c7056026d9edd4f34e86104c7cd5854d29d8f5079ae9719f601b70bc3a8",
       "gzip_sha256": "a27c14dc0b5973d05b9b5ccfeeff3b5114db1fb2797dd7219bbd8f0e8aedaaa8",
       "gzip_level": 8
+    },
+    "bypass/recurring_requests.json.gz": {
+      "json_sha256": "6d6370d8757b8bed56c133c95df2cd9094239a208a909b9887643fa9e653d81e",
+      "gzip_sha256": "22be550fae3ecced0903b76b44500ef17319c2c5007a9026fbf1c6bdb185573d",
+      "gzip_level": 8
     }
   }
 }

@@ -127,4 +127,64 @@ theorem finite_overtakes (count : Nat) :
     simpa [finiteStream, hn] using hstream n (Nat.le_of_lt hn)
   · simpa [finiteStream] using hstream count (Nat.le_refl count)
 
+/-- A service interval starts when its owner obtains the contested bundle. At its
+end the owner releases the bundle, and the continuously eligible B is waiting.
+One other robot can offer a fresh job during this interval. Both times below are
+measured from the interval start. Readiness includes eligibility for all the
+resources at the release. A same-tick arrival may be processed on either side of
+the grant decision. -/
+inductive ReceiptOrder where
+  | beforeChoice | afterChoice
+
+def ReceiptOrder.inTime (order : ReceiptOrder) (ready hold : Nat) : Bool :=
+  match order with
+  | .beforeChoice => decide (ready ≤ hold)
+  | .afterChoice => decide (ready < hold)
+
+/-- Inputs describe the successive intervals *if the alternating schedule has
+continued*. A/C may reuse their identities; each new job has its own ticket.
+After the first missed cutoff, this model makes no physical prediction. -/
+def returningTickets (order : ReceiptOrder) (ready hold : Nat → Nat) (i : Nat) : List Ticket :=
+  if order.inTime (ready i) (hold i) then [.later i] else []
+
+/-- After any unbroken prefix of overtakes, the release selects the fresh ticket
+exactly when it meets the cutoff. Otherwise B is the only candidate. -/
+theorem timed_release (order : ReceiptOrder) (ready hold : Nat → Nat) (n : Nat)
+    (earlier : ∀ i, i < n → order.inTime (ready i) (hold i) = true) :
+    contenders .newestFirst [.waiting] (returningTickets order ready hold) n =
+      (if order.inTime (ready n) (hold n) then [.later n, .waiting] else [.waiting]) := by
+  rw [newest_retains Ticket.waiting (returningTickets order ready hold) n (fun i hi => by
+    simp [returningTickets, earlier i hi])]
+  simp only [returningTickets]
+  split <;> rfl
+
+theorem timed_starvation_iff (order : ReceiptOrder) (ready hold : Nat → Nat) :
+    (∀ n, (contenders .newestFirst [.waiting] (returningTickets order ready hold) n).head? ≠
+          some .waiting) ↔ ∀ n, order.inTime (ready n) (hold n) = true := by
+  constructor
+  · intro never n
+    induction n using Nat.strongRecOn with
+    | ind n ih =>
+      have atRelease := timed_release order ready hold n ih
+      cases h : order.inTime (ready n) (hold n) with
+      | false => exact False.elim (never n (by simp [atRelease, h]))
+      | true => rfl
+  · intro allInTime n
+    simp [timed_release order ready hold n (fun i _ => allInTime i), allInTime n]
+
+/-- With positive service durations, arbitrarily many such releases also occupy
+arbitrarily many elapsed ticks. -/
+def elapsedTicks (hold : Nat → Nat) : Nat → Nat
+  | 0 => 0
+  | n + 1 => elapsedTicks hold n + hold n
+
+theorem elapsed_at_least (hold : Nat → Nat) (positive : ∀ i, 0 < hold i) (n : Nat) :
+    n ≤ elapsedTicks hold n := by
+  induction n with
+  | zero => exact Nat.zero_le _
+  | succ n ih =>
+    simp only [elapsedTicks]
+    have := positive n
+    omega
+
 end BypassQueue

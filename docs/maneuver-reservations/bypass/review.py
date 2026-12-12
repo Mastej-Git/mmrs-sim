@@ -85,6 +85,7 @@ def audit(work):
     for verifier, summary, name in (
         ("verify_dual_bypass.py", "verified-dual-bypass.json", "DualBypassOrders.lean"),
         ("verify_late_requests.py", "verified-late-requests.json", "LateRequestOrders.lean"),
+        ("verify_recurring_requests.py", "verified-recurring-requests.json", "RecurringRequestOrders.lean"),
     ):
         cert = work / name
         observed = subprocess.check_output(
@@ -120,6 +121,7 @@ def regenerate(checkout, work, model):
         ("bypass/layouts", "bypass/layouts.py", [checkout, model]),
         ("bypass/dual_bypass", "bypass/dual_bypass.py", [checkout, model]),
         ("bypass/late_requests", "bypass/late_requests.py", [checkout, model]),
+        ("bypass/recurring_requests", "bypass/recurring_requests.py", [checkout, model]),
         ("bypass/tracking", "bypass/tracking.py", [checkout, "--source", work / "trials.json.gz"]),
         ("recovery/results", "recovery/partial_recovery.py", [checkout]),
     ]
@@ -127,9 +129,10 @@ def regenerate(checkout, work, model):
         fresh = work / (Path(stem).name + ".json.gz")
         subprocess.run([sys.executable, "-B", driver, *positional, "--output", fresh],
                        cwd=COMPANION, env=env, check=True, stdout=subprocess.DEVNULL)
-        tagged = driver in {"bypass/experiment.py", "bypass/live_tracking.py",
-                            "bypass/layouts.py", "bypass/dual_bypass.py", "bypass/late_requests.py"}
-        public_measurement = driver in {"bypass/dual_bypass.py", "bypass/late_requests.py"}
+        public_measurement = driver in {"bypass/dual_bypass.py", "bypass/late_requests.py",
+                                        "bypass/recurring_requests.py"}
+        tagged = public_measurement or driver in {"bypass/experiment.py", "bypass/live_tracking.py",
+                                                   "bypass/layouts.py"}
         record = MANIFEST["records"][stem + ".json.gz"]
         if tagged and (model == "paper") != public_measurement:
             # Compare every original byte except the identifier of the equivalent implementation.

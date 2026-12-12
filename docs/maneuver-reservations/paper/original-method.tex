@@ -105,7 +105,12 @@ Consider requests competing for one exclusive bundle of cells. At each service o
 \begin{proof}
 Under oldest-first service a new arrival joins behind the waiting request. Every grant before its own removes one predecessor. For newest-first service, let one new request arrive before each release. Grant it the bundle and let it finish before the next release. At every choice the original request is still waiting and the newcomer is eligible.
 \end{proof}
-The bound counts grants. A bound in seconds would also need a bound on the time until the cells and other required resources become available.
+Can the same two robots repeatedly pass a third? Suppose each grant leaves only B waiting and B remains eligible at release. One other robot may return with a fresh request that would also pass admission. Measure from the start of the $n$th holding interval. The quantity $h_n$ is the duration in ticks and $r_n$ is the time to the fresh request (infinite if none arrives). If arrivals on the release tick enter the queue before the decision, newest-first passes over B once more exactly when
+\begin{equation}
+  r_n\leq h_n.
+  \label{eq:return-window}
+\end{equation}
+At the first missed cutoff, B is the sole candidate. If the grant precedes same-tick arrivals, the inequality is strict. Lean~4 checks both conventions. A physical cycle can sustain the alternating schedule only while the returning robots continue to meet this cutoff.
 
 \subsection{What a handover certificate checks}\label{sec:certification}
 

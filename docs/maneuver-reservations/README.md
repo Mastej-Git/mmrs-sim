@@ -2,7 +2,7 @@
 
 [Read the manuscript](paper/dynamic-maneuver-reservations.pdf) · [LaTeX source](paper/main.tex) · [All eight aisle settings](bypass/layouts.md)
 
-The paper asks what a stopped robot must reserve before taking a local bypass. The opening three-robot figure distinguishes a neighbour that already holds a permission from one that could request a conflicting stage later. Section 2 illustrates the approach to a blocked sector and the linked Bézier arcs of a bypass. Section 3 compares eight single-offer layouts, two robots competing for the same cells, and a third robot requesting those cells while another is waiting. With wheel-limited tracking, serving the newer request first moved the waiting robot’s arrival from 57.00 to 81.10 s. All three robots parked in every run. Proposition 2.7 distinguishes that finite delay from starvation under recurring arrivals. [Two-request control](bypass/dual-bypass.md) · [Three-request setup and all 16 runs](bypass/late-requests.md)
+The paper asks what a stopped robot must reserve before taking a local bypass. The opening three-robot figure distinguishes a neighbour that already holds a permission from one that could request a conflicting stage later. Section 2 illustrates the approach to a blocked sector and the linked Bézier arcs of a bypass. Section 3 compares eight single-offer layouts, two robots competing for the same cells and the effect of later requests on a waiting robot. In the shuttle study the same vehicles physically turn back and request a second passage. Changing the return length reduces the number of eligible overtakes under newest-first service from three to one. Figure 5 shows the measured return relative to the next release. [Two-request control](bypass/dual-bypass.md) · [Single later request](bypass/late-requests.md) · [Eight shuttle runs](bypass/recurring-requests.md)
 
 ## Reproduce the results
 
@@ -24,12 +24,12 @@ The seven-robot recovery uses the same pinned simulator. Its independent checker
 
 ## Recheck the proofs
 
-The PR's primary Lean project checks the current 40 mm allowance regression. The companion retains the historical exports for the 20 mm allowance case in the opening figure. Their coordinates, times and margin certificates belong to their respective fixtures. The finite Banker certificates share a standard-library checker. The separate queue proof covers oldest-first service, arbitrarily many overtakes, and an infinite stream of new requests.
+The PR's primary Lean project checks the current 40 mm allowance regression. The companion retains the historical exports for the 20 mm allowance case in the opening figure. Their coordinates, times and margin certificates belong to their respective fixtures. The finite Banker certificates share a standard-library checker. The queue proof also covers timed returns. Fresh requests can keep a continuously eligible robot waiting only if the returning contenders keep meeting their release deadlines in the alternating schedule.
 
 ~~~bash
 (cd verification/lean && lake build && lake env lean Axioms.lean)
 cert=$(mktemp -d)
-(cd docs/maneuver-reservations/bypass && lean +leanprover/lean4:v4.28.0 -o "$cert/PublicBankerOrders.olean" PublicBankerOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 DualBypassOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 LateRequestOrders.lean)
+(cd docs/maneuver-reservations/bypass && lean +leanprover/lean4:v4.28.0 -o "$cert/PublicBankerOrders.olean" PublicBankerOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 DualBypassOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 LateRequestOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 RecurringRequestOrders.lean)
 lean +leanprover/lean4:v4.28.0 docs/maneuver-reservations/bypass/BypassQueue.lean
 (cd docs/maneuver-reservations/evidence/lean && lake build && lake env lean ../PermitClearances.lean)
 uv run --frozen python verification/lean/scripts/check_exports.py --kernel-replay
@@ -48,7 +48,7 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error -jobname=dynamic-maneuver-r
 To regenerate the five manuscript figures and the eight-row layout table, run the following from the PR root after the trace checks. Each plot reads archived measurements or verified geometric constructions.
 
 ~~~bash
-for figure in local-detour sector-and-bypass reservation-cover layout-comparison reservation-decisions waiting-request; do
+for figure in local-detour sector-and-bypass reservation-cover layout-comparison reservation-decisions waiting-request return-opportunity; do
   uv run --frozen python "docs/maneuver-reservations/paper/figures/$figure.py"
 done
 ~~~

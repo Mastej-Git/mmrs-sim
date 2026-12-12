@@ -17,6 +17,7 @@ Setting & Factors & Coverage\\
 Aisle layouts & Crossing position, reconnect stage, bend direction and supervisor & 8 settings, 80 ideal and 32 wheel runs\\
 Competing bypasses & Shared or disjoint cells, request order and motion model & 16 runs, 50/10 and 25/5\\
 Later request & Third robot requests during B's wait or after its grant, oldest or newest eligible request first & 16 runs, 50/10 and 25/5\\
+Shuttle returns & Two jobs each for A and C, one for B. Short or long U-turns, oldest or newest eligible request first & 8 wheel runs, 50/10 and 25/5\\
 Reference crossing & Nominal, supplied, matched-stop and delayed offers & 6 policies, 50 and 25\\
 Live wheel control & Entry offset, yaw limit and braking rule & 11 conditions, 50/10 and 25/5\\
 Wheel replays & Four policies, entry offset, yaw limit and tracking monitor & 10 conditions per policy, 50/10, 50/5 and 25/5\\
@@ -31,6 +32,9 @@ The constructed aisle layouts use disc robots of radius 170\,mm, a 50\,mm tracki
 
 \subsection{Who may take the bypass?}\label{sec:admission-cost}
 
+With a single offer, the fixed plant admitted the bypass in all eight layouts and the incremental supervisor admitted it in six (Table~\ref{tab:aisles}). In both refusals the neighbour already held a resource required by the new route. The duration of that claim matters too. Moving one stage boundary beyond the crossing shortened the fixed-plant run by $2.25$\,s on identical paths (Fig.~\ref{fig:reservation-decisions}c).
+
+\input{layout-results}
 The two bypasses in Fig.~\ref{fig:reservation-decisions}a share half a metre of path and eight floor cells. Whichever request came first passed the Banker check. The second robot waited at its workstation until the first rejoined, then obtained the cells and finished. B's route continues two metres farther. Giving B first access lets it travel that extra distance while A uses the bypass (panel b). With disjoint bypasses both requests were granted together. Table~\ref{tab:two-bypasses} gives the completion times. Across the eight wheel-limited runs the bodies remained at least $1.045$\,m apart edge to edge, including between wheel updates.
 
 \begin{figure}[!htb]
@@ -55,23 +59,27 @@ Wheel-limited & 25/5 & 57.040 & 48.325 & 39.390\\
 \end{tabular}
 \end{table}
 
-With a single offer, the fixed plant admitted the bypass in all eight layouts and the incremental supervisor admitted it in six (Table~\ref{tab:aisles}). In both refusals the neighbour already held a resource required by the new route. The duration of that claim matters too. Moving one stage boundary beyond the crossing shortened the fixed-plant run by $2.25$\,s on identical paths (panel c).
-
-\input{layout-results}
 \FloatBarrier
 
 \subsection{Can a later request overtake a waiting robot?}\label{sec:waiting-request}
 
 A third robot, C, requests the same eight cells while A holds them and B is waiting (Fig.~\ref{fig:waiting-request}a). At A's release, B and C could each pass the Banker test. At 50/10\,ms, B parked at $57.00$\,s with oldest-first service and $81.10$\,s with newest-first service (panel b). Waiting for admission accounted for the full $24.10$\,s difference ($24.075$\,s at 25/5\,ms). Moving C's request until after B had its grant made the trajectories identical under both rules. All three robots reached their goals in all 16 runs. The wheel-limited trajectories maintained at least $165$\,mm of body clearance, including between updates.
 
+A separate shuttle layout lets the same robots return with new jobs. A and C each make an outward passage, drive a U-turn on their own aisle and stop before requesting the shared floor again. B has one job. All five passages use ten common cells. Lengthening each straight leg of the U-turn from $0.15$ to $3.30$\,m changes the return time while preserving the curves through the shared cells (panel c).
+
 \begin{figure}[!htb]
-\centering\includegraphics[width=\linewidth]{figures/waiting-request.pdf}
-\caption{(a) The three proposed curves and the eight cells in all three reservations. (b) Bars show ownership of the shared cells at 50/10\,ms. The triangle marks C's request and the diamond marks B's stop at its goal. The short gap after B's bar occurs because C also needs the stage B occupies just after rejoining.}
+\centering
+\includegraphics[width=\linewidth]{figures/waiting-request.pdf}
+\includegraphics[width=\linewidth]{figures/return-opportunity.pdf}
+\caption{One later request (a,b) and repeated shuttle jobs (c,d), at 50/10\,ms. Shading in (a) marks the eight cells in all three reservations. In (b) bars show cell ownership, triangles mark C's request and diamonds mark B's goal. In (c) A's release and next request are at different stops. In (d) zero marks C's first release under newest-first service.}
 \label{fig:waiting-request}
 \end{figure}
 
-One new request can pass B once. Indefinite postponement requires further arrivals. Proposition~\ref{prop:service} gives a schedule in which every holder releases the cells and B is still passed over at every release. Each simulated robot submitted one persistent request.
+Equation~\eqref{eq:return-window} predicts which release B can obtain. With newest-first service, A returned $17.80$\,s before C's release on the short circuit and $9.60$\,s after it on the long circuit (panel d). The shorter circuit allowed three later requests ahead of B. The longer allowed just one. B parked at $147.84$ and $86.14$\,s respectively. Oldest-first let B park at $59.24$\,s in either layout. On the long circuit that earlier individual arrival cost the fleet $7.70$\,s in total completion time. All eight wheel-limited runs finished, with at least $257$\,mm of body clearance throughout. Both clocks gave the same grant orders.
 
+
+
+\FloatBarrier
 \subsection{Can the robot stop inside its reservation?}\label{sec:physical-tracking}
 
 On the reference crossing the wheels stopped 50\,ms after the reference reached the rejoin. The measured stop lay $5.13$\,mm from the specified point. Tighter steering exposed a different outcome (Fig.~\ref{fig:reservation-decisions}d). At a yaw limit of $0.30$\,rad/s, braking at the tracking alarm left the centre $51.25$\,mm from the curve, outside the $50$\,mm allowance. Checking the next command and its braking path before issuing it left the centre $44.00$\,mm from the curve at rest. The robot retained its reservation and the maneuver remained unfinished.
