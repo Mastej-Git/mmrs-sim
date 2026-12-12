@@ -82,15 +82,19 @@ def audit(work):
         if json.loads(observed) != json.loads((COMPANION / expected).read_bytes()):
             raise ValueError(f"{source}: result differs from {expected}")
         print(f"Verified {expected}", flush=True)
-    dual_cert = work / "DualBypassOrders.lean"
-    dual_result = subprocess.check_output(
-        [sys.executable, "-B", HERE / "verify_dual_bypass.py", "--lean", dual_cert], cwd=COMPANION
-    )
-    if json.loads(dual_result) != json.loads((HERE / "verified-dual-bypass.json").read_bytes()):
-        raise ValueError("The two-bypass audit differs from the publication")
-    if dual_cert.read_bytes() != (HERE / dual_cert.name).read_bytes():
-        raise ValueError("The two-bypass Banker orders differ from their export")
-    print("Verified both request orders and regenerated the finite Banker certificate", flush=True)
+    for verifier, summary, name in (
+        ("verify_dual_bypass.py", "verified-dual-bypass.json", "DualBypassOrders.lean"),
+        ("verify_late_requests.py", "verified-late-requests.json", "LateRequestOrders.lean"),
+    ):
+        cert = work / name
+        observed = subprocess.check_output(
+            [sys.executable, "-B", HERE / verifier, "--lean", cert], cwd=COMPANION
+        )
+        if json.loads(observed) != json.loads((HERE / summary).read_bytes()):
+            raise ValueError(f"{verifier}: result differs from {summary}")
+        if cert.read_bytes() != (HERE / name).read_bytes():
+            raise ValueError(f"{verifier}: regenerated {name} differs from the publication")
+        print(f"Verified {summary} and regenerated {name}", flush=True)
     subprocess.run([sys.executable, "-B", "recovery/check_recovery.py"], cwd=COMPANION, check=True)
     for name, result in (("StoppedBypass", "trials"), ("LayoutOrders", "layouts")):
         path = work / f"{name}.lean"
@@ -115,6 +119,7 @@ def regenerate(checkout, work, model):
         ("bypass/live", "bypass/live_tracking.py", [checkout, model]),
         ("bypass/layouts", "bypass/layouts.py", [checkout, model]),
         ("bypass/dual_bypass", "bypass/dual_bypass.py", [checkout, model]),
+        ("bypass/late_requests", "bypass/late_requests.py", [checkout, model]),
         ("bypass/tracking", "bypass/tracking.py", [checkout, "--source", work / "trials.json.gz"]),
         ("recovery/results", "recovery/partial_recovery.py", [checkout]),
     ]
@@ -123,8 +128,8 @@ def regenerate(checkout, work, model):
         subprocess.run([sys.executable, "-B", driver, *positional, "--output", fresh],
                        cwd=COMPANION, env=env, check=True, stdout=subprocess.DEVNULL)
         tagged = driver in {"bypass/experiment.py", "bypass/live_tracking.py",
-                            "bypass/layouts.py", "bypass/dual_bypass.py"}
-        public_measurement = driver == "bypass/dual_bypass.py"
+                            "bypass/layouts.py", "bypass/dual_bypass.py", "bypass/late_requests.py"}
+        public_measurement = driver in {"bypass/dual_bypass.py", "bypass/late_requests.py"}
         record = MANIFEST["records"][stem + ".json.gz"]
         if tagged and (model == "paper") != public_measurement:
             # Compare every original byte except the identifier of the equivalent implementation.

@@ -4,8 +4,8 @@ import argparse
 import gzip
 import json
 from fractions import Fraction
-from itertools import pairwise, product
-from math import ceil, floor, inf
+from itertools import combinations, pairwise, product
+from math import atan2, ceil, cos, floor, inf, sin
 from pathlib import Path
 from textwrap import wrap
 
@@ -22,7 +22,7 @@ from verify import (
     trajectory_box,
     valid_orders,
 )
-from verify_tracking import TOL, box_gap, on_path, planar, step_bounds
+from verify_tracking import TOL, angle, box_gap, on_path, planar, step_bounds
 
 HERE = Path(__file__).resolve().parent
 NAMES = ("A", "B")
@@ -39,7 +39,10 @@ def outward_cells(pieces, pitch, radius, depth, scale):
     cells = set()
     for b in outward_boxes_m(pieces, depth, scale):
         axes = [
-            range(ceil((b[j] - radius) / pitch) - 1, floor((b[j + 2] + radius) / pitch) + 1)
+            range(
+                ceil((b[j] - radius) / pitch) - 1,
+                floor((b[j + 2] + radius) / pitch) + 1,
+            )
             for j in (0, 1)
         ]
         for col, row in product(*axes):
@@ -57,7 +60,11 @@ def safe_holders(covers):
     return owners
 
 
-def encode_orders(runs):
+def encode_orders(
+    runs,
+    namespace="DualBypassOrders",
+    provenance="the two-bypass event logs by verify_dual_bypass.py",
+):
     frames = {}
     refs = []
     for run in runs:
@@ -68,12 +75,12 @@ def encode_orders(runs):
     require(refs, "no Banker event snapshots")
     indices = "\n".join("  " + s for s in wrap(", ".join(map(str, refs)), width=95))
     return (
-        """import PublicBankerOrders
+        f"""import PublicBankerOrders
 
-/-! Generated from the two-bypass event logs by verify_dual_bypass.py.
+/-! Generated from {provenance}.
 Each index is one recorded event. Equal ownership, claim and order records
 share one frame. The imported predicate checks the Banker release order. -/
-namespace DualBypassOrders
+namespace {namespace}
 open PublicBankerOrders
 
 def frames : List Frame := [
@@ -92,8 +99,8 @@ theorem every_event {i : Nat} (hi : i ∈ records) :
   exact ⟨frames[i], List.getElem?_eq_getElem within,
     of_decide_eq_true ((List.all_eq_true.mp valid_orders) _ (List.getElem_mem within))⟩
 
-end DualBypassOrders
 """
+        + f"end {namespace}\n"
     )
 
 
@@ -110,14 +117,19 @@ def owned_indices(geometry, robot, state, installed):
 
 def native_motion(geometry, trace, dt, starts, markings, radius):
     lo, hi = inf, inf
-    headings = [r[2] for r in trace[0][1]]
-    require(abs(headings[0]) < TOL and abs(headings[1]) < TOL, "wrong initial direction")
+    names = tuple(geometry["nominal"])
+    for r, pose in zip(names, trace[0][1], strict=True):
+        a, b = geometry["nominal"][r][0][:2]
+        require(
+            abs(angle(pose[2] - atan2(b[1] - a[1], b[0] - a[0]))) < TOL,
+            "wrong initial direction",
+        )
     for (t, before), (tn, after) in pairwise(trace):
         require(abs(tn - t - dt) < TOL, "nonuniform native clock")
         if t in markings:
             state = markings[t]
         boxes = []
-        for i, robot in enumerate(NAMES):
+        for i, robot in enumerate(names):
             installed = t >= starts[robot]
             route = (geometry["revised"] if installed else geometry["nominal"])[robot]
             p, q = before[i], after[i]
@@ -164,8 +176,11 @@ def native_motion(geometry, trace, dt, starts, markings, radius):
                         "parked outside owned stage",
                     )
             boxes.append(trajectory_box(route, (j, u), (k, v)))
-        lo = min(lo, bounding_distance_tube(boxes, radius, (t, tn)))
-        hi = min(hi, planar(after[0], after[1]) - 2 * radius)
+        lo = min(
+            lo,
+            *(bounding_distance_tube(pair, radius, (t, tn)) for pair in combinations(boxes, 2)),
+        )
+        hi = min(hi, *(planar(a, b) - 2 * radius for a, b in combinations(after, 2)))
     require(lo <= hi and lo > 0, "could not certify native clearance")
     return lower_mm(lo)
 
@@ -266,7 +281,10 @@ def event_history(geometry, events, order, native, physical):
             )
             offer = t
         elif kind == "advance":
-            require(not moving[robot] and target[robot] == q[robot] + 1, "invalid nominal advance")
+            require(
+                not moving[robot] and target[robot] == q[robot] + 1,
+                "invalid nominal advance",
+            )
             q[robot] += 1
             target[robot] = None
         elif kind == "start_maneuver":
@@ -334,7 +352,10 @@ def event_history(geometry, events, order, native, physical):
                 if kind == "finish_maneuver"
                 else geometry["maneuvers"][robot][0][0]
             )
-            require(p[4] == 0 and planar(p, expected) < TOL, "transfer away from stopped reference")
+            require(
+                p[4] == 0 and planar(p, expected) < TOL,
+                "transfer away from stopped reference",
+            )
             if physical:
                 refs, wheel_poses = physical[t]
                 require(
@@ -350,7 +371,8 @@ def event_history(geometry, events, order, native, physical):
         "did not reach both final private stages",
     )
     require(
-        list(starts) == order and set(finishes) == set(NAMES), "wrong offer order or missing rejoin"
+        list(starts) == order and set(finishes) == set(NAMES),
+        "wrong offer order or missing rejoin",
     )
     require(offer == starts[order[0]], "offer and first grant clocks differ")
     if shared:
@@ -368,46 +390,80 @@ def event_history(geometry, events, order, native, physical):
     return markings, starts, finishes, rejected, admit_orders
 
 
-VEHICLE = {"wheel_track_m": 0.233, "wheel_speed_limit_m_s": 0.306, "wheel_rate_limit_m_s2": 0.9}
+VEHICLE = {
+    "wheel_track_m": 0.233,
+    "wheel_speed_limit_m_s": 0.306,
+    "wheel_rate_limit_m_s2": 0.9,
+}
 
 
 def physical_motion(g, run, marks, starts, radius, allowance, offset):
+    names = tuple(g["nominal"])
     dt, h = run["native_dt_s"], run["physical_dt_s"]
     trace = run["physical_trace"]
     native = dict(run["trace"])
     t0, refs0, samples0 = trace[0]
-    require(t0 == run["offer_s"] and trace[-1][0] == run["trace"][-1][0], "truncated wheel trace")
-    for p, q in zip(samples0, refs0):
+    require(
+        t0 == run["offer_s"] and trace[-1][0] == run["trace"][-1][0],
+        "truncated wheel trace",
+    )
+    for p, q in zip(samples0, refs0, strict=True):
         require(
-            abs(p[0] - q[0]) < TOL and abs(p[1] - q[1] - offset) < TOL and p[2:] == [0, 0, 0],
+            abs(p[0] - q[0] + offset * sin(q[2])) < TOL
+            and abs(p[1] - q[1] - offset * cos(q[2])) < TOL
+            and abs(angle(p[2] - q[2])) < TOL
+            and p[3:] == [0, 0],
             "missing initial physical offset or wrong starting wheel state",
         )
     lo, worst = inf, 0
     charts = {}
     for family in ("nominal", "revised"):
-        for r in NAMES:
+        for r in names:
             path = [[[float(z) for z in xy] for xy in segment] for segment in g[family][r]]
-            charts[family, r] = (path, 0, [segment[-1][0] for segment in path])
+            # The physical checker inverts the first strictly monotone coordinate.
+            axis = next(
+                (
+                    i
+                    for i in (0, 1)
+                    if all(
+                        seg[0][i] < seg[-1][i] and all(a[i] <= b[i] for a, b in pairwise(seg))
+                        for seg in path
+                    )
+                ),
+                None,
+            )
+            require(
+                axis is not None,
+                "path has no increasing coordinate for independent replay",
+            )
+            charts[family, r] = (path, axis, [segment[-1][axis] for segment in path])
     goals = {}
     for (t, refs, poses), (t1, nextrefs, nextposes) in pairwise(trace):
         require(abs(t1 - t - h) <= TOL, "nonuniform wheel clock")
         if t in marks:
             state = marks[t]
         boxes = []
-        for i, robot in enumerate(NAMES):
+        for i, robot in enumerate(names):
             installed = t >= starts[robot]
             chart = charts["revised" if installed else "nominal", robot]
             ref, end, p, q = refs[i], nextrefs[i], poses[i], nextposes[i]
             on_path(chart, ref)
             on_path(chart, end)
             if t in native:
-                require(planar(ref, native[t][i]) < TOL, "guide and physical reference disagree")
+                require(
+                    planar(ref, native[t][i]) < TOL,
+                    "guide and physical reference disagree",
+                )
             if t1 in native:
-                require(planar(end, native[t1][i]) < TOL, "guide and physical reference disagree")
+                require(
+                    planar(end, native[t1][i]) < TOL,
+                    "guide and physical reference disagree",
+                )
             allowed = owned_indices(g, robot, state, installed)
+            axis = chart[1]
             require(
-                chart[0][min(allowed)][0][0] - TOL <= ref[0] <= end[0] + TOL
-                and end[0] <= chart[0][max(allowed)][-1][0] + TOL,
+                chart[0][min(allowed)][0][axis] - TOL <= ref[axis] <= end[axis] + TOL
+                and end[axis] <= chart[0][max(allowed)][-1][axis] + TOL,
                 "wheel reference outside the reserved path",
             )
             box, speed = step_bounds(p, q, h, VEHICLE, 1.9)
@@ -426,10 +482,13 @@ def physical_motion(g, run, marks, starts, radius, allowance, offset):
                 require(parked, "vehicle moved after parking at its goal")
             elif t1 >= run["completion_s"][robot] - dt + h - TOL and parked:
                 goals[robot] = t1
-        lo = min(lo, box_gap(*boxes) - 2 * radius - 2 * TOL)
+        lo = min(
+            lo,
+            *(box_gap(a, b) - 2 * radius - 2 * TOL for a, b in combinations(boxes, 2)),
+        )
     require(lo > 0, "could not certify intersample wheel clearance")
     require(
-        goals == run["physical_goal_s"] and set(goals) == set(NAMES),
+        goals == run["physical_goal_s"] and set(goals) == set(names),
         "wrong physical parking clocks",
     )
     return {
@@ -482,7 +541,12 @@ def model(report, setting):
 
 
 def audit_run(report, g, run):
-    dt, h, order, trace = run["native_dt_s"], run["physical_dt_s"], run["order"], run["trace"]
+    dt, h, order, trace = (
+        run["native_dt_s"],
+        run["physical_dt_s"],
+        run["order"],
+        run["trace"],
+    )
     require(
         trace[0][0] == 0 and run["native_collisions"] == 0,
         "wrong initial clock or native collision",
@@ -592,7 +656,8 @@ def audit(report):
         "missing common half-metre centreline",
     )
     require(
-        shared["revised"]["A"] == disjoint["revised"]["A"], "A also changed in control geometry"
+        shared["revised"]["A"] == disjoint["revised"]["A"],
+        "A also changed in control geometry",
     )
     runs = report["runs"]
     by_key = {
@@ -621,7 +686,12 @@ def audit(report):
         require(
             all(
                 ab[key] == ba[key]
-                for key in ("trace", "physical_trace", "completion_s", "physical_goal_s")
+                for key in (
+                    "trace",
+                    "physical_trace",
+                    "completion_s",
+                    "physical_goal_s",
+                )
             ),
             "request order changed the disjoint path or timing",
         )

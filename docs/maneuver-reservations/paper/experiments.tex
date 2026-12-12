@@ -1,10 +1,10 @@
 \section{Experiments}\label{sec:experiments}
 
-Two experiments distinguish a conflict with an existing route from a conflict created by two proposed routes. At a workstation, a stopped robot can bypass a crossing or turn beside a neighbouring aisle. On two parallel aisles, both robots can leave their respective routes and take the same strip of floor. The first experiment compares supervisors. The second keeps the supervisor fixed and reverses the order in which it considers the offers.
+A stopped robot's detour can encounter an existing route or another proposed detour. The workstation experiments compare how two supervisors handle the first conflict. The shared-aisle experiments keep the reservation rule fixed and change who receives the floor when two or three bypasses compete.
 
 \subsection{Design and measurements}\label{sec:stopped-trials}
 
-The simulator's \emph{incremental} supervisor rebuilds conflict sectors after a route change. The paper's \emph{fixed-plant} supervisor reserves the complete bypass before departure. A supplied offer fixes the geometry across policies. Matched stops also fix where each vehicle must stop. In the two-offer experiment, both robots are stationary when the offers arrive. A refused offer remains pending. Reflecting one bypass creates a disjoint control with unchanged route lengths.
+The simulator's \emph{incremental} supervisor rebuilds conflict sectors after a route change. The paper's \emph{fixed-plant} supervisor reserves the complete bypass before departure. A supplied offer fixes the geometry across policies. Matched stops also fix where each vehicle must stop. In the shared-aisle experiments each request originates at a stopped workstation and remains pending until granted. Reflecting one of two bypasses creates a disjoint control with unchanged route lengths. For three bypasses we vary the third request's arrival and the order in which the supervisor considers eligible requests. Retrying preserves the original arrival time.
 
 \begin{table}[!htb]
 \centering\small
@@ -16,6 +16,7 @@ Setting & Factors & Coverage\\
 \midrule
 Aisle layouts & Crossing position, reconnect stage, bend direction and supervisor & 8 settings, 80 ideal and 32 wheel runs\\
 Competing bypasses & Shared or disjoint cells, request order and motion model & 16 runs, 50/10 and 25/5\\
+Later request & Third robot requests during B's wait or after its grant, oldest or newest eligible request first & 16 runs, 50/10 and 25/5\\
 Reference crossing & Nominal, supplied, matched-stop and delayed offers & 6 policies, 50 and 25\\
 Live wheel control & Entry offset, yaw limit and braking rule & 11 conditions, 50/10 and 25/5\\
 Wheel replays & Four policies, entry offset, yaw limit and tracking monitor & 10 conditions per policy, 50/10, 50/5 and 25/5\\
@@ -31,6 +32,12 @@ The constructed aisle layouts use disc robots of radius 170\,mm, a 50\,mm tracki
 \subsection{Who may take the bypass?}\label{sec:admission-cost}
 
 The two bypasses in Fig.~\ref{fig:reservation-decisions}a share half a metre of path and eight floor cells. Whichever request came first passed the Banker check. The second robot waited at its workstation until the first rejoined, then obtained the cells and finished. B's route continues two metres farther. Giving B first access lets it travel that extra distance while A uses the bypass (panel b). With disjoint bypasses both requests were granted together. Table~\ref{tab:two-bypasses} gives the completion times. Across the eight wheel-limited runs the bodies remained at least $1.045$\,m apart edge to edge, including between wheel updates.
+
+\begin{figure}[!htb]
+\centering\includegraphics[width=\linewidth]{figures/reservation-decisions.pdf}
+\caption{(a) The two bypasses coincide along the central straight segment. Shading marks cells in both reservations. (b) Bars show ownership of those cells and dots mark the last stopped goal (50/10\,ms steps). (c) The stage retained at reconnection can extend across the neighbouring route. (d) Wheel trajectories from the brake command (open circle) to rest (filled circle). Shading starts at the tracking limit.}
+\label{fig:reservation-decisions}
+\end{figure}
 
 \begin{table}[!htb]
 \centering\small
@@ -51,16 +58,23 @@ Wheel-limited & 25/5 & 57.040 & 48.325 & 39.390\\
 With a single offer, the fixed plant admitted the bypass in all eight layouts and the incremental supervisor admitted it in six (Table~\ref{tab:aisles}). In both refusals the neighbour already held a resource required by the new route. The duration of that claim matters too. Moving one stage boundary beyond the crossing shortened the fixed-plant run by $2.25$\,s on identical paths (panel c).
 
 \input{layout-results}
+\FloatBarrier
+
+\subsection{Can a later request overtake a waiting robot?}\label{sec:waiting-request}
+
+A third robot, C, requests the same eight cells while A holds them and B is waiting (Fig.~\ref{fig:waiting-request}a). At A's release, B and C could each pass the Banker test. At 50/10\,ms, B parked at $57.00$\,s with oldest-first service and $81.10$\,s with newest-first service (panel b). Waiting for admission accounted for the full $24.10$\,s difference ($24.075$\,s at 25/5\,ms). Moving C's request until after B had its grant made the trajectories identical under both rules. All three robots reached their goals in all 16 runs. The wheel-limited trajectories maintained at least $165$\,mm of body clearance, including between updates.
+
+\begin{figure}[!htb]
+\centering\includegraphics[width=\linewidth]{figures/waiting-request.pdf}
+\caption{(a) The three proposed curves and the eight cells in all three reservations. (b) Bars show ownership of the shared cells at 50/10\,ms. The triangle marks C's request and the diamond marks B's stop at its goal. The short gap after B's bar occurs because C also needs the stage B occupies just after rejoining.}
+\label{fig:waiting-request}
+\end{figure}
+
+One new request can pass B once. Indefinite postponement requires further arrivals. Proposition~\ref{prop:service} gives a schedule in which every holder releases the cells and B is still passed over at every release. Each simulated robot submitted one persistent request.
 
 \subsection{Can the robot stop inside its reservation?}\label{sec:physical-tracking}
 
 On the reference crossing the wheels stopped 50\,ms after the reference reached the rejoin. The measured stop lay $5.13$\,mm from the specified point. Tighter steering exposed a different outcome (Fig.~\ref{fig:reservation-decisions}d). At a yaw limit of $0.30$\,rad/s, braking at the tracking alarm left the centre $51.25$\,mm from the curve, outside the $50$\,mm allowance. Checking the next command and its braking path before issuing it left the centre $44.00$\,mm from the curve at rest. The robot retained its reservation and the maneuver remained unfinished.
-
-\begin{figure}[!htb]
-\centering\includegraphics[width=\linewidth]{figures/reservation-decisions.pdf}
-\caption{(a) The two bypasses coincide along the central straight segment. Shading marks cells in both reservations. (b) Bars show ownership of those cells and dots mark the last stopped goal (50/10\,ms steps). (c) The stage retained at reconnection can extend across the neighbouring route. (d) Wheel trajectories from the brake command (open circle) to rest (filled circle). Shading starts at the tracking limit.}
-\label{fig:reservation-decisions}
-\end{figure}
 
 \subsection{What the three-circle handovers establish}\label{sec:lean}
 

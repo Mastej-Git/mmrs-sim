@@ -26,7 +26,7 @@ from experiment import (
     new_fleet,
     token_id,
 )
-from fixture_geometry import build_certificate, enclosure, make_kernel_model, meet
+from fixture_geometry import build_certificate, make_kernel_model
 from live_tracking import reference, stopped
 from tracking import GOAL_TOLERANCE, Plant, xy_gap
 
@@ -40,7 +40,7 @@ CLOCKS = ((0.05, 0.01), (0.025, 0.005))
 LATERAL_OFFSET = 0.025
 
 
-def propose(fleet, i, side):
+def propose(fleet, i, side, offset=OFFSET):
     from control.RouteBypass import bypass_polygon, quadratic_bspline, replace_fragment
 
     robot = fleet.agvs[i]
@@ -50,7 +50,7 @@ def propose(fleet, i, side):
         ENTRY,
         ZONE_START,
         ZONE_END,
-        OFFSET,
+        offset,
         side,
         fleet.bypass.MAX_TURN,
         fleet.bypass.MAX_OFFSET_POINTS,
@@ -85,12 +85,7 @@ def proposals(fleet, setting):
     geometry = {}
     for i, name in enumerate(NAMES):
         patch = propose(fleet, i, SETTINGS[setting][name])
-        cert = build_certificate(patch["pieces"], PATHS, patch["reconnect"])
-        foreign = NAMES[1 - i]
-        hulls = enclosure(patch["pieces"])
-        cert["foreign_guard_stages"] = [
-            f"{foreign}{j}" for j, p in enumerate(PATHS[foreign]) if meet(hulls, enclosure([p]))
-        ]
+        cert = build_certificate(patch["pieces"], PATHS, patch["reconnect"], robot=name)
         # Include the extended nominal tail of B in the common workspace.
         cert["grid_index_ranges"][0][1] = 15
         geometry[name] = cert
@@ -103,17 +98,19 @@ class DualSupervisor:
 
     def __init__(self, kernel, fleet, patches, geometry, order):
         self.k, self.fleet, self.patches, self.order = kernel, fleet, patches, order
-        self.agvs = dict(zip(NAMES, fleet.agvs))
+        self.agvs = dict(zip(geometry, fleet.agvs, strict=True))
         self.old = {n: r.coord for n, r in self.agvs.items()}
         self.model, maneuver_a = make_kernel_model(kernel, geometry["A"])
         self.moves = {"A": maneuver_a}
-        b = geometry["B"]
-        hits = frozenset(b["foreign_guard_stages"])
-        zones = frozenset(kernel.Token.zone(f"{x},{y}") for x, y in b["zone_cells"])
-        nominal = self.model.stage("B", b["reconnect"]).cover | {
-            kernel.Token.guard(s) for s in hits
-        }
-        self.moves["B"] = kernel.Maneuver("B", b["reconnect"], nominal, zones, hits)
+        for name, cert in geometry.items():
+            if name == "A":
+                continue
+            hits = frozenset(cert["foreign_guard_stages"])
+            zones = frozenset(kernel.Token.zone(f"{x},{y}") for x, y in cert["zone_cells"])
+            nominal = self.model.stage(name, cert["reconnect"]).cover | {
+                kernel.Token.guard(s) for s in hits
+            }
+            self.moves[name] = kernel.Maneuver(name, cert["reconnect"], nominal, zones, hits)
         self.state = kernel.initial_state(self.model)
         self.events = []
         self.pending = set()
@@ -121,7 +118,7 @@ class DualSupervisor:
         self.attempts = Counter()
         self.physical = {}
         self.emit("initial")
-        for n in NAMES:
+        for n in self.agvs:
             self.open_episode(n)
 
     def emit(self, kind, robot=None, **details):
@@ -132,11 +129,11 @@ class DualSupervisor:
         snapshot = {
             "q": s.q.copy(),
             "active": sorted(k.active_robots(s)),
-            "episode_targets": {n: s.episode[n].target for n in NAMES},
+            "episode_targets": {n: s.episode[n].target for n in self.agvs},
             "owners": {token_id(t): n for t, n in sorted(s.owner.items())},
-            "claims": {n: sorted(token_id(t) for t in k.claim(m, s, n)) for n in NAMES},
+            "claims": {n: sorted(token_id(t) for t in k.claim(m, s, n)) for n in self.agvs},
             "order": list(order),
-            "maneuver_active": {n: s.maneuver[n] is not None for n in NAMES},
+            "maneuver_active": {n: s.maneuver[n] is not None for n in self.agvs},
         }
         self.events.append(
             dict(
@@ -203,7 +200,7 @@ class DualSupervisor:
         self.emit("start_maneuver", n, attempt=self.attempts[n])
 
     def update(self):
-        for n in NAMES:
+        for n in self.agvs:
             if self.state.maneuver[n] is not None and self.transfer_ready(n, self.horizon(n)):
                 self.state = self.k.finish_maneuver(self.model, self.state, n)
                 self.emit("finish_maneuver", n)
@@ -219,21 +216,22 @@ class DualSupervisor:
         for n in self.order:
             if n in self.pending:
                 self.start(n)
-        for n in NAMES:
+        for n in self.agvs:
             self.agvs[n].horizon_s = self.horizon(n) if n in self.installed else ENTRY
 
 
 class WheelIntegration:
     """Run the same two-wheeled tracking plants inside the native fleet's contact hook."""
 
-    def __init__(self, fleet, supervisor, dt, h):
+    def __init__(self, fleet, supervisor, dt, h, routes=ROUTES):
+        self.routes = routes
         self.fleet, self.dt, self.h = fleet, dt, h
         self.profile = fleet.agvs[0].profile
         self.last = [r.get_s() for r in fleet.agvs]
         self.goals = {}
         self.plants = []
         refs = [reference(r, s) for r, s in zip(fleet.agvs, self.last)]
-        for n, (x, y, theta) in zip(NAMES, refs):
+        for n, (x, y, theta) in zip(self.routes, refs):
             p = Plant(
                 x - LATERAL_OFFSET * math.sin(theta),
                 y + LATERAL_OFFSET * math.cos(theta),
@@ -255,7 +253,7 @@ class WheelIntegration:
         for j in range(steps):
             now = round(self.fleet.sim_time - self.dt + (j + 1) * self.h, 9)
             refs = []
-            for i, (n, r, p) in enumerate(zip(NAMES, self.fleet.agvs, self.plants)):
+            for i, (n, r, p) in enumerate(zip(self.routes, self.fleet.agvs, self.plants)):
                 ds = (end[i] - self.last[i]) / steps
                 a = reference(r, self.last[i] + j * ds)
                 b = reference(r, self.last[i] + (j + 1) * ds)
@@ -265,7 +263,7 @@ class WheelIntegration:
                 if (
                     r.state.status == "finished"
                     and stopped(p)
-                    and xy_gap(p.record(), ROUTES[n][-1]) <= GOAL_TOLERANCE
+                    and xy_gap(p.record(), self.routes[n][-1]) <= GOAL_TOLERANCE
                 ):
                     self.goals.setdefault(n, now)
                 refs.append(b)

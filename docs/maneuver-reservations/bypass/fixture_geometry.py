@@ -1,7 +1,7 @@
 """Conservative full-stage and grid covers for the two-vehicle workstation fixture."""
 
 from fractions import Fraction
-from itertools import product
+from itertools import combinations, product
 from math import ceil, floor
 
 ROUTES = {
@@ -48,22 +48,24 @@ def meet(a, b):
     return any(distance2(p, q) <= (2 * RADIUS) ** 2 for p in a for q in b)
 
 
-def build_certificate(pieces, paths=NOMINAL, reconnect=RECONNECT):
+def build_certificate(pieces, paths=NOMINAL, reconnect=RECONNECT, *, robot="A"):
     nominal = {
         f"{name}{k}": enclosure([curve])
         for name, path in paths.items()
         for k, curve in enumerate(path)
     }
     tokens = {stage: [] for stage in nominal}
-    for i in range(len(paths["A"])):
-        for j in range(len(paths["B"])):
-            p, q = f"A{i}", f"B{j}"
-            if meet(nominal[p], nominal[q]):
-                rid = f"{p}:{q}"
-                tokens[p].append(rid)
-                tokens[q].append(rid)
+    for left, right in combinations(paths, 2):
+        for i in range(len(paths[left])):
+            for j in range(len(paths[right])):
+                p, q = f"{left}{i}", f"{right}{j}"
+                if meet(nominal[p], nominal[q]):
+                    rid = f"{p}:{q}"
+                    tokens[p].append(rid)
+                    tokens[q].append(rid)
     detour = enclosure(pieces)
-    guards = sorted(k for k, box in nominal.items() if k.startswith("B") and meet(detour, box))
+    foreign = [f"{owner}{i}" for owner, path in paths.items() if owner != robot for i in range(len(path))]
+    guards = sorted(stage for stage in foreign if meet(detour, nominal[stage]))
     # Closed grid cells: include either neighbour of an exact grid-line contact.
     zones = set()
     pitch = int(PITCH * SCALE)

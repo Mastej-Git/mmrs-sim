@@ -95,7 +95,17 @@ From a Banker-safe, exactly reserved initial state satisfying the episode rules,
 Finish the active maneuvers first. Proposition~\ref{prop:reconnect} preserves a safe order. Its first robot can obtain each cover up to its target because all the required tokens are free or its own. Advancing shrinks its claim. Later robots may still count on its tokens after it finishes, except for its private target guard, which none of them claims. Completing these episodes in order leaves every robot parked at a private stage. From there one unfinished robot at a time can open and complete its next episode. Every episode advances to a strictly later private stage on a finite route.
 \end{proof}
 
-The proof constructs a continuation. A particular scheduler still has to choose one. The fixed-plant Lean~4 development proves reachability of a marked goal from every state reachable from its constructed initial state, and separation under its tracking and enclosure hypotheses. A time-indexed result requires those hypotheses throughout execution. A vehicle forced to brake partway through its bypass may retain separation while losing the finite-execution premise.
+The fixed-plant Lean~4 development proves the existence of this continuation from every state reachable from its constructed initial state. Executing it also requires the vehicles to remain in their covers and to complete each admitted maneuver. A vehicle which brakes and stays on its bypass can preserve separation while losing the finite-execution premise.
+
+Existence of a continuation leaves a choice at each release. Several waiting robots may each be able to take the newly available floor. As in first-come, first-served mutual exclusion~\cite{lamport1974bakery}, preserving the time of the original request across retries makes a difference to the robot that is still waiting.
+
+\begin{proposition}[Service of a persistent request]\label{prop:service}
+Consider requests competing for one exclusive bundle of cells. At each service opportunity the previous owner has released the bundle, each pending request would individually pass admission, and the supervisor grants one request and removes it from the queue. If a persistent request has $k$ earlier requests ahead of it, oldest-first service grants it by the $(k+1)$st such opportunity, provided these opportunities occur. With newest-first service, an unending sequence of later requests can keep it waiting forever.
+\end{proposition}
+\begin{proof}
+Under oldest-first service a new arrival joins behind the waiting request. Every grant before its own removes one predecessor. For newest-first service, let one new request arrive before each release. Grant it the bundle and let it finish before the next release. At every choice the original request is still waiting and the newcomer is eligible.
+\end{proof}
+The bound counts grants. A bound in seconds would also need a bound on the time until the cells and other required resources become available.
 
 \subsection{What a handover certificate checks}\label{sec:certification}
 

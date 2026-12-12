@@ -52,14 +52,14 @@ def load_dependencies(simulator, model):
     return controller
 
 
-def new_fleet(nominal=NOMINAL):
+def new_fleet(nominal=NOMINAL, *, names=NAMES):
     from control.AGV import AGV
     from control.RobotProfile import load_profile
     from control.StageTransitionControl import ControlMethod, StageTransitionControl
 
     fleet = StageTransitionControl()
     fleet.set_control_method(ControlMethod.DYNAMIC)
-    for i, name in enumerate(NAMES):
+    for i, name in enumerate(names):
         path = nominal[name]
         x, y = path[0][0]
         u, v = path[0][1]
