@@ -1,0 +1,12 @@
+name = "dynamic_eligibility"
+version = "0.1.0"
+defaultTargets = ["DynamicEligibility"]
+
+[[lean_lib]]
+name = "DynamicEligibility"
+roots = ["Queue", "Liveness", "Admission", "Counterexamples", "ResourceExamples"]
+
+[[lean_lib]]
+name = "UpstreamEligibleService"
+srcDir = "../../bypass"
+roots = ["EligibleService"]

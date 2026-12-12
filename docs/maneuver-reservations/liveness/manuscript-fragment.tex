@@ -1,0 +1,179 @@
+% Manuscript insertion: after the current service/cutoff discussion in
+% paper/original-method.tex, before the handover-certificate subsection.
+% Requires amsmath/amssymb/amsthm/booktabs, and theorem/proposition environments.
+% All experiment times below are abstract resource-model ticks, not seconds.
+
+\subsection{State-dependent admissibility and waiting}
+\label{sec:variable-admissibility}
+
+The current service proposition already permits changing admissibility.
+We extend its finite opportunity guarantee to total overtaking, conditional
+starvation freedom and bounded waiting. With several resources, releasing one
+token need not make a complete reservation available, and an available
+reservation may still have an unsafe tentative outcome. Let
+$Q_n$ be the pending request tickets immediately before atomic arbitration
+decision $n$, and let $s_n$ be the resource state at that decision. Define full
+admissibility by
+\begin{equation}
+ E_n(q)=\operatorname{Available}(s_n,q)\ \land\
+ \operatorname{Guards}(s_n,q)\ \land\
+ \operatorname{BankerSafe}(\operatorname{Grant}(s_n,q)).
+ \label{eq:liveness-admission}
+\end{equation}
+Availability covers every token required by the proposed reservation, including
+tokens already owned by its robot. The Banker predicate uses the tentative
+post-state and the remaining episode claims. These predicates are evaluated
+against the same state, before committing one grant. If a simulator makes
+several grants in one tick, each grant is a separate decision in this model.
+
+Give each logical request a unique, immutable total order key, for example its
+first registration time together with a monotone insertion serial. Refusals
+leave the ticket in its original position. New tickets are appended, including
+new jobs of a returning robot. An oldest-admissible arbiter chooses
+\begin{equation}
+ g_n=\mathop{\arg\min}_{q\in Q_n,\ E_n(q)}\operatorname{key}(q)
+ \label{eq:liveness-policy}
+\end{equation}
+whenever the candidate set is nonempty, and removes the selected ticket
+permanently. This policy may pass an older inadmissible request; it does not
+stop inspection at the head of the queue.
+
+\paragraph{Existing finite opportunity guarantee.}
+Let a tagged request $r$ remain pending until its first grant. Assume it has
+$m<\infty$ outstanding predecessors at registration, that later arrivals cannot
+precede it, and that every served ticket leaves permanently. Under
+Eq.~\eqref{eq:liveness-policy}, a younger ticket cannot be granted at a decision
+where $r$ is admissible. At most $m$ such admissible decisions can grant another
+ticket. Consequently, $r$ is served by its $(m+1)$-st admissible decision
+opportunity, if that opportunity occurs while it is still pending.
+This is the existing finite result in \texttt{EligibleService.lean}, reused
+here. Its invariant, with $R_n$ the remaining predecessor count and $A_n$ the
+number of tagged-admissible decisions in an unserved prefix, is
+\begin{equation}
+ R_n+A_n\le m
+ \label{eq:liveness-rank}
+\end{equation}
+until service. An unserved prefix cannot contain $m+1$ admissible decisions.
+
+The opportunity theorem permits state-dependent and nonmonotone admissibility. In
+particular, serving one request may change another request's Banker outcome.
+Let $G_n$ count other arbitrated grants in an unserved prefix, $Y_n$ count those
+to younger tickets, and $I_n$ count actual grants made while $r$ was
+inadmissible. Then
+\begin{equation}
+ Y_n\le I_n,\qquad G_n\le m+I_n.
+ \label{eq:liveness-overtakes}
+\end{equation}
+The quantity $I_n$ is trace-dependent; Eq.~\eqref{eq:liveness-overtakes} is not
+a workload-independent bounded-overtaking guarantee. Counting all
+inadmissible decision slots instead gives a valid but possibly looser bound.
+When every request is always admissible, every predecessor must be selected
+before $r$, recovering the original exact $m$-grant FIFO result. With variable
+admissibility the tag may itself pass an inadmissible predecessor, so the
+generalized result is an upper bound.
+
+\begin{proposition}[Conditional starvation freedom and waiting]
+\label{prop:admissible-wait}
+Under the persistent-ticket and atomic-arbitration hypotheses above, recurrent
+admissibility at arbitration decisions while a request remains pending implies
+eventual service. Suppose more quantitatively that every window of $B\ge1$
+decision slots starting while $r$ is pending contains an admissible opportunity
+for $r$. Then service occurs within $(m+1)B$ slots. If the first arbitration
+delay after registration and each subsequent inter-decision delay are at most
+$\Delta$, the waiting time to grant satisfies
+\begin{equation}
+ W_r\le (m+1)B\Delta.
+ \label{eq:liveness-time}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+An indefinitely unserved request can have at most $m$ admissible decisions by
+Eq.~\eqref{eq:liveness-rank}. Recurrent observed admissibility contradicts that
+bound. For the quantitative statement, $m+1$ disjoint windows provide $m+1$
+admissible decisions unless the request has already been served. The clock
+bound converts this finite decision count into Eq.~\eqref{eq:liveness-time}.
+\end{proof}
+
+These are assumptions about observed opportunities. Admissibility that appears
+and disappears between polls need not provide an arbitration opportunity.
+Likewise, finite holding times alone do not supply a uniform value of $B$.
+If the tag becomes permanently admissible only after an unbounded release
+delay, it eventually receives service but has no uniform waiting bound, even
+with $m=0$ and no competing grants. The time bound concerns reservation grant;
+physical maneuver completion needs its own execution bound.
+
+\paragraph{Two resources suffice for unbounded bypassing.}
+Consider unit-capacity resources $x,y$ and a tagged ticket requiring both. An
+initial job occupies $x$ on $[0,2)$. At every integer time $j\ge1$, a younger
+job requests $y$ for odd $j$ and $x$ for even $j$, holding that resource on
+$[j,j+2)$. At each decision the complementary resource remains occupied.
+The tag is never admissible, whereas the new one-resource job is admissible.
+Every holder has no further contested claim after its grant and releases in
+two ticks; all allocations have a Banker completion order. There need be only
+two pending tickets and two resource holders. Nevertheless, the infinite job
+stream bypasses the tag forever. Stopping arrivals after job $N$ gives exactly
+$N$ younger grants before the tag, followed by its grant at $N+2$. Thus bounded
+queue size, bounded holding duration and Banker safety do not establish
+admissibility recurrence.
+
+\paragraph{Free resources do not imply admissibility.}
+Let $H$ hold $y$ and still need $x$. An older ticket $B$ requests the currently
+free $x$ but retains a future claim to $y$. Granting $B$ creates the dependency
+cycle $B\to H\to B$ and fails Banker. A younger ticket $C$ requesting $x$ with
+no subsequent contested claim can instead be granted safely: $C,H,B$ is a
+completion order. Accordingly, the zero-younger-overtake property must use
+full admissibility, including Banker, rather than availability alone. If $H$'s
+continuation is pending, it too is a safe progress request. Strict head-of-line
+FIFO that refuses to look beyond $B$ can then stall the safe state by preventing
+$H$ from proceeding. Merely protecting the oldest blocked request is therefore
+not a sufficient repair; any restriction on new admissions must preserve the
+safe continuations needed to enable that request.
+
+\paragraph{Age belongs to the unserved ticket.}
+At a blocked retry, a later arrival may already have registered. Replacing the
+tag's first-registration key with the retry time puts it behind that arrival.
+Repeating this operation can starve the same logical job even when it is
+admissible at every release. This still implements oldest-admissible selection
+with respect to the \emph{modified} keys; it violates the immutable-order
+hypothesis. Conversely, preserving an old key across arbitrarily many
+\emph{successful} jobs can let one robot consume an unbounded predecessor
+budget. Failed retries preserve a ticket; a served ticket's successor receives
+a fresh one. If a system deliberately retains job age over several grants,
+it must supply a finite higher-priority service budget in place of $m$.
+
+\paragraph{Deterministic resource-level evidence.}
+A separate companion experiment exercises the unmodified public paper
+controller's episode opening, resource transfer and Banker admission, without
+geometry, wheel dynamics or handover changes. The existing reconnect-guard
+experiment fails full-cover availability and compares original receipt with
+first-eligibility age. Here the free-cover case isolates a Banker-only veto,
+and the age experiment tests destructive resetting at a failed retry.
+The overlap family yields
+$(N,W_r,Y)=(8,10,8),(32,34,32),(128,130,128)$ in abstract ticks, with zero
+younger grants while the tag is fully admissible. In the retry experiment,
+preserving the key grants the tag at tick $2$; refreshing it delays the grant
+to ticks $18$ and $66$ for $8$ and $32$ younger jobs, respectively. All those
+younger grants occur at admissible tagged opportunities in the reset arm.
+An explicitly abstract mask trace with $m=2$, $B=3$ serves the tag at the ninth
+decision (zero-based index $8$),
+showing that the slot bound is tight. Finite truncations are evidence for the
+specified workloads; infinite starvation is established separately by
+symbolic queue counterexamples.
+
+\paragraph{Formalization and implementation boundary.}
+The Lean~4.28 companion reuses the existing finite opportunity development
+through a proved finite-history refinement to an append-only ticket queue
+with explicit selected-ticket observations. The rank and service results call
+the imported upstream theorems directly. The companion verifies the
+opportunity, overtaking, recurrence and integer-clock bounds, a two-resource
+starvation construction, a genuine Banker veto, the reset-age construction,
+and arbitrarily large finite waiting with no intervening grants. Full
+admissibility is exposed as an interface; semantic post-state safety additionally
+requires soundness of the supplied Banker checker. Distinct ticket identities
+and their faithful extraction from the host controller remain interface
+invariants. The production supervisor scans a snapshot of its pending requests
+and may continue that pass after a grant. A refinement to atomic minimum-key
+selection requires a separate argument that earlier refusals cannot become
+admissible before later entries are processed, or an explicit rescan after each
+grant. The present results do not assert that refinement.

@@ -1,0 +1,46 @@
+import Admission
+import Counterexamples
+import ResourceExamples
+
+#print axioms EligibleService.missed_eligible_opportunities
+#print axioms EligibleService.served_by_eligible_opportunity
+#print axioms DynamicEligibility.grantFirst_dispatch
+#print axioms DynamicEligibility.release_refines_dispatch
+#print axioms DynamicEligibility.pending_refinement
+#print axioms DynamicEligibility.observed_opportunities
+#print axioms DynamicEligibility.eligible_selected_in_prefix
+#print axioms DynamicEligibility.persistent_step_with_subset
+#print axioms DynamicEligibility.pending_rank_bound
+#print axioms DynamicEligibility.served_of_enough_eligible
+#print axioms DynamicEligibility.recurrent_eventually_served
+#print axioms DynamicEligibility.recurrent_while_pending_served
+#print axioms DynamicEligibility.continuous_suffix_service
+#print axioms DynamicEligibility.bounded_gaps_service
+#print axioms DynamicEligibility.bounded_wait
+#print axioms DynamicEligibility.bounded_gaps_while_pending_service
+#print axioms DynamicEligibility.bounded_wait_while_pending
+#print axioms DynamicEligibility.clock_envelope_of_step_bound
+#print axioms DynamicEligibility.bounded_wait_from_step_delays
+#print axioms DynamicEligibility.total_grants_before_service
+#print axioms DynamicEligibility.younger_grants_before_service
+#print axioms DynamicEligibility.selected_poststate_safe
+#print axioms DynamicEligibility.banker_admission_service
+#print axioms DynamicEligibility.Counterexamples.no_uniform_wait_bound
+#print axioms DynamicEligibility.ResourceExamples.requested_x_is_free
+#print axioms DynamicEligibility.ResourceExamples.beforeVeto_safe
+#print axioms DynamicEligibility.ResourceExamples.target_grant_unsafe
+#print axioms DynamicEligibility.ResourceExamples.holder_grant_safe
+#print axioms DynamicEligibility.ResourceExamples.fresh_request_admissible
+#print axioms DynamicEligibility.ResourceExamples.release_matches_next_epoch
+#print axioms DynamicEligibility.ResourceExamples.every_holder_releases_within_two
+#print axioms DynamicEligibility.ResourceExamples.alternating_starves
+#print axioms DynamicEligibility.ResourceExamples.reset_key_changes_winner
+#print axioms DynamicEligibility.ResourceExamples.target_always_resource_blocked
+#print axioms DynamicEligibility.ResourceExamples.fresh_request_available
+#print axioms DynamicEligibility.ResourceExamples.alternating_safe_order
+#print axioms DynamicEligibility.ResourceExamples.before_alternating_safe_order
+#print axioms DynamicEligibility.ResourceExamples.fresh_held_until_next_epoch
+#print axioms DynamicEligibility.ResourceExamples.alternating_queue
+#print axioms DynamicEligibility.ResourceExamples.alternating_resource_queue_certificate
+#print axioms DynamicEligibility.ResourceExamples.rekeyed_queue_shape
+#print axioms DynamicEligibility.ResourceExamples.reset_age_starves
