@@ -19,11 +19,12 @@ Competing bypasses & Shared cells, request order, motion model & 16 runs\\
 Later request & Third request's arrival, service priority & 16 runs\\
 Shuttle returns & Return length, service priority & 8 wheel runs\\
 Release timing & Receipt relative to release, order, priority & 24 wheel runs\\
+Rejoin guard & Neighbour's detour, dispatch time, priority & 16 wheel runs\\
 Reference crossing & Nominal, supplied, matched-stop, delayed & 6 policies, 50 and 25\,ms\\
 Live wheel control & Entry offset, yaw limit, braking rule & 11 conditions\\
 Wheel replays & Policy, entry offset, yaw limit, monitor & 4 policies, 3 clocks\\
 Three-circle mission & Route change and next grant & 2 fixtures, 2 handovers each\\
-Benchmark layouts & Nominal and dynamic routes, lookahead & 28 layouts per comparison\\
+Benchmark layouts & Nominal and dynamic routes, lookahead & 27 or 28 layouts per suite\\
 Partial acceptance & Moving fleet, one late stop request & 7 robots, 2 delays, 2 clocks\\
 \bottomrule
 \end{tabular}
@@ -33,7 +34,7 @@ The constructed aisle layouts use disc robots of radius 170\,mm, a 50\,mm tracki
 
 \subsection{Who may take the bypass?}\label{sec:admission-cost}
 
-With a single offer, the fixed plant admitted the bypass in all eight layouts and the incremental supervisor admitted it in six (Table~\ref{tab:aisles}). In both refusals the neighbour already held a resource required by the new route. The duration of that claim matters too. Moving one stage boundary beyond the crossing shortened the fixed-plant run by $2.25$\,s on identical paths (Fig.~\ref{fig:reservation-decisions}c).
+In the pre-smoothing comparison with a single offer, the fixed plant admitted the bypass in all eight layouts and the incremental supervisor admitted it in six (Table~\ref{tab:aisles}). In both refusals the neighbour already held a resource required by the new route. The duration of that claim matters too. Moving one stage boundary beyond the crossing shortened the fixed-plant run by $2.25$\,s on identical paths (Fig.~\ref{fig:reservation-decisions}c).
 
 \input{layout-results}
 The two bypasses in Fig.~\ref{fig:reservation-decisions}a share half a metre of path and eight floor cells. Whichever request came first passed the Banker check. The second robot waited at its workstation until the first rejoined, then obtained the cells and finished. B's route continues two metres farther. Giving B first access lets it travel that extra distance while A uses the bypass (panel b). With disjoint bypasses both requests were granted together. Table~\ref{tab:two-bypasses} gives the completion times. Across the eight wheel-limited runs the bodies remained at least $1.045$\,m apart edge to edge, including between wheel updates.
@@ -81,6 +82,19 @@ An intermediate route puts the two events in the same supervisor tick. At $55.70
 To test both sides of Eq.~\eqref{eq:return-window} on the same paths, we delayed either C's release acknowledgement or A's request by one tick. Swapping the event order then left the decision unchanged (panel d). Oldest-first at this one release always selected B. All five jobs finished in each of the 24 runs, with at least $262.7$\,mm between robot bodies throughout. Halving both time steps reproduced the grant orders and changed the same-tick difference in B's arrival from $61.750$ to $61.725$\,s.
 
 \FloatBarrier
+\subsection{Can the cells be free while the rejoin is blocked?}\label{sec:rejoin-guard}
+
+A returning shuttle requests a bypass whose 36 cells are all free. A neighbour, C, is using a different strip of floor. Yet C's detour follows $0.65$\,m of A's \emph{nominal} rejoin stage (Fig.~\ref{fig:reconnect-guard}a). C therefore owns that stage's guard. It is the only resource missing from A's request. Reflecting C's detour across its own aisle preserves its length and removes the overlap. With immediate dispatch A then leaves as soon as it requests the bypass.
+
+\begin{figure}[!htb]
+\centering\includegraphics[width=\linewidth]{figures/reconnect-guard.pdf}
+\caption{A reservation extends beyond its floor cells. (a) The coloured cells cover the two detours. The dashed line marks the nominal stage that A must reserve before returning. (b) Bars mark the time each shuttle owns its bypass at 50/10\,ms. The dotted line marks C's release of the stage guard.}
+\label{fig:reconnect-guard}
+\end{figure}
+
+A third shuttle, B, makes a later request that can already pass admission. With immediate dispatch B crosses while C still holds the guard. To distinguish two choices of priority, we also held dispatch until C released it. Both A and B could then go first. Ordering by receipt selected A. Ordering by the time each request first passed the full admission test selected B, which parked $28.80$\,s sooner at 50/10\,ms (panel b). All 16 runs finished, with the same grant orders at both resolutions and at least $1.259$\,m of body clearance throughout.
+
+\FloatBarrier
 \subsection{Can the robot stop inside its reservation?}\label{sec:physical-tracking}
 
 On the reference crossing the wheels stopped 50\,ms after the reference reached the rejoin. The measured stop lay $5.13$\,mm from the specified point. Tighter steering exposed a different outcome (Fig.~\ref{fig:reservation-decisions}d). At a yaw limit of $0.30$\,rad/s, braking at the tracking alarm left the centre $51.25$\,mm from the curve, outside the $50$\,mm allowance. Checking the next command and its braking path before issuing it left the centre $44.00$\,mm from the curve at rest. The robot retained its reservation and the maneuver remained unfinished.
@@ -99,16 +113,18 @@ Fixture and allowance & Decision & Time (s) & $R_0,R_1$ & $R_0,R_2$ & $R_1,R_2$\
 \midrule
 Earlier, 20 mm & Path replacement & 3.50 & 1092 & 27 & 76\\
 & Grant to destination & 3.80 & 2001 & 29 & 76\\[2pt]
-Current regression, 40 mm & Path replacement & 3.55 & 1084 & 11 & 36\\
+Archived regression, 40 mm & Path replacement & 3.55 & 1084 & 11 & 36\\
 & First new resource group & 3.95 & 2001 & 59 & 36\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The current controller's regression preserves the unscaled geometry and uses a synthetic speed profile. The smallest certified margins at both route replacements concern $R_0$ and $R_2$ (Table~\ref{tab:lean}). Both sets of certificates cover continuous positions on every exported quadratic arc. Extending them to arbitrary Python grants and rewrites requires proving that the exported intervals enclose every command still executable, including during delivery and braking.
+The archived regression preserves the unscaled geometry and uses a synthetic speed profile. The smallest certified margins at both route replacements concern $R_0$ and $R_2$ (Table~\ref{tab:lean}). Both sets of certificates cover continuous positions on every exported quadratic arc. Extending them to arbitrary Python grants and rewrites requires proving that the exported intervals enclose every command still executable, including during delivery and braking.
 
-\paragraph{How often did ordinary operation offer a bypass?}
-In the earlier 28-layout benchmark, 27 layouts completed under both policies. Four changes across three layouts reduced the last arrival on two layouts and total arrival time alone on the third. The current 28-layout suite uses updated vehicle and route models. Of these, 24 completed and four failed the private-endpoint check. With the ordinary request distance of 39\,mm, no bypass reached evaluation. Extending it to 340\,mm yielded 240 evaluations and no accepted bypass. The matched explicit offers in the crossing experiment therefore measure the consequences of accepting a known candidate. They supply no estimate of its frequency under the ordinary policy.
+\paragraph{How often does the incremental supervisor install a bypass?}
+In the earliest 28-layout suite, four changes reduced the last arrival on two layouts and the sum of arrival times on a third. The pre-smoothing supervisor completed 24 of 28 layouts without installing a bypass at its ordinary request distance. The revised supervisor preserves marked waypoints on the nominal path and checks a locally smoothed reference before committing a bypass. Its stock benchmark contains 27 layouts. On these, the dynamic and nominal policies both completed 26, with identical completion times and zero recorded contacts. One layout violated the private-endpoint condition. The dynamic policy recorded 77 attempts and installed no bypass. The stock three-circle mission finished in $87.15$\,s under either policy. The archived synthetic geometry also produced no rewrite when 20 or 30\,mm of its 40\,mm allowance was assigned to the reference. The earlier handover certificates therefore apply to the exported events in Table~\ref{tab:lean}.
+
+A separate corridor regression does exercise a route change on the revised supervisor. It installed one bypass at $6.05$\,s and shortened the last arrival from $28.45$ to $24.20$\,s. Checking its outgoing and incoming permissions together remains an open geometric verification task.
 
 \paragraph{Recovery after partial acceptance.}\label{sec:partial-recovery}
 A seven-robot cyclic exchange tested a different limit of the reservation. When a late stop request was refused after other routes had been accepted, reinstating every old route would have assigned two robots the same destination. Protecting both possible permissions until each outstanding reply arrived left one compatible joint goal assignment. Five robots reached their proposed goals and two retained their original goals. With timely delivery all seven reached their proposed goals. Body clearance was at least $0.660$\,m throughout all four runs. Recovery here depended on receiving every reply and having a compatible assignment available.

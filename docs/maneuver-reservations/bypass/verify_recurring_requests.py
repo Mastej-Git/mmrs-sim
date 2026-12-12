@@ -153,7 +153,7 @@ def physical_refs(run, geom):
             require(found, "wheel reference outside its native motion interval")
 
 
-def footprint_geometry(cfg, radius, allowance):
+def footprint_geometry(cfg, radius, allowance, *, shared_cell_count=10):
     """Derive every cell and foreign guard from the native controls."""
     from fractions import Fraction
     from verify import outward_boxes_m, sweep_cells
@@ -220,7 +220,7 @@ def footprint_geometry(cfg, radius, allowance):
             | {f"zone:{x},{y}" for x, y in expected_cells}
         )
     shared = set.intersection(*cells.values())
-    require(len(shared) == 10, "unexpected common floor cells")
+    require(len(shared) == shared_cell_count, "unexpected common floor cells")
     for n, path in cfg["actual"].items():
         previous = -1
         require(len(cfg["stage_ranges"][n]) == len(nominal[n]), "stage count mismatch")
@@ -250,7 +250,7 @@ def footprint_geometry(cfg, radius, allowance):
     return static, covers, shared
 
 
-def replay(cfg, run, static, covers, *, policy_at=None):
+def replay(cfg, run, static, covers, *, policy_at=None, dispatch=None):
     native = dict(run["trace"])
     physical = {t: poses for t, _, poses in run["physical_trace"]}
     patches = cfg["patches"]
@@ -285,6 +285,8 @@ def replay(cfg, run, static, covers, *, policy_at=None):
                 and allocation(active | {r: job})[2]
             ):
                 eligible.append(job)
+        if dispatch is not None:
+            return dispatch(time, eligible, pending)
         return sorted(
             eligible,
             key=lambda job: (
@@ -440,7 +442,7 @@ def check_parking(cfg, run, offers, grants, releases):
             "waiting vehicle moved before grant",
         )
     turns = {}
-    for r in ("A", "C"):
+    for r in (r for r in NAMES if r + "2" in offers):
         i = NAMES.index(r)
         start = releases[r + "1"]
         end = offers[r + "2"]
@@ -464,7 +466,8 @@ def check_parking(cfg, run, offers, grants, releases):
     return goals, turns
 
 
-def audit_run(report, cfg, run, static, covers, *, policy_at=None, return_receipt_delay=0):
+def audit_run(report, cfg, run, static, covers, *, policy_at=None, return_receipt_delay=0,
+              dispatch=None, offer_not_before=None):
     radius, allowance = report["body_radius_m"], report["tracking_allowance_m"]
     dt, h = run["native_dt_s"], run["physical_dt_s"]
     trace, phys = run["trace"], run["physical_trace"]
@@ -486,7 +489,11 @@ def audit_run(report, cfg, run, static, covers, *, policy_at=None, return_receip
             and pose[3:] == [0, 0],
             "wrong initial wheel configuration",
         )
-    offers, grants, releases, choices, marks = replay(cfg, run, static, covers, policy_at=policy_at)
+    offers, grants, releases, choices, marks = replay(
+        cfg, run, static, covers, policy_at=policy_at, dispatch=dispatch
+    )
+    offer_not_before = offer_not_before or {}
+    offer_delays = {"A1": 0.5, "B1": 0.5, "C1": 5.5, "A2": return_receipt_delay, "C2": 0}
     stopped_by_time = {t: s for t, _, s in phys}
     for job, t0 in offers.items():
         p = cfg["patches"][job]
@@ -503,9 +510,9 @@ def audit_run(report, cfg, run, static, covers, *, policy_at=None, return_receip
             ),
             None,
         )
-        delay = {"A1": 0.5, "B1": 0.5, "C1": 5.5, "A2": return_receipt_delay, "C2": 0}[job]
+        delay = offer_delays[job]
         require(
-            stopped_at is not None and abs(t0 - stopped_at - delay) < TOL,
+            stopped_at is not None and abs(t0 - max(stopped_at + delay, offer_not_before.get(job, 0))) < TOL,
             "fresh job was not offered at the prescribed measured stop",
         )
     for (t, ps), (_, qs) in pairwise(trace):

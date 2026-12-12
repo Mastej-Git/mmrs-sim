@@ -31,8 +31,8 @@ def model_id(model):
     return MODEL
 
 
-def load_dependencies(simulator, model):
-    checkouts = [(simulator, SIMULATOR)]
+def load_dependencies(simulator, model, *, simulator_revision=SIMULATOR):
+    checkouts = [(simulator, simulator_revision)]
     if model != Path("paper"):
         checkouts.append((model, MODEL))
     for path, revision in checkouts:

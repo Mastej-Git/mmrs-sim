@@ -13,7 +13,7 @@ Figure~\ref{fig:sector-bypass}(a) shows what the robot does before a conflicting
  s_{\mathrm{cp}}=h-\frac{\bar v^2}{2b}.
  \label{eq:critical-point}
 \end{equation}
-The robot can request the next sector upstream of this point. If it reaches $s_{\mathrm{cp}}$ at top speed with permission still outstanding, it must start braking there to stop by $h$~\cite[Sec.~5.1]{roszkowska2023multilevel}. The simulator uses this braking distance as its default request lookahead and sets its travel limit at the first ungranted block entry. The current reservation must enclose the body throughout braking and at rest.
+The robot can request the next sector upstream of this point. If it reaches $s_{\mathrm{cp}}$ at top speed with permission still outstanding, it must start braking there to stop by $h$~\cite[Sec.~5.1]{roszkowska2023multilevel}. The supervisor can set its travel limit at the entry to the first ungranted block. The current reservation must enclose the body throughout braking and at rest.
 
 \begin{figure}[htbp]
 \centering\includegraphics[width=.98\linewidth]{figures/sector-and-bypass.pdf}
@@ -26,6 +26,13 @@ To allow centre tracking error up to $\varepsilon$, enlarge each sector by a clo
  T_i(P)=P\oplus\overline B(0,r_i+\varepsilon),\qquad T_z=T_i(P_z).
  \label{eq:nominal-tube}
 \end{equation}
+The reference followed by the wheels can itself deviate from the nominal sector. Let $p$ be a point of the currently authorised sector, $s$ the corresponding reference point and $x$ the actual centre at that instant. The triangle inequality gives a sufficient tracking budget,
+\begin{equation}
+ \|x-p\|\leq \|x-s\|+\|s-p\|\leq \varepsilon_{\rm ctrl}+\varepsilon_{\rm ref}\leq\varepsilon .
+ \label{eq:tracking-budget}
+\end{equation}
+Both bounds must hold between updates, including during braking.
+
 The resulting tubes intersect when the sector distance is at most $r_i+r_j+2\varepsilon$, including tangency. Following the resource construction for sector conflicts~\cite[Sec.~4.1]{roszkowska2023multilevel}, one can assign a unit-capacity token to each conflicting pair. More generally the nominal resource sets $D_0$ need only satisfy
 \begin{equation}
  T_z\cap T_w\ne\varnothing\quad\Longrightarrow\quad
@@ -100,10 +107,10 @@ The fixed-plant Lean~4 development proves the existence of this continuation fro
 Existence of a continuation leaves a choice at each release. Several waiting robots may each be able to take the newly available floor. As in first-come, first-served mutual exclusion~\cite{lamport1974bakery}, preserving the time of the original request across retries makes a difference to the robot that is still waiting.
 
 \begin{proposition}[Service of a persistent request]\label{prop:service}
-Consider requests competing for one exclusive bundle of cells. At each service opportunity the previous owner has released the bundle, each pending request would individually pass admission, and the supervisor grants one request and removes it from the queue. Order simultaneous requests by a fixed tie rule. If a persistent request has $k$ predecessors in this order of arrival, oldest-first service grants it by the $(k+1)$st opportunity, provided these opportunities occur. With newest-first service, an unending sequence of later requests can keep it waiting forever.
+Consider requests for one exclusive bundle. At each dispatch the supervisor grants the oldest individually admissible request, if any, using original receipt times and a fixed tie rule. Suppose a persistent request has $k$ predecessors when it enters the queue. It receives the bundle by the $(k+1)$st dispatch at which it is itself admissible, provided that many opportunities occur. Under newest-first service, an unending sequence of later requests can keep it waiting forever.
 \end{proposition}
 \begin{proof}
-Under oldest-first service a new arrival joins behind the waiting request. Every grant before its own removes one predecessor. For newest-first service, let one new request arrive before each release. Grant it the bundle and let it finish before the next release. At every choice the original request is still waiting and the newcomer is eligible.
+Every time the supervisor passes over an admissible request under oldest-first service, it removes one of that request's predecessors. No new arrival can become a predecessor. The bound therefore holds even when eligibility changes between decisions. For newest-first service, let one new request arrive before each release. Grant it the bundle and let it finish before the next release. At every choice the original request is still waiting and the newcomer is eligible.
 \end{proof}
 Can two shuttles keep passing a third robot by returning with fresh jobs? Suppose B is the only request left in the queue after a grant and will be eligible when the current holder releases the cells. At most one other shuttle can submit a fresh request eligible at that release. Measured from the grant, let $h_n$ be the number of ticks until release and $r_n$ the number until the supervisor receives the fresh request in interval $n$. If receipt precedes selection on a shared tick, newest-first gives the cells to the returning shuttle exactly when
 \begin{equation}

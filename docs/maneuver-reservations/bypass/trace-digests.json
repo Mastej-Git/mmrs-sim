@@ -45,6 +45,11 @@
       "json_sha256": "497f2b5b79d508b4d1beb4b9b1a0e5d3565bdfafa276c50cc53c0185e2f08b3b",
       "gzip_sha256": "6b51a19b2d38c2ad3713aaa06ac328f406b5439f0cdde48e52c421f1f9981728",
       "gzip_level": 8
+    },
+    "bypass/guard_requests.json.gz": {
+      "json_sha256": "b09cbd41cbdce846d68aba7eadcbdf75802a29d16d6b1d01c2db94ccccce4e20",
+      "gzip_sha256": "95ce4af7040d45bbe15dde688095edbeab32dc8316615f2cdbc938af96752e1d",
+      "gzip_level": 8
     }
   }
 }

@@ -1,8 +1,31 @@
-# Reproduce the 28-map comparisons
+# Reproduce the native benchmarks
 
 Run from the publication companion directory with the environment and simulator pin prepared in the [workstation instructions](../../bypass/README.md). Define `py="$work/env/bin/python"` and set `PYTHONHASHSEED=0`. These scripts import the public simulator. The two suite revisions use different vehicle and path models, so compare policies within each revision.
 
-## Current simulator
+## Reference smoothing and native bypass selection
+
+The revised simulator at commit 3a345497 has 27 stock layouts. Both native policies completed the same 26. The remaining layout failed the private-endpoint condition. Every completed robot had the same arrival time in the two modes. Across all layouts the dynamic policy made 77 attempts and committed zero rewrites. The separately supplied corridor fixture does commit a moving rewrite at 6.05 s. The three-circle records include both stock inputs and the unscaled regression with two explicit reference allowances. [All 54 native runs](../reference-layouts.json) · [Cross-revision controls](../reference-circles.json)
+
+From the companion root, use the two clean checkouts and the pinned Python environment from the review guide. The command below obtains the unchanged synthetic fixture from PR history if running outside the PR checkout. Compare simulated observables, as the stock benchmark also records wall time and date.
+
+~~~bash
+old="$work/simulator"
+new="$work/reference-simulator"
+git -C "$old" fetch origin refs/pull/74/head
+if [ ! -d "$new" ]; then
+  git -C "$old" worktree add --detach "$new" 3a345497fcec3e435fb3a0a84a4f02225c8d2054
+fi
+git -C "$old" show 368bc7b08c86b1db1f8caaecd082beb8ffb74fed:verification/lean/fixtures/three_circles_regression.yaml > "$work/synthetic.yaml"
+export PYTHONHASHSEED=0 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MPLBACKEND=Agg
+"$py" "$new/benchmark.py" --modes DEFAULT DYNAMIC --jobs 3 --out "$work/reference-layouts.json"
+"$py" evidence/benchmarks/summarize.py "$work/reference-layouts.json" > "$work/native-summary.txt"
+"$py" evidence/benchmarks/summarize.py evidence/reference-layouts.json > "$work/recorded-summary.txt"
+cmp "$work/native-summary.txt" "$work/recorded-summary.txt"
+"$py" evidence/benchmarks/reference_circles.py "$work/synthetic.yaml" "$old" "$new" > "$work/reference-circles.json"
+cmp "$work/reference-circles.json" evidence/reference-circles.json
+~~~
+
+## Pre-smoothing simulator
 
 ~~~bash
 export PYTHONHASHSEED=0 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MPLBACKEND=Agg

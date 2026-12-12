@@ -31,7 +31,7 @@ def geometry(setting):
     return shuttle_geometry(STRAIGHTS[setting])
 
 
-def shuttle_geometry(extension, *, lanes=LANES):
+def shuttle_geometry(extension, *, lanes=LANES, returns=("A", "C"), outbound_controls=None):
     from control.RouteBypass import quadratic_bspline
 
     u = LENGTH + extension
@@ -40,7 +40,7 @@ def shuttle_geometry(extension, *, lanes=LANES):
     for n, y in lanes.items():
         path = [[(-1.0, y), (0.0, y)], [(0.0, y), (LENGTH, y)]]
         signs = [(1, y)]
-        if n == "B":
+        if n not in returns:
             path.append([(LENGTH, y), (LENGTH + 1.5, y)])
         else:
             offset = -RADIUS if n == "A" else RADIUS
@@ -69,6 +69,8 @@ def shuttle_geometry(extension, *, lanes=LANES):
                 (4.15, lane),
                 (LENGTH, lane),
             ]
+            if j == 1 and outbound_controls is not None and n in outbound_controls:
+                controls = outbound_controls[n]
             if j == 2:
                 controls.reverse()
             patches[f"{n}{j}"] = {"robot": n, "stage": stage, "pieces": quadratic_bspline(controls)}

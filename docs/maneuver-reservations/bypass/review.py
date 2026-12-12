@@ -87,6 +87,7 @@ def audit(work):
         ("verify_late_requests.py", "verified-late-requests.json", "LateRequestOrders.lean"),
         ("verify_recurring_requests.py", "verified-recurring-requests.json", "RecurringRequestOrders.lean"),
         ("verify_cutoff_requests.py", "verified-cutoff-requests.json", "CutoffRequestOrders.lean"),
+        ("verify_guard_requests.py", "verified-guard-requests.json", "GuardRequestOrders.lean"),
     ):
         cert = work / name
         observed = subprocess.check_output(
@@ -111,7 +112,7 @@ def audit(work):
 
 
 
-def regenerate(checkout, work, model):
+def regenerate(checkout, work, model, guard_checkout=None):
     # Each fresh process starts with the documented numeric and hash settings.
     env = dict(os.environ, PYTHONHASHSEED="0", PYTHONDONTWRITEBYTECODE="1",
                OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MPLBACKEND="Agg",
@@ -127,19 +128,23 @@ def regenerate(checkout, work, model):
         ("bypass/tracking", "bypass/tracking.py", [checkout, "--source", work / "trials.json.gz"]),
         ("recovery/results", "recovery/partial_recovery.py", [checkout]),
     ]
+    if guard_checkout:
+        commands.append(("bypass/guard_requests", "bypass/guard_requests.py", [guard_checkout, model]))
     for stem, driver, positional in commands:
         fresh = work / (Path(stem).name + ".json.gz")
         subprocess.run([sys.executable, "-B", driver, *positional, "--output", fresh],
                        cwd=COMPANION, env=env, check=True, stdout=subprocess.DEVNULL)
         public_measurement = driver in {"bypass/dual_bypass.py", "bypass/late_requests.py",
-                                        "bypass/recurring_requests.py", "bypass/cutoff_requests.py"}
+                                        "bypass/recurring_requests.py", "bypass/cutoff_requests.py",
+                                        "bypass/guard_requests.py"}
         tagged = public_measurement or driver in {"bypass/experiment.py", "bypass/live_tracking.py",
                                                    "bypass/layouts.py"}
         record = MANIFEST["records"][stem + ".json.gz"]
         if tagged and (model == "paper") != public_measurement:
             # Compare every original byte except the identifier of the equivalent implementation.
             implementation = hashlib.sha256((HERE / "paper_controller.py").read_bytes()).hexdigest()
-            prefix = b'{"simulator":"31d5c1541735beeec57b5bbb35cafcefd47428ab","model":"'
+            revision = subprocess.check_output(["git", "-C", positional[0], "rev-parse", "HEAD"]).strip()
+            prefix = b'{"simulator":"' + revision + b'","model":"'
             public = prefix + b"paper-reservation-reference@sha256:" + implementation.encode() + b'",'
             original = prefix + b'71ded634904e5ddcea87e9eb88cf037d886869df",'
             recorded, generated = (public, original) if public_measurement else (original, public)
@@ -161,9 +166,12 @@ def main():
     opts = parser.add_mutually_exclusive_group()
     opts.add_argument("--restore-only", action="store_true", help="restore inputs and verify digests")
     opts.add_argument("--regenerate", type=Path, metavar="SIM", help="also rerun the pinned simulator checkout")
+    parser.add_argument("--guard-simulator", type=Path, metavar="SIM", help="also run the guarded return on the reference-smoothing revision")
     parser.add_argument("--original-model", type=Path, metavar="MODEL",
                         help="rerun with an authorized checkout of the original fixed-plant implementation")
     args = parser.parse_args()
+    if args.guard_simulator and not args.regenerate:
+        parser.error("--guard-simulator requires --regenerate")
     if args.original_model and not args.regenerate:
         parser.error("--original-model requires --regenerate")
     restore()
@@ -174,7 +182,7 @@ def main():
         audit(work)
         if args.regenerate:
             model = args.original_model.resolve() if args.original_model else "paper"
-            regenerate(args.regenerate.resolve(), work, model)
+            regenerate(args.regenerate.resolve(), work, model, args.guard_simulator)
 
 
 if __name__ == "__main__":
