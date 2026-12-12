@@ -1,0 +1,433 @@
+{
+  "common_cells": [
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      4,
+      2
+    ]
+  ],
+  "shared_straight_length_m": 0.5,
+  "simultaneous_first_served_counterfactual": [
+    {
+      "native_dt_s": 0.05,
+      "physical_dt_s": null,
+      "t_s": 12.25,
+      "disc_penetration_lower_mm": 339.999
+    },
+    {
+      "native_dt_s": 0.05,
+      "physical_dt_s": 0.01,
+      "t_s": 12.26,
+      "disc_penetration_lower_mm": 339.99
+    },
+    {
+      "native_dt_s": 0.025,
+      "physical_dt_s": null,
+      "t_s": 12.275,
+      "disc_penetration_lower_mm": 339.999
+    },
+    {
+      "native_dt_s": 0.025,
+      "physical_dt_s": 0.005,
+      "t_s": 12.26,
+      "disc_penetration_lower_mm": 339.99
+    }
+  ],
+  "runs": [
+    {
+      "setting": "shared",
+      "order": "AB",
+      "native_dt_s": 0.05,
+      "physical_dt_s": null,
+      "offer_s": 5.15,
+      "grant_s": {
+        "A": 5.15,
+        "B": 22.75
+      },
+      "release_s": {
+        "A": 22.75,
+        "B": 40.35
+      },
+      "completion_s": {
+        "A": 30.5,
+        "B": 56.8
+      },
+      "native_clearance_lower_mm": 1059.305
+    },
+    {
+      "setting": "shared",
+      "order": "AB",
+      "native_dt_s": 0.05,
+      "physical_dt_s": 0.01,
+      "offer_s": 5.15,
+      "grant_s": {
+        "A": 5.15,
+        "B": 22.8
+      },
+      "release_s": {
+        "A": 22.8,
+        "B": 40.45
+      },
+      "completion_s": {
+        "A": 30.6,
+        "B": 56.95
+      },
+      "native_clearance_lower_mm": 1059.305,
+      "physical_clearance_lower_mm": 1082.662,
+      "tube_radius_upper_mm": 26.283,
+      "parked_s": {
+        "A": 30.64,
+        "B": 57.0
+      }
+    },
+    {
+      "setting": "shared",
+      "order": "AB",
+      "native_dt_s": 0.025,
+      "physical_dt_s": null,
+      "offer_s": 5.15,
+      "grant_s": {
+        "A": 5.15,
+        "B": 22.775
+      },
+      "release_s": {
+        "A": 22.775,
+        "B": 40.4
+      },
+      "completion_s": {
+        "A": 30.6,
+        "B": 56.95
+      },
+      "native_clearance_lower_mm": 1062.122
+    },
+    {
+      "setting": "shared",
+      "order": "AB",
+      "native_dt_s": 0.025,
+      "physical_dt_s": 0.005,
+      "offer_s": 5.15,
+      "grant_s": {
+        "A": 5.15,
+        "B": 22.8
+      },
+      "release_s": {
+        "A": 22.8,
+        "B": 40.45
+      },
+      "completion_s": {
+        "A": 30.65,
+        "B": 57.025
+      },
+      "native_clearance_lower_mm": 1062.122,
+      "physical_clearance_lower_mm": 1083.205,
+      "tube_radius_upper_mm": 25.373,
+      "parked_s": {
+        "A": 30.675,
+        "B": 57.04
+      }
+    },
+    {
+      "setting": "shared",
+      "order": "BA",
+      "native_dt_s": 0.05,
+      "physical_dt_s": null,
+      "offer_s": 5.15,
+      "grant_s": {
+        "B": 5.15,
+        "A": 22.75
+      },
+      "release_s": {
+        "B": 22.75,
+        "A": 40.35
+      },
+      "completion_s": {
+        "B": 39.2,
+        "A": 48.1
+      },
+      "native_clearance_lower_mm": 1059.305
+    },
+    {
+      "setting": "shared",
+      "order": "BA",
+      "native_dt_s": 0.05,
+      "physical_dt_s": 0.01,
+      "offer_s": 5.15,
+      "grant_s": {
+        "B": 5.15,
+        "A": 22.8
+      },
+      "release_s": {
+        "B": 22.8,
+        "A": 40.45
+      },
+      "completion_s": {
+        "B": 39.3,
+        "A": 48.25
+      },
+      "native_clearance_lower_mm": 1059.305,
+      "physical_clearance_lower_mm": 1045.037,
+      "tube_radius_upper_mm": 26.283,
+      "parked_s": {
+        "B": 39.35,
+        "A": 48.29
+      }
+    },
+    {
+      "setting": "shared",
+      "order": "BA",
+      "native_dt_s": 0.025,
+      "physical_dt_s": null,
+      "offer_s": 5.15,
+      "grant_s": {
+        "B": 5.15,
+        "A": 22.775
+      },
+      "release_s": {
+        "B": 22.775,
+        "A": 40.4
+      },
+      "completion_s": {
+        "B": 39.325,
+        "A": 48.225
+      },
+      "native_clearance_lower_mm": 1062.122
+    },
+    {
+      "setting": "shared",
+      "order": "BA",
+      "native_dt_s": 0.025,
+      "physical_dt_s": 0.005,
+      "offer_s": 5.15,
+      "grant_s": {
+        "B": 5.15,
+        "A": 22.8
+      },
+      "release_s": {
+        "B": 22.8,
+        "A": 40.45
+      },
+      "completion_s": {
+        "B": 39.375,
+        "A": 48.3
+      },
+      "native_clearance_lower_mm": 1062.122,
+      "physical_clearance_lower_mm": 1045.579,
+      "tube_radius_upper_mm": 25.373,
+      "parked_s": {
+        "B": 39.39,
+        "A": 48.325
+      }
+    },
+    {
+      "setting": "disjoint",
+      "order": "AB",
+      "native_dt_s": 0.05,
+      "physical_dt_s": null,
+      "offer_s": 5.15,
+      "grant_s": {
+        "A": 5.15,
+        "B": 5.15
+      },
+      "release_s": {
+        "A": 22.75,
+        "B": 22.75
+      },
+      "completion_s": {
+        "A": 30.5,
+        "B": 39.2
+      },
+      "native_clearance_lower_mm": 1450.786
+    },
+    {
+      "setting": "disjoint",
+      "order": "AB",
+      "native_dt_s": 0.05,
+      "physical_dt_s": 0.01,
+      "offer_s": 5.15,
+      "grant_s": {
+        "A": 5.15,
+        "B": 5.15
+      },
+      "release_s": {
+        "A": 22.8,
+        "B": 22.8
+      },
+      "completion_s": {
+        "A": 30.6,
+        "B": 39.3
+      },
+      "native_clearance_lower_mm": 1450.786,
+      "physical_clearance_lower_mm": 1457.694,
+      "tube_radius_upper_mm": 25.668,
+      "parked_s": {
+        "A": 30.64,
+        "B": 39.35
+      }
+    },
+    {
+      "setting": "disjoint",
+      "order": "AB",
+      "native_dt_s": 0.025,
+      "physical_dt_s": null,
+      "offer_s": 5.15,
+      "grant_s": {
+        "A": 5.15,
+        "B": 5.15
+      },
+      "release_s": {
+        "A": 22.775,
+        "B": 22.775
+      },
+      "completion_s": {
+        "A": 30.6,
+        "B": 39.325
+      },
+      "native_clearance_lower_mm": 1455.391
+    },
+    {
+      "setting": "disjoint",
+      "order": "AB",
+      "native_dt_s": 0.025,
+      "physical_dt_s": 0.005,
+      "offer_s": 5.15,
+      "grant_s": {
+        "A": 5.15,
+        "B": 5.15
+      },
+      "release_s": {
+        "A": 22.8,
+        "B": 22.8
+      },
+      "completion_s": {
+        "A": 30.65,
+        "B": 39.375
+      },
+      "native_clearance_lower_mm": 1455.391,
+      "physical_clearance_lower_mm": 1458.846,
+      "tube_radius_upper_mm": 25.25,
+      "parked_s": {
+        "A": 30.675,
+        "B": 39.39
+      }
+    },
+    {
+      "setting": "disjoint",
+      "order": "BA",
+      "native_dt_s": 0.05,
+      "physical_dt_s": null,
+      "offer_s": 5.15,
+      "grant_s": {
+        "B": 5.15,
+        "A": 5.15
+      },
+      "release_s": {
+        "A": 22.75,
+        "B": 22.75
+      },
+      "completion_s": {
+        "A": 30.5,
+        "B": 39.2
+      },
+      "native_clearance_lower_mm": 1450.786
+    },
+    {
+      "setting": "disjoint",
+      "order": "BA",
+      "native_dt_s": 0.05,
+      "physical_dt_s": 0.01,
+      "offer_s": 5.15,
+      "grant_s": {
+        "B": 5.15,
+        "A": 5.15
+      },
+      "release_s": {
+        "A": 22.8,
+        "B": 22.8
+      },
+      "completion_s": {
+        "A": 30.6,
+        "B": 39.3
+      },
+      "native_clearance_lower_mm": 1450.786,
+      "physical_clearance_lower_mm": 1457.694,
+      "tube_radius_upper_mm": 25.668,
+      "parked_s": {
+        "A": 30.64,
+        "B": 39.35
+      }
+    },
+    {
+      "setting": "disjoint",
+      "order": "BA",
+      "native_dt_s": 0.025,
+      "physical_dt_s": null,
+      "offer_s": 5.15,
+      "grant_s": {
+        "B": 5.15,
+        "A": 5.15
+      },
+      "release_s": {
+        "A": 22.775,
+        "B": 22.775
+      },
+      "completion_s": {
+        "A": 30.6,
+        "B": 39.325
+      },
+      "native_clearance_lower_mm": 1455.391
+    },
+    {
+      "setting": "disjoint",
+      "order": "BA",
+      "native_dt_s": 0.025,
+      "physical_dt_s": 0.005,
+      "offer_s": 5.15,
+      "grant_s": {
+        "B": 5.15,
+        "A": 5.15
+      },
+      "release_s": {
+        "A": 22.8,
+        "B": 22.8
+      },
+      "completion_s": {
+        "A": 30.65,
+        "B": 39.375
+      },
+      "native_clearance_lower_mm": 1455.391,
+      "physical_clearance_lower_mm": 1458.846,
+      "tube_radius_upper_mm": 25.25,
+      "parked_s": {
+        "A": 30.675,
+        "B": 39.39
+      }
+    }
+  ]
+}

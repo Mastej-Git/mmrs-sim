@@ -2,7 +2,7 @@
 
 [Read the nine-page manuscript](paper/dynamic-maneuver-reservations.pdf) · [LaTeX source](paper/main.tex) · [All eight aisle settings](bypass/layouts.md)
 
-The paper asks what a stopped robot must reserve before taking a local bypass. The opening three-robot figure distinguishes a neighbour that already holds a permission from one that could request a conflicting stage later. Section 2 gives the reservation and its assumptions. Section 3 compares it with incremental control. Table 1 covers the experimental designs, Table 2 reports all eight aisle settings and Table 3 gives the Lean-checked margins for two different three-circle fixtures.
+The paper asks what a stopped robot must reserve before taking a local bypass. The opening three-robot figure distinguishes a neighbour that already holds a permission from one that could request a conflicting stage later. Section 2 illustrates the approach to a blocked sector and the linked Bézier arcs of a bypass. Section 3 compares eight single-offer settings, then tests both request orders on two parallel aisles. With eight common cells, both robots completed in either order. The slower wheel-limited fleet completion was 57.00 s and the faster was 48.29 s at 50/10 ms. Reflecting one bypass removed the contention. The new comparison includes both time resolutions, all 16 runs and independent clearance checks. [Two-request experiment and measurements](bypass/dual-bypass.md)
 
 ## Reproduce the results
 
@@ -24,10 +24,12 @@ The seven-robot recovery uses the same pinned simulator. Its independent checker
 
 ## Recheck the proofs
 
-The PR's primary Lean project checks the current 40 mm allowance regression. The companion retains the historical exports for the 20 mm allowance case in the opening figure. Their coordinates, times and margin certificates belong to their respective fixtures. The finite Banker certificate can be checked with Lean's standard library.
+The PR's primary Lean project checks the current 40 mm allowance regression. The companion retains the historical exports for the 20 mm allowance case in the opening figure. Their coordinates, times and margin certificates belong to their respective fixtures. The finite Banker certificates can be checked with Lean's standard library. The second imports the checker built by the first.
 
 ~~~bash
-(cd verification/lean && lake build && lake env lean Axioms.lean && lake env lean ../../docs/maneuver-reservations/bypass/PublicBankerOrders.lean)
+(cd verification/lean && lake build && lake env lean Axioms.lean)
+cert=$(mktemp -d)
+(cd docs/maneuver-reservations/bypass && lean +leanprover/lean4:v4.28.0 -o "$cert/PublicBankerOrders.olean" PublicBankerOrders.lean && LEAN_PATH="$cert" lean +leanprover/lean4:v4.28.0 DualBypassOrders.lean)
 (cd docs/maneuver-reservations/evidence/lean && lake build && lake env lean ../PermitClearances.lean)
 uv run --frozen python verification/lean/scripts/check_exports.py --kernel-replay
 ~~~
@@ -45,7 +47,7 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error -jobname=dynamic-maneuver-r
 To regenerate the four figures and the eight-row results table, run the following from the PR root after the trace checks. Each plot reads archived measurements or verified geometric constructions.
 
 ~~~bash
-for figure in local-detour reservation-cover layout-comparison reservation-comparison; do
+for figure in local-detour sector-and-bypass reservation-cover layout-comparison reservation-decisions; do
   uv run --frozen python "docs/maneuver-reservations/paper/figures/$figure.py"
 done
 ~~~

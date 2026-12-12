@@ -25,6 +25,11 @@
       "json_sha256": "f4ebd481353f20371377259b35c6adf6bc0e3d841d44ef22041773b3dce7f5a0",
       "gzip_sha256": "c37a88f2de8f9ae4933aa246da8eba40a6623c082316af1331fee703a91e1f21",
       "gzip_level": 9
+    },
+    "bypass/dual_bypass.json.gz": {
+      "json_sha256": "cac0ec699afae2aa1652397955e452f7d99dac37645172eb39102a81282441dd",
+      "gzip_sha256": "75d7246510499b01cab2353fbbb969ce14606ab60cafe5102dc453fc11a2bdeb",
+      "gzip_level": 8
     }
   }
 }

@@ -1,57 +1,72 @@
 \section{Experiments}\label{sec:experiments}
 
-We ask three questions of the supervisor. When does a proposed bypass fit the permissions already in force? How much does holding it until reconnection cost the fleet? Can the vehicle stay inside it while braking? A controlled crossing lets us ask all three questions with identical route geometry under two policies. A catalogue of existing layouts tests how often a bypass arises in ordinary operation.
+Two experiments distinguish a conflict with an existing route from a conflict created by two proposed routes. At a workstation, a stopped robot can bypass a crossing or turn beside a neighbouring aisle. On two parallel aisles, both robots can leave their respective routes and take the same strip of floor. The first experiment compares supervisors. The second keeps the supervisor fixed and reverses the order in which it considers the offers.
 
 \subsection{Design and measurements}\label{sec:stopped-trials}
 
-The \emph{incremental} supervisor rebuilds its conflict sectors when a route changes and grants successive parts of the new route. The \emph{fixed-plant} supervisor acquires the complete maneuver reservation before departure. In the workstation experiments one vehicle stops while another approaches along a crossing or parallel aisle. An offered bypass changes a local arc and preserves the destination. On each matched layout the supervisors start with the same positions and speeds. The matched-stop control imposes the same stopping locations on both supervisors when they accept the bypass.
+The simulator's \emph{incremental} supervisor rebuilds conflict sectors after a route change. The paper's \emph{fixed-plant} supervisor reserves the complete bypass before departure. A supplied offer fixes the geometry across policies. Matched stops also fix where each vehicle must stop. In the two-offer experiment, both robots are stationary when the offers arrive. A refused offer remains pending. Reflecting one bypass creates a disjoint control with unchanged route lengths.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering\small
-\caption{Experimental settings. Paired time steps are in milliseconds, with the supervisor step first and the wheel step second. Each row describes a deterministic comparison. The reference crossing appears both in the layout comparison and in the more detailed single-layout studies.}
+\caption{Design of the deterministic comparisons. Paired steps give supervisor/wheel integration periods in milliseconds. The reference crossing also appears in the eight-layout comparison.}
 \label{tab:experiment-design}
-\begin{tabular}{@{}p{.20\linewidth}p{.52\linewidth}p{.22\linewidth}@{}}
+\begin{tabular}{@{}p{.22\linewidth}p{.46\linewidth}p{.26\linewidth}@{}}
 \toprule
-\raggedright Setting & \raggedright What varied & \raggedright Coverage\tabularnewline
+Setting & Factors & Coverage\\
 \midrule
-\raggedright Aisle layouts & \raggedright Incremental with ordinary offer, supplied offer or matched stops. Fixed plant on nominal route or with supplied offer. Live comparison used the two matched-stop policies. & \raggedright 8 settings, 80 ideal and 32 live runs\tabularnewline[3pt]
-\raggedright Reference crossing & \raggedright The five ideal policies above, plus a fixed-plant offer delayed until the crossing was occupied. & \raggedright 6 policies at 50 and 25 ms\tabularnewline[3pt]
-\raggedright Live wheel control & \raggedright Entry offset 25 or 75 mm and yaw cap 0.20, 0.30, 0.35 or 1.90 rad/s. Compared reactive braking with a check of the next command and its braking path. & \raggedright 11 conditions at 50/10 and 25/5\tabularnewline[3pt]
-\raggedright Wheel replays & \raggedright Four reference policies, offsets of 0, 25 or 75 mm, and yaw caps of 0.30, 0.35 or 1.90 rad/s. Included disabled, reactive and predictive monitoring. & \raggedright 10 conditions per policy at 50/10, 50/5, 25/5\tabularnewline[3pt]
-\raggedright Three-circle geometry & \raggedright Original path replacement and grant extension, then the current controller on an unscaled regression fixture. Body radius 0.40 m, allowances 20 and 40 mm respectively. & \raggedright 2 handovers per fixture, 50 ms\tabularnewline[3pt]
-\raggedright Benchmark layouts & \raggedright Earlier nominal and dynamic controllers. Current incremental controller with ordinary and extended request distances. The three-circle control also removed one robot. & \raggedright 28 layouts per comparison, 50 ms\tabularnewline[3pt]
-\raggedright Partial acceptance & \raggedright Seven moving robots, one stop request delivered after 100 or 350 ms, with a second route command still in transit. & \raggedright 2 delays at 50 and 25 ms\tabularnewline
+Aisle layouts & Crossing position, reconnect stage, bend direction and supervisor & 8 settings, 80 ideal and 32 wheel runs\\
+Competing bypasses & Shared or disjoint cells, request order and motion model & 16 runs, 50/10 and 25/5\\
+Reference crossing & Nominal, supplied, matched-stop and delayed offers & 6 policies, 50 and 25\\
+Live wheel control & Entry offset, yaw limit and braking rule & 11 conditions, 50/10 and 25/5\\
+Wheel replays & Four policies, entry offset, yaw limit and tracking monitor & 10 conditions per policy, 50/10, 50/5 and 25/5\\
+Three-circle mission & Route replacement and next permission, earlier and current fixtures & 2 handovers per fixture, 50\\
+Benchmark layouts & Nominal and dynamic routes, ordinary and extended lookahead & 28 layouts per comparison, 50\\
+Partial acceptance & Seven moving robots, one late stop request & 2 delays, 50 and 25\\
 \bottomrule
 \end{tabular}
 \end{table}
 
 The constructed aisle layouts use disc robots of radius 170\,mm, a 50\,mm tracking allowance and half-metre cells. Under ideal motion, fleet completion is the time of the last arrival at its goal coordinate. In the live runs, we integrate differential-drive motion with Kanayama pose feedback~\cite{kanayama1991tracking}, a wheel-speed limit of $0.306$\,m/s and a wheel-acceleration limit of $0.9$\,m/s$^2$. A live goal requires both wheels at rest and the centre within 5\,mm of the destination. The replay study applies the same wheel dynamics to recorded references. Only the live study feeds the measured stop back into the supervisor. The robot and floor models assume ideal wheel actuation at the commanded speeds, exact pose observation and no slip.
 
-\subsection{Admission and the cost of reserving a complete bypass}\label{sec:admission-cost}
+\subsection{Who may take the bypass?}\label{sec:admission-cost}
 
-On the reference crossing the full reservation used 24 cells, two foreign stage guards and three reconnect tokens. The Banker test admitted the bypass. The only safe order for the two open episodes placed the vehicle leaving the workstation first. Lean checked the Banker witness in all 66 exported fixed-plant records from the reference ideal-motion trials. Delaying the offer until the crossing vehicle held a required token changed the decision to wait. After release the same bypass was admitted.
+The two bypasses in Fig.~\ref{fig:reservation-decisions}a share half a metre of path and eight floor cells. Whichever request came first passed the Banker check. The second robot waited at its workstation until the first rejoined, then obtained the cells and finished. B's route continues two metres farther. Giving B first access lets it travel that extra distance while A uses the bypass (panel b). With disjoint bypasses both requests were granted together. Table~\ref{tab:two-bypasses} gives the completion times. Across the eight wheel-limited runs the bodies remained at least $1.045$\,m apart edge to edge, including between wheel updates.
 
-With identical stop locations the last ideal arrival was $31.60$\,s under incremental control and $46.30$\,s under fixed-plant control. The delay fell entirely on the crossing vehicle. A token on the whole reconnect stage remained occupied after the bypass cells were released. Halving the time step changed the gap from $14.70$ to $14.75$\,s. Against each supervisor's nominal route, the bypass shortened the incremental run and lengthened the fixed-plant run (Fig.~\ref{fig:reservation-comparison}a).
+\begin{table}[!htb]
+\centering\small
+\caption{Fleet completion time (s) for two simultaneous requests. Each order starts from the same stopped state. In the disjoint control, both orders give the displayed time. Wheel tracking starts at the offer with a 25\,mm offset. Lean checked Banker orders in all 200 recorded allocation states (24 distinct inputs).}
+\label{tab:two-bypasses}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Motion from offer & Step (ms) & Shared, A first & Shared, B first & Disjoint, either order\\
+\midrule
+Ideal & 50 & 56.800 & 48.100 & 39.200\\
+Ideal & 25 & 56.950 & 48.225 & 39.325\\
+Wheel-limited & 50/10 & 57.000 & 48.290 & 39.350\\
+Wheel-limited & 25/5 & 57.040 & 48.325 & 39.390\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+With a single offer, the fixed plant admitted the bypass in all eight layouts and the incremental supervisor admitted it in six (Table~\ref{tab:aisles}). In both refusals the neighbour already held a resource required by the new route. The duration of that claim matters too. Moving one stage boundary beyond the crossing shortened the fixed-plant run by $2.25$\,s on identical paths (panel c).
 
 \input{layout-results}
 
-\subsection{Tracking and braking inside the reservation}\label{sec:physical-tracking}
+\subsection{Can the robot stop inside its reservation?}\label{sec:physical-tracking}
 
-With a 25\,mm initial offset and the nominal yaw limit, the moving reference reached the rejoin 50\,ms before the wheels stopped. Using the measured stop to authorize the transfer kept the full reservation in force through that interval. The centre was then $5.13$\,mm from the specified rejoin, and fleet completion took $46.54$\,s ($31.64$\,s under incremental supervision with matched stops). An initial offset of 75\,mm put the vehicle outside the entry allowance and the supervisor withheld the bypass.
+On the reference crossing the wheels stopped 50\,ms after the reference reached the rejoin. The measured stop lay $5.13$\,mm from the specified point. Tighter steering exposed a different outcome (Fig.~\ref{fig:reservation-decisions}d). At a yaw limit of $0.30$\,rad/s, braking at the tracking alarm left the centre $51.25$\,mm from the curve, outside the $50$\,mm allowance. Checking the next command and its braking path before issuing it left the centre $44.00$\,mm from the curve at rest. The robot retained its reservation and the maneuver remained unfinished.
 
-\begin{figure}[htbp]
-\centering\includegraphics[width=\linewidth]{figures/reservation-comparison.pdf}
-\caption{Two decisions on the reference crossing at a 50\,ms supervisor step. (a) Change in last arrival when the same supervisor takes the offered bypass instead of the nominal route. A negative value means the fleet finishes sooner. (b) Distance from the measured centre to the nearest point of the entire bypass, at the brake command and at wheel standstill. Shading begins outside the reserved 50\,mm allowance. The segment joins the two measurements.}
-\label{fig:reservation-comparison}
+\begin{figure}[!htb]
+\centering\includegraphics[width=\linewidth]{figures/reservation-decisions.pdf}
+\caption{(a) The two bypasses coincide along the central straight segment. Shading marks cells in both reservations. (b) Bars show ownership of those cells and dots mark the last stopped goal (50/10\,ms steps). (c) The stage retained at reconnection can extend across the neighbouring route. (d) Wheel trajectories from the brake command (open circle) to rest (filled circle). Shading starts at the tracking limit.}
+\label{fig:reservation-decisions}
 \end{figure}
-
-A yaw limit of $0.35$\,rad/s still allowed reconnection. At $0.30$\,rad/s, reacting at the first tracking alarm left too little room to stop. The centre was $49.45$\,mm from the bypass at the alarm and $51.25$\,mm away at rest (Fig.~\ref{fig:reservation-comparison}b). The robot had left its tube even though the bodies remained more than $2.29$\,m apart. Checking the proposed wheel command \emph{and} its braking continuation triggered an earlier stop. The centre stayed inside the tube and ended $44.00$\,mm from the path, with the allocation retained and the maneuver unfinished. Both outcomes persisted with the finer time steps. The wider replay study yielded 90 completions and 30 guarded stops in the 120 specified conditions.
 
 \subsection{What the three-circle handovers establish}\label{sec:lean}
 
-The route in Fig.~\ref{fig:local-detour} comes from an earlier three-circle mission. Removing $R_2$ removed the occasion for a bypass. Both policies kept the nominal route and completed in $31.00$\,s. With $R_2$ present the last arrival changed from $35.25$\,s on the nominal routes to $29.05$\,s with the bypass. The online controller admitted a moving route change in that mission. Applying the fixed-plant rule afterwards required two guards on $R_1$'s later stages and reconnect resources shared with $R_2$'s existing permission. This distinguishes the floor clear at one handover from the floor available through an entire return to the route.
+On the three-circle mission in Fig.~\ref{fig:local-detour}, adding $R_2$ made a bypass worthwhile. The last arrival changed from $35.25$\,s on the nominal routes to $29.05$\,s with the bypass. Without $R_2$, both policies kept the nominal route and finished in $31.00$\,s. Although the moving handover had geometric clearance, reserving the entire return at that instant would also have required resources already assigned to $R_2$.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering\small
 \caption{Certified lower bounds on the gap between closed swept regions, in millimetres. Each entry covers every combination of the outgoing and incoming permissions, after enlarging each physical radius by the indicated allowance.}
 \label{tab:lean}

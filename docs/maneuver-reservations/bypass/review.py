@@ -64,12 +64,12 @@ def restore():
             raise ValueError(f"Missing trace members: {sorted(missing)}")
     for relative, record in records.items():
         check_json(COMPANION / relative, record)
-    print("Verified the SHA-256 digests of all five JSON records. Figure inputs are ready.", flush=True)
+    print(f"Verified the SHA-256 digests of {len(records)} JSON records. Figure inputs are ready.", flush=True)
 
 
 def audit(work):
     subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "bypass",
-                    "-p", "test_paper_controller.py"], cwd=COMPANION, check=True)
+                    "-p", "test_*.py"], cwd=COMPANION, check=True)
     summaries = (
         ("bypass/verify.py", "bypass/verified.json"),
         ("bypass/verify_tracking.py", "bypass/verified-tracking.json"),
@@ -82,6 +82,15 @@ def audit(work):
         if json.loads(observed) != json.loads((COMPANION / expected).read_bytes()):
             raise ValueError(f"{source}: result differs from {expected}")
         print(f"Verified {expected}", flush=True)
+    dual_cert = work / "DualBypassOrders.lean"
+    dual_result = subprocess.check_output(
+        [sys.executable, "-B", HERE / "verify_dual_bypass.py", "--lean", dual_cert], cwd=COMPANION
+    )
+    if json.loads(dual_result) != json.loads((HERE / "verified-dual-bypass.json").read_bytes()):
+        raise ValueError("The two-bypass audit differs from the publication")
+    if dual_cert.read_bytes() != (HERE / dual_cert.name).read_bytes():
+        raise ValueError("The two-bypass Banker orders differ from their export")
+    print("Verified both request orders and regenerated the finite Banker certificate", flush=True)
     subprocess.run([sys.executable, "-B", "recovery/check_recovery.py"], cwd=COMPANION, check=True)
     for name, result in (("StoppedBypass", "trials"), ("LayoutOrders", "layouts")):
         path = work / f"{name}.lean"
@@ -105,6 +114,7 @@ def regenerate(checkout, work, model):
         ("bypass/trials", "bypass/experiment.py", [checkout, model]),
         ("bypass/live", "bypass/live_tracking.py", [checkout, model]),
         ("bypass/layouts", "bypass/layouts.py", [checkout, model]),
+        ("bypass/dual_bypass", "bypass/dual_bypass.py", [checkout, model]),
         ("bypass/tracking", "bypass/tracking.py", [checkout, "--source", work / "trials.json.gz"]),
         ("recovery/results", "recovery/partial_recovery.py", [checkout]),
     ]
@@ -112,23 +122,27 @@ def regenerate(checkout, work, model):
         fresh = work / (Path(stem).name + ".json.gz")
         subprocess.run([sys.executable, "-B", driver, *positional, "--output", fresh],
                        cwd=COMPANION, env=env, check=True, stdout=subprocess.DEVNULL)
-        if model == "paper" and driver in {"bypass/experiment.py", "bypass/live_tracking.py", "bypass/layouts.py"}:
-            # Hash the exact JSON bytes after restoring only the top-level provenance tag.
+        tagged = driver in {"bypass/experiment.py", "bypass/live_tracking.py",
+                            "bypass/layouts.py", "bypass/dual_bypass.py"}
+        public_measurement = driver == "bypass/dual_bypass.py"
+        record = MANIFEST["records"][stem + ".json.gz"]
+        if tagged and (model == "paper") != public_measurement:
+            # Compare every original byte except the identifier of the equivalent implementation.
             implementation = hashlib.sha256((HERE / "paper_controller.py").read_bytes()).hexdigest()
             prefix = b'{"simulator":"31d5c1541735beeec57b5bbb35cafcefd47428ab","model":"'
             public = prefix + b"paper-reservation-reference@sha256:" + implementation.encode() + b'",'
             original = prefix + b'71ded634904e5ddcea87e9eb88cf037d886869df",'
-            expected = MANIFEST["records"][stem + ".json.gz"]["json_sha256"]
+            recorded, generated = (public, original) if public_measurement else (original, public)
             with gzip.open(fresh, "rb") as stream:
-                if stream.read(len(public)) != public:
-                    raise ValueError(f"{driver}: public controller identifier missing")
-                h = hashlib.sha256(original)
+                if stream.read(len(generated)) != generated:
+                    raise ValueError(f"{driver}: expected controller identifier missing")
+                h = hashlib.sha256(recorded)
                 for block in iter(lambda: stream.read(1024 * 1024), b""):
                     h.update(block)
-            if h.hexdigest() != expected:
+            if h.hexdigest() != record["json_sha256"]:
                 raise ValueError(f"{driver}: regenerated observations differ from the publication")
         else:
-            check_json(fresh, MANIFEST["records"][stem + ".json.gz"])
+            check_json(fresh, record)
         print(f"Reproduced {stem} with the simulator", flush=True)
 
 

@@ -18,6 +18,7 @@
 \setlength{\emergencystretch}{1.2em}
 \setlength{\textfloatsep}{13pt plus 3pt minus 2pt}
 \setlength{\intextsep}{11pt plus 3pt minus 2pt}
+\renewcommand{\floatpagefraction}{.88}
 \renewcommand{\topfraction}{.88}
 \renewcommand{\bottomfraction}{.83}
 \renewcommand{\textfraction}{.10}
@@ -35,7 +36,7 @@
 \end{center}
 
 \begin{abstract}
-A robot with room to bypass a crossing may still need floor that another vehicle has permission to use. We introduce a maneuver reservation that lets a stopped robot take a local detour while keeping the nominal route model fixed. It acquires guards on affected stages, cells covering its swept body and the resources required to rejoin. A Banker test preserves a continuation to the goals under finite-execution assumptions. We compare this rule with an incremental supervisor in crossing and parallel aisles. The fixed-plant supervisor admitted and completed the bypass in all eight tested settings. The incremental supervisor admitted six. Whole-stage reservations could prolong a crossing, and moving a single stage boundary recovered $2.25$\,s without changing either path. With wheel-limited tracking, braking at the first tracking alarm carried a vehicle beyond its reserved tube. Checking the braking path before accepting the next command kept it inside. Lean~4 proofs specify the geometric and allocation conditions behind these decisions.
+A robot waiting for a crossing may have room to drive around it. The detour can nevertheless enter floor already granted to a neighbour, or floor that another detour will need. We give a stopped robot a single reservation covering the stages it could enter, the cells swept by its body and the resources it needs to rejoin its route. With bounded tracking error this rule preserves separation. A Banker test retains a continuation to the goals under finite-execution assumptions. In eight simulated aisle layouts this supervisor admitted all eight offered bypasses, while an incremental supervisor admitted six. When two bypasses shared a section of path, either request order let both robots finish. Giving the robot with the longer remaining route first access reduced fleet completion time from $57.00$ to $48.29$\,s with wheel-limited tracking. In a separate braking experiment, waiting for a tracking alarm left too little room to stop inside the reservation. Testing the braking path before issuing the next wheel command kept the robot inside.
 \end{abstract}
 
 \input{introduction}

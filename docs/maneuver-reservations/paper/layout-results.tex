@@ -1,5 +1,5 @@
 \input{figures/layout-rows}
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering\small
 \caption{Bypass admission and fleet completion at a 50\,ms step. Distance locates the crossing ($x$) or parallel aisle ($y$). Break locates the start of the reconnect stage. N and S denote north and south bends. The fixed plant accepted every offer. Where incremental control declined, its time is for the nominal route. Elsewhere both policies used the bypass and matched stop locations.}
 \label{tab:aisles}
@@ -12,13 +12,3 @@ Neighbour & Distance & Turn & Break & Guards & Incremental & \multicolumn{2}{c}{
 \bottomrule
 \end{tabular}
 \end{table}
-
-\begin{figure}[htbp]
-\centering\includegraphics[width=\linewidth]{figures/layout-comparison.pdf}
-\caption{Two changes that affect the reservation. (a) Bars show two alternative reconnect stages on the same physical route. Moving the stage boundary beyond the crossing allows earlier release. (b) The same local bend, directed toward or away from a parallel aisle, requires two foreign guards or none. Dotted lines show the nominal workstation route.}
-\label{fig:aisles}
-\end{figure}
-
-Across the eight settings in Table~\ref{tab:aisles}, all fixed-plant bypasses passed admission and rejoined, both with ideal motion and with wheel-limited tracking. The incremental supervisor admitted six. In both refusals its candidate net still had a safe order, but the neighbour already held resources required before reconnection. The vehicles had the same initial poses and speeds under the two policies. The permissions they had already received differed. Lean checked 56 distinct Banker allocations and orders among 580 fixed-plant event records in this comparison.
-
-Two changes isolate what costs time. At the reference crossing, moving only the stage boundary downstream shortened the fixed-plant run by $2.25$\,s. The driven curve was identical (Fig.~\ref{fig:aisles}a). In parallel aisles, directing the bypass away from the neighbouring route removed the two foreign guards. Both supervisors then finished at $44.95$\,s under ideal motion (Fig.~\ref{fig:aisles}b). The admission decisions persisted when both time steps were halved. The comparisons measure the effect of those choices on the two aisle arrangements.
