@@ -158,9 +158,10 @@ class SpeedProfile:
         return math.sqrt(max(0.0, (1 - share) * self._cap(i, limit) + share * cap))
 
     def advance(self, s: float, v: float, dt: float, limit: HorizonLimit | None = None,
-                turning: float = 0.0) -> tuple[float, float, float]:
+                turning: float = 0.0, speed_cap: float = math.inf) -> tuple[float, float, float]:
         """Arc length and speed after dt of the robot at s with speed v, and the time left of its turn
-        in place, which it has turning time left of at s."""
+        in place, which it has turning time left of at s. Above speed_cap the robot brakes as hard as
+        it may down to it."""
         grid = self.grid
         horizon = math.inf if limit is None else limit.horizon
         while dt > 0:
@@ -176,6 +177,8 @@ class SpeedProfile:
                 end, cap = horizon, 0.0
             u, distance = v * v, end - s
             u_end = max(0.0, min(cap, u + 2 * distance * self.max_acceleration(i, u)))
+            if u_end > speed_cap * speed_cap:
+                u_end = min(u_end, max(speed_cap * speed_cap, u + 2 * distance * self.min_acceleration(i, u)))
             if u + u_end <= 0.0:
                 # From rest to rest: accelerate, then brake
                 rise, fall = self.max_acceleration(i, 0.0), -self.min_acceleration(i, 0.0)

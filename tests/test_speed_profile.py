@@ -98,6 +98,20 @@ class SpeedProfileTest(unittest.TestCase):
         self.assertEqual(agv.stage_pass.target_v, 0.0)
         self.assertAlmostEqual(agv.motion_controller.current_velocity, 0.0, delta=1e-9)
 
+    def test_plan_brakes_down_to_the_speed_cap(self):
+        agv = make_agv([[(0.0, 0.0), (5.0, 0.0), (10.0, 0.0)]])
+        for _ in range(30):
+            agv.step(0.05)
+        agv.speed_cap = 0.2
+        v = [agv.stage_pass.target_v]
+        for _ in range(30):
+            agv.step(0.05)
+            v.append(agv.stage_pass.target_v)
+        self.assertAlmostEqual(v[0], 1.0)
+        # Braking at 1 m/s² takes 0.8 s
+        self.assertGreaterEqual(np.diff(v).min(), -0.05 - 1e-9)
+        np.testing.assert_allclose(v[17:], 0.2, atol=1e-9)
+
     def test_stopping_point_is_the_braking_distance_away(self):
         agv = make_agv([[(0.0, 0.0), (5.0, 0.0), (10.0, 0.0)]])
         profile = SpeedProfile(agv.reference, agv.profile)

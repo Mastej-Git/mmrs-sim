@@ -19,7 +19,7 @@ class ScenarioLoader:
         vis.reset_visualizer()
         sup.reset_supervisor()
 
-        file_agv = self._file_dialog.get_file("/agvs_desc")
+        file_agv = self._file_dialog.get_file("/scenarios")
         if file_agv == "":
             return False
         agvs = self._yaml_agv_loader.load_agvs_yaml(file_agv)

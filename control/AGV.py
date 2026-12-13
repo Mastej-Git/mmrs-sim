@@ -22,8 +22,11 @@ class AGV:
             orientation: tuple[int, int], 
             profile: RobotProfile,
             color: str, 
-            path_color: str
+            path_color: str,
+            start_offset: tuple[float, float] = (0.0, 0.0)
         ):
+        if not abs(start_offset[1]) < math.pi / 2:
+            raise ValueError("the start heading offset must be below a right angle, the robot has to face along its path")
         self.id = agv_id
         self.marked_states = marked_states
         self.orientation = orientation
@@ -32,6 +35,8 @@ class AGV:
         self.safety_radius = profile.safety_radius
         self.color = color
         self.path_color = path_color
+        # Start of the robot to the left of its path and its heading relative to the path's
+        self.start_offset = start_offset
 
         self.path = []
         self.path_sectors = {}
@@ -41,6 +46,8 @@ class AGV:
         self._position = None
         # Furthest s the net supervisor permits; unlimited when the robots are not coordinated
         self.horizon_s: float = math.inf
+        # Speed along the reference the tube monitor lets the robot plan
+        self.speed_cap: float = math.inf
 
         self.state = RobotState(agv_id, profile.radius, profile.reference_speed, profile.reference_acceleration)
         self.stage_pass = StagePassControl(self)
@@ -76,10 +83,12 @@ class AGV:
 
     @property
     def plant(self) -> DifferentialDrive:
-        """Body of the robot, at the start of its reference and along it when first needed."""
+        """Body of the robot, at the start of its reference offset by start_offset, when first needed."""
         if self._plant is None:
             x, y, heading, _ = self.reference.frame(0.0)
-            self._plant = DifferentialDrive(self.profile, x, y, heading)
+            lateral, turn = self.start_offset
+            self._plant = DifferentialDrive(self.profile, x - lateral * math.sin(heading),
+                                            y + lateral * math.cos(heading), heading + turn)
         return self._plant
 
     def reroute(self, path: list, coord: PathCoordinate, reference: TubeReference) -> None:
@@ -125,8 +134,10 @@ class AGV:
             curve_idx, t = self.coord.locate(float(reference.path_s(s)))
             self.update_position(t, curve_idx)
         path_x, path_y = Bezier.point(self.path[state.current_curve_idx], state.current_t)
+        state.path_error = math.hypot(plant.x - path_x, plant.y - path_y)
+        state.reference_error = error
         state.max_reference_error = max(state.max_reference_error, error)
-        state.max_path_error = max(state.max_path_error, math.hypot(plant.x - path_x, plant.y - path_y))
+        state.max_path_error = max(state.max_path_error, state.path_error)
 
     def get_render_pos(self) -> np.ndarray:
         if not self.path:
@@ -149,3 +160,4 @@ class AGV:
         self.motion_controller.reset()
         self.stage_pass.reset()
         self.horizon_s = math.inf
+        self.speed_cap = math.inf

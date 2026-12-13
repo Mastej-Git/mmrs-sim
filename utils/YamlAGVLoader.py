@@ -21,6 +21,7 @@ class YamlAGVLoader:
         agvs = {}
         for agv_cfg in cfg["agvs"]:
             marked_states = [tuple(p) for p in agv_cfg["marked_states"]]
+            offset = agv_cfg.get("start_offset", {})
             agv = AGV(
                 agv_id=int(agv_cfg["id"][3:]),
                 marked_states=marked_states,
@@ -28,6 +29,7 @@ class YamlAGVLoader:
                 profile=load_profile(agv_cfg["profile"]),
                 color=agv_cfg["color"],
                 path_color=agv_cfg["path_color"],
+                start_offset=(float(offset.get("lateral", 0.0)), float(offset.get("heading", 0.0))),
             )
             agvs[agv_cfg["id"]] = agv
             if "path" in agv_cfg:

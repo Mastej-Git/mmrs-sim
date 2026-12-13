@@ -167,6 +167,7 @@ class StageTransitionControl {
     +group_acquisition : bool
     +curve_labels : dict<robot_id, list<str>>
     +bypass : RouteBypass
+    +tube_monitor : TubeMonitor
     --
     +set_control_method(method)
     +load_agvs(loaded_agvs)
@@ -196,11 +197,13 @@ class AGV {
     +safety_radius : float
     +color : str
     +path_color : str
+    +start_offset : tuple
     +path : list
     +path_sectors : dict<int, list<Sector>>
     +coord : PathCoordinate
     +reference : TubeReference
     +horizon_s : float
+    +speed_cap : float
     +state : RobotState
     +stage_pass : StagePassControl
     +motion_controller : RobotMotionControl
@@ -229,6 +232,7 @@ class RobotProfile {
     +tracking_tolerance : float
     +reference_tolerance : float
     +reference_ratio : float
+    +safety_margin : float
     --
     +safety_radius : float
     +controller_tolerance : float
@@ -245,6 +249,8 @@ class RobotState {
     +reference_s : float
     +max_reference_error : float
     +max_path_error : float
+    +reference_error : float
+    +path_error : float
     +current_t : float
     +current_curve_idx : int
     +status : str
@@ -276,7 +282,7 @@ class SpeedProfile {
     +max_acceleration(i, u) : float
     +min_acceleration(i, u) : float
     +speed_limit(s, limit) : float
-    +advance(s, v, dt, limit, turning) : (float, float, float)
+    +advance(s, v, dt, limit, turning, speed_cap) : (float, float, float)
     +remaining_turn(s, left) : float
     +stopping_point(s, v) : float
 }
@@ -546,6 +552,16 @@ class RouteBypass {
     +commit(reconfiguration)
 }
 
+class TubeMonitor {
+    +CREEP_RATIO : float
+    +out : set<robot_id>
+    +exits : int
+    --
+    +update()
+    +reset()
+    -{static} _keep_away(agv, body, reach)
+}
+
 class Reconfiguration {
     +robot_id : int
     +curves : list
@@ -661,6 +677,9 @@ RobotRoute *-- RouteEvent
 
 ' --- Dynamic reconfiguration (bypass as a net transaction) ---
 StageTransitionControl *-- RouteBypass
+StageTransitionControl *-- TubeMonitor
+TubeMonitor --> StageTransitionControl : watches the robots
+TubeMonitor ..> AGV : speed cap, horizon
 RouteBypass --> StageTransitionControl : rebuilds layouts
 RouteBypass ..> Reconfiguration : creates
 Reconfiguration *-- MMRSNet

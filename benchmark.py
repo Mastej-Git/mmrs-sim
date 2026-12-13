@@ -12,14 +12,20 @@ from collections import Counter
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import datetime
 
+import numpy as np
+import yaml
+
 from control.StageTransitionControl import ControlMethod, StageTransitionControl
 from utils.YamlAGVLoader import YamlAGVLoader
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
+SCENARIOS = os.path.join(ROOT, "scenarios")
 DT = 0.05
 HASH_SEED = "0"
 PROGRESS_EPS = 1e-6
 MAKESPAN_TOLERANCE = 0.01
+# Speed below which a robot counts as standing
+REST_SPEED = 1e-3
 MODE_ALIASES = {"ONLY_ONLINE": "DYNAMIC"}
 
 
@@ -71,11 +77,30 @@ def _simulate(sup: StageTransitionControl, mode: ControlMethod, max_time: float,
     last_progress = 0
     outcome = "timeout"
     step = 0
+    radii = np.array([agv.radius for agv in sup.agvs])
+    contact = radii[:, None] + radii[None, :]
+    pairs = np.triu(np.ones((len(radii), len(radii)), dtype=bool), 1)
+    clearance = np.inf
+    squared_error, samples = 0.0, 0
+    moved = {agv.id: False for agv in sup.agvs}
+    resting = {agv.id: False for agv in sup.agvs}
+    restarts = 0
+    step_time = 0.0
 
     while step < max_steps:
         colliding_before = set(sup._colliding_pairs)
+        started = time.perf_counter()
         sup.step_all(DT)
+        step_time += time.perf_counter() - started
         step += 1
+
+        if len(radii) > 1:
+            positions = np.array([agv.get_render_pos() for agv in sup.agvs])
+            running = np.array([agv.state.status != "finished" for agv in sup.agvs])
+            gaps = np.linalg.norm(positions[:, None] - positions[None, :], axis=-1) - contact
+            watched = pairs & (running[:, None] | running[None, :])
+            if watched.any():
+                clearance = min(clearance, float(gaps[watched].min()))
 
         for a, b in sorted(sup._colliding_pairs - colliding_before):
             agv_a, agv_b = agv_by_id[a], agv_by_id[b]
@@ -91,6 +116,12 @@ def _simulate(sup: StageTransitionControl, mode: ControlMethod, max_time: float,
                     finish_step[agv.id] = step
                     last_progress = step
                 continue
+            squared_error += agv.state.path_error ** 2
+            samples += 1
+            at_rest = abs(agv.plant.v) <= REST_SPEED
+            restarts += moved[agv.id] and resting[agv.id] and not at_rest
+            moved[agv.id] |= not at_rest
+            resting[agv.id] = at_rest
             if agv.state.status == "iddling":
                 wait_steps += 1
             horizon_overshoot = max(horizon_overshoot, agv.get_s() - agv.horizon_s)
@@ -145,6 +176,11 @@ def _simulate(sup: StageTransitionControl, mode: ControlMethod, max_time: float,
         "horizon_overshoot": horizon_overshoot if check_exclusion else None,
         "max_reference_error": max(agv.state.max_reference_error for agv in sup.agvs),
         "max_path_error": max(agv.state.max_path_error for agv in sup.agvs),
+        "rms_path_error": float(np.sqrt(squared_error / samples)) if samples else 0.0,
+        "min_clearance": clearance if np.isfinite(clearance) else None,
+        "restarts": restarts,
+        "tube_exits": sup.tube_monitor.exits,
+        "step_time_us": round(step_time / max(step * len(radii), 1) * 1e6, 1),
         "finish_times": finish_times,
         "unfinished": [
             {
@@ -161,8 +197,34 @@ def _simulate(sup: StageTransitionControl, mode: ControlMethod, max_time: float,
     }
 
 
+def scenario_name(path: str) -> str:
+    """Path of a scenario relative to scenarios/, or to the repository when outside it."""
+    path = os.path.abspath(path)
+    for root in (SCENARIOS, ROOT):
+        if path.startswith(root + os.sep):
+            return os.path.relpath(path, root)
+    return os.path.basename(path)
+
+
+def unmet_expectations(result: dict, expect: dict) -> list[str]:
+    """Expectations of the scenario for every method and for the one of the run that the run misses;
+    an expectation is a value or a range [low, high], None leaving a side open."""
+    unmet = []
+    for key, wanted in {**expect.get("all", {}), **expect.get(result["mode"], {})}.items():
+        value = result.get(key)
+        if isinstance(wanted, list):
+            low, high = wanted
+            met = value is not None and (low is None or value >= low) and (high is None or value <= high)
+            wanted = f"in [{_fmt(low)}, {_fmt(high)}]"
+        else:
+            met = value == wanted
+        if not met:
+            unmet.append(f"{key} {_fmt(value)}, expected {wanted}")
+    return unmet
+
+
 def run_one(scenario_path: str, mode_name: str, max_time: float, stall_time: float, options: dict) -> dict:
-    result = {"scenario": os.path.basename(scenario_path), "mode": mode_name}
+    result = {"scenario": scenario_name(scenario_path), "mode": mode_name}
     wall_start = time.perf_counter()
     try:
         with warnings.catch_warnings(), contextlib.redirect_stdout(io.StringIO()):
@@ -178,6 +240,23 @@ def run_one(scenario_path: str, mode_name: str, max_time: float, stall_time: flo
         result.update(outcome="error", error=f"{type(e).__name__}: {e}")
     result["wall_time"] = round(time.perf_counter() - wall_start, 2)
     return result
+
+
+def load_meta(scenario_path: str) -> dict:
+    with open(scenario_path) as f:
+        return yaml.safe_load(f).get("meta") or {}
+
+
+def add_ratios(runs: list[dict]) -> None:
+    """Makespan and flowtime of the finished runs relative to those of the robots driving alone, which
+    are the finish times without coordination (NO_COLLISION)."""
+    alone = {r["scenario"]: r["finish_times"] for r in runs
+             if r["mode"] == "NO_COLLISION" and r["outcome"] == "finished"}
+    for r in runs:
+        times = alone.get(r["scenario"])
+        known = bool(times) and r.get("makespan") is not None
+        r["makespan_ratio"] = round(r["makespan"] / max(times.values()), 4) if known else None
+        r["flowtime_ratio"] = round(r["flowtime"] / sum(times.values()), 4) if known else None
 
 
 def _git_info() -> dict:
@@ -217,7 +296,7 @@ def print_table(runs: list[dict], mode_order: list[str]) -> None:
 def print_summary(runs: list[dict], mode_order: list[str]) -> None:
     print()
     print(f"{'mode':16} {'finished':>9} {'stalled':>8} {'timeout':>8} {'error':>6} "
-          f"{'collisions':>11} {'runs w/ leak':>13} {'runs w/ dbl':>12}")
+          f"{'collisions':>11} {'runs w/ leak':>13} {'runs w/ dbl':>12} {'unmet':>6}")
     for mode in mode_order:
         rs = [r for r in runs if r["mode"] == mode]
         if not rs:
@@ -227,7 +306,8 @@ def print_summary(runs: list[dict], mode_order: list[str]) -> None:
         print(f"{mode:16} {outcomes['finished']:>5}/{len(rs):<3} {outcomes['stalled']:>8} "
               f"{outcomes['timeout']:>8} {outcomes['error']:>6} {sum(r['collisions'] for r in ok):>11} "
               f"{sum(bool(r['leaked_resources']) for r in ok):>13} "
-              f"{sum(bool(r['double_held_steps']) for r in ok):>12}")
+              f"{sum(bool(r['double_held_steps']) for r in ok):>12} "
+              f"{sum(bool(r.get('unmet')) for r in rs):>6}")
     print()
     print(f"{'mode':16} {'max distance from reference':>28} {'from path':>10} {'past horizon':>13}")
     for mode in mode_order:
@@ -238,6 +318,43 @@ def print_summary(runs: list[dict], mode_order: list[str]) -> None:
         print(f"{mode:16} {max(r.get('max_reference_error', 0.0) for r in ok):>28.2e} "
               f"{max(r.get('max_path_error', 0.0) for r in ok):>10.4f} "
               f"{_fmt(max(overshoot) if overshoot else None, '.2e'):>13}")
+    print_families(runs, mode_order)
+    unmet = [r for r in runs if r.get("unmet")]
+    if unmet:
+        print("\nUnmet expectations:")
+        for r in sorted(unmet, key=lambda r: (r["scenario"], mode_order.index(r["mode"]))):
+            print(f"  {r['scenario']:36} {r['mode']:16} " + "; ".join(r["unmet"]))
+
+
+def _mean(values) -> float | None:
+    values = [v for v in values if v is not None]
+    return sum(values) / len(values) if values else None
+
+
+def print_families(runs: list[dict], mode_order: list[str]) -> None:
+    """Per family and method: makespan and flowtime relative to driving alone (means), waiting,
+    restarts and tube exits (sums), the smallest clearance between robots, the largest RMS distance from the path and
+    the mean computing time of a robot step."""
+    families = sorted({r.get("family", "-") for r in runs})
+    print()
+    print(f"{'family':10} {'mode':16} {'finished':>9} {'unmet':>6} {'makespan x':>11} {'flowtime x':>11} "
+          f"{'wait':>8} {'restarts':>9} {'exits':>6} {'clearance':>10} {'rms error':>10} {'us/step':>8}")
+    for family in families:
+        for mode in mode_order:
+            rs = [r for r in runs if r["mode"] == mode and r.get("family", "-") == family]
+            ok = [r for r in rs if r["outcome"] != "error"]
+            if not rs:
+                continue
+            clearance = [r["min_clearance"] for r in ok if r.get("min_clearance") is not None]
+            print(f"{family:10} {mode:16} {sum(r['outcome'] == 'finished' for r in rs):>5}/{len(rs):<3} "
+                  f"{sum(bool(r.get('unmet')) for r in rs):>6} "
+                  f"{_fmt(_mean(r.get('makespan_ratio') for r in ok), '.3f'):>11} "
+                  f"{_fmt(_mean(r.get('flowtime_ratio') for r in ok), '.3f'):>11} "
+                  f"{sum(r['wait_time'] for r in ok):>8.1f} {sum(r.get('restarts', 0) for r in ok):>9} "
+                  f"{sum(r.get('tube_exits', 0) for r in ok):>6} "
+                  f"{_fmt(min(clearance) if clearance else None, '.3f'):>10} "
+                  f"{_fmt(max((r.get('rms_path_error', 0.0) for r in ok), default=None), '.4f'):>10} "
+                  f"{_fmt(_mean(r.get('step_time_us') for r in ok), '.0f'):>8}")
 
 
 def _verdict(old: dict, new: dict) -> tuple[list[str], int, int]:
@@ -267,6 +384,9 @@ def _verdict(old: dict, new: dict) -> tuple[list[str], int, int]:
     note("collisions", old["collisions"], new["collisions"])
     note("leaked", old["leaked_resources"], new["leaked_resources"])
     note("double_held", old["double_held_steps"], new["double_held_steps"])
+    a, b = old.get("min_clearance"), new.get("min_clearance")
+    if a is not None and b is not None and abs(a - b) > 1e-3:
+        note("clearance", round(a, 3), round(b, 3), lower_is_better=False)
     if old["makespan"] is not None and new["makespan"] is not None:
         rel = (new["makespan"] - old["makespan"]) / old["makespan"]
         if abs(rel) > MAKESPAN_TOLERANCE:
@@ -308,7 +428,7 @@ def main() -> None:
     mode_names = [m.name for m in ControlMethod]
     parser = argparse.ArgumentParser(
         description="Run every scenario under every control method without the GUI and report the outcome.")
-    parser.add_argument("scenarios", nargs="*", help="scenario YAML files (default: agvs_desc/*.yaml)")
+    parser.add_argument("scenarios", nargs="*", help="scenario YAML files (default: scenarios/*/*.yaml)")
     parser.add_argument("--modes", nargs="+", choices=mode_names, default=mode_names)
     parser.add_argument("--max-time", type=float, default=600.0,
                         help="simulated seconds after which a run is cut off (default: 600)")
@@ -324,7 +444,7 @@ def main() -> None:
     parser.add_argument("--compare", metavar="JSON", help="earlier results file to compare against")
     args = parser.parse_args()
 
-    scenarios = args.scenarios or sorted(glob.glob(os.path.join(ROOT, "agvs_desc", "*.yaml")))
+    scenarios = args.scenarios or sorted(glob.glob(os.path.join(SCENARIOS, "*", "*.yaml")))
     tasks = [(s, m) for s in scenarios for m in args.modes]
     tasks.sort(key=lambda task: os.path.getsize(task[0]), reverse=True)
 
@@ -351,6 +471,11 @@ def main() -> None:
         "wall_time": round(time.perf_counter() - started, 1),
     }
     runs.sort(key=lambda r: (r["scenario"], mode_names.index(r["mode"])))
+    add_ratios(runs)
+    metas = {scenario_name(s): load_meta(s) for s in scenarios}
+    for r in runs:
+        r["family"] = metas[r["scenario"]].get("family", "-")
+        r["unmet"] = unmet_expectations(r, metas[r["scenario"]].get("expect", {}))
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w") as f:
@@ -362,6 +487,8 @@ def main() -> None:
         with open(args.compare) as f:
             print_comparison(json.load(f), runs)
     print(f"\nResults saved to {args.out} ({meta['wall_time']} s)")
+    if any(r["unmet"] for r in runs):
+        sys.exit(1)
 
 
 if __name__ == "__main__":

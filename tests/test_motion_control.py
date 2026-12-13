@@ -3,6 +3,7 @@ import unittest
 
 import numpy as np
 
+from control.AGV import AGV
 from control.DifferentialDrive import DifferentialDrive
 from control.RobotMotionControl import RobotMotionControl
 from control.RobotProfile import load_profile
@@ -62,6 +63,17 @@ class TrackingTest(unittest.TestCase):
             self.assertLessEqual(agv.state.max_path_error, TB4.tracking_tolerance)
             self.assertEqual(agv.get_s(), agv.coord.total)
             self.assertLess(math.dist(agv.get_render_pos(), path[-1][-1]), 1e-5)
+
+    def test_robot_starts_at_its_offset(self):
+        path = [[(0.0, 0.0), (0.0, 1.0), (0.0, 2.0)]]
+        agv = AGV(0, [(0.0, 0.0), (0.0, 2.0)], (0, 1), TB4, "r", "r", start_offset=(0.1, -0.3))
+        agv.path = path
+        agv.init_path_lengths()
+        self.assertAlmostEqual(agv.plant.x, -0.1, delta=1e-12)
+        self.assertAlmostEqual(agv.plant.y, 0.0, delta=1e-12)
+        self.assertAlmostEqual(agv.plant.heading, math.pi / 2 - 0.3, delta=1e-12)
+        with self.assertRaises(ValueError):
+            AGV(0, [(0.0, 0.0), (0.0, 2.0)], (0, 1), TB4, "r", "r", start_offset=(0.0, math.pi / 2))
 
     def test_robot_converges_to_its_reference(self):
         k2 = 1 / RobotMotionControl.CONVERGENCE_LENGTH ** 2

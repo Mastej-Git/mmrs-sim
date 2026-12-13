@@ -14,4 +14,7 @@ benchmark:
 test:
 	uv run python3.13 -m unittest discover -s tests -t .
 
-.PHONY: run ruff_check ruff_fix benchmark test
+scenarios:
+	uv run python3.13 -m scenarios.build
+
+.PHONY: run ruff_check ruff_fix benchmark test scenarios

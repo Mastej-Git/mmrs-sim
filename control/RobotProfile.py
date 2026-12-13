@@ -22,16 +22,20 @@ class RobotProfile:
     reference_tolerance: float
     # Share of the limits the reference may use; the rest is left to feedback
     reference_ratio: float
+    # Gap the robot keeps to others on top of its tracking tolerance, two robots keep the sum of theirs
+    safety_margin: float = 0.0
 
     def __post_init__(self):
         if not 0.0 <= self.reference_tolerance <= self.tracking_tolerance:
             raise ValueError("reference_tolerance must lie between 0 and tracking_tolerance")
         if not 0.0 < self.reference_ratio < 1.0:
             raise ValueError("reference_ratio must lie between 0 and 1, feedback needs the rest of the limits")
+        if self.safety_margin < 0.0:
+            raise ValueError("safety_margin must not be negative")
 
     @property
     def safety_radius(self) -> float:
-        return self.radius + self.tracking_tolerance
+        return self.radius + self.tracking_tolerance + self.safety_margin
 
     @property
     def reference_speed(self) -> float:

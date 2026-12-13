@@ -56,6 +56,13 @@ class RobotProfileToleranceTest(unittest.TestCase):
                          max_angular_speed=1.0, max_acceleration=1.0, tracking_tolerance=0.05,
                          reference_tolerance=0.06, reference_ratio=0.75)
 
+    def test_safety_radius_keeps_the_safety_margin(self):
+        self.assertAlmostEqual(TB4.safety_radius, TB4.radius + TB4.tracking_tolerance + TB4.safety_margin)
+        with self.assertRaises(ValueError):
+            RobotProfile(name="bad", radius=0.2, wheel_separation=0.2, wheel_radius=0.02, max_wheel_speed=1.0,
+                         max_angular_speed=1.0, max_acceleration=1.0, tracking_tolerance=0.05,
+                         reference_tolerance=0.03, reference_ratio=0.75, safety_margin=-0.01)
+
 
 class SmoothInTubeTest(unittest.TestCase):
 
@@ -245,8 +252,9 @@ class AgvReferenceTest(unittest.TestCase):
 class ScenarioReferenceTest(unittest.TestCase):
 
     def test_references_stay_in_the_tube_and_stop_only_at_corners_of_the_path(self):
-        for scenario in sorted(glob.glob(os.path.join(ROOT, "agvs_desc", "*.yaml"))):
-            name = os.path.basename(scenario)
+        for scenario in sorted(glob.glob(os.path.join(ROOT, "agvs_desc", "sketches", "*.yaml"))
+                               + glob.glob(os.path.join(ROOT, "scenarios", "*", "*.yaml"))):
+            name = os.path.relpath(scenario, ROOT)
             sup = StageTransitionControl()
             with warnings.catch_warnings(), contextlib.redirect_stdout(io.StringIO()):
                 warnings.simplefilter("ignore", RuntimeWarning)

@@ -8,9 +8,11 @@ class RobotState:
 
         # Arc length of the robot along its reference
         self.reference_s = 0.0
-        # Largest distances of the robot from its reference and from its path so far
+        # Largest distances of the robot from its reference and from its path so far, and its latest ones
         self.max_reference_error = 0.0
         self.max_path_error = 0.0
+        self.reference_error = 0.0
+        self.path_error = 0.0
         self.current_t = 0.0
         self.current_curve_idx = 0
         self.status = "running"
@@ -22,6 +24,8 @@ class RobotState:
         self.reference_s = 0.0
         self.max_reference_error = 0.0
         self.max_path_error = 0.0
+        self.reference_error = 0.0
+        self.path_error = 0.0
         self.current_t = 0.0
         self.current_curve_idx = 0
         self.status = "running"

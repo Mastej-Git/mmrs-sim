@@ -6,6 +6,7 @@ from control.RandomMarkedStatesGenerator import RandomMarkedStatesGenerator
 from control.MMRSNet import FeasibilityReport, MMRSNet
 from control.NetSupervisor import NetSupervisor
 from control.RouteBypass import RouteBypass
+from control.TubeMonitor import TubeMonitor
 import numpy as np
 
 from enum import Enum
@@ -54,6 +55,7 @@ class StageTransitionControl:
         # Conflict boxes per robot pair (in robot order) and curve label pair
         self._conflicts: dict[tuple[int, int], dict[tuple[str, str], list[tuple]]] = {}
         self.bypass = RouteBypass(self)
+        self.tube_monitor = TubeMonitor(self)
         # Paths, layouts and net before any bypass, restored on reset
         self._initial_layout = None
         # Release each resource of a merged block once its original sector is passed,
@@ -286,6 +288,7 @@ class StageTransitionControl:
         if self.net_supervisor is not None:
             self.net_supervisor.reset()
         self.bypass.reset()
+        self.tube_monitor.reset()
 
         self.collision_count = 0
         self._colliding_pairs = set()
@@ -302,6 +305,7 @@ class StageTransitionControl:
         self.net_supervisor = None
         self._initial_layout = None
         self.bypass.reset()
+        self.tube_monitor.reset()
         self.collision_count = 0
         self._colliding_pairs = set()
         self._collisions_by_pair = {}
@@ -363,6 +367,7 @@ class StageTransitionControl:
             self.net_supervisor.update()
             if self.control_method == ControlMethod.DYNAMIC and self.bypass.update():
                 self.net_supervisor.update()
+            self.tube_monitor.update()
         self.sim_time += dt
         for agv in self.agvs:
             agv.step(dt)

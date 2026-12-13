@@ -20,7 +20,7 @@ def prepared_supervisor(scenario: str) -> StageTransitionControl:
     sup = StageTransitionControl()
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
-        sup.load_agvs(YamlAGVLoader().load_agvs_yaml(os.path.join(ROOT, "agvs_desc", scenario)))
+        sup.load_agvs(YamlAGVLoader().load_agvs_yaml(os.path.join(ROOT, "agvs_desc", "sketches", scenario)))
         sup.trigger_path_creation()
         sup.prepare_simulation()
     return sup

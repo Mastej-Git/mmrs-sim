@@ -7,7 +7,8 @@ from control.SpeedProfile import SpeedProfile
 class StagePassControl:
     """Plans the motion of the robot along its reference from the supervisor state: as fast as its
     speed profile lets it, always able to stop at the permitted horizon, robot.horizon_s mapped from
-    the path coordinate onto the reference. RobotMotionControl steers the robot after the plan.
+    the path coordinate onto the reference, and no faster than robot.speed_cap. RobotMotionControl
+    steers the robot after the plan.
     """
 
     def __init__(self, robot):
@@ -46,7 +47,7 @@ class StagePassControl:
             if self._limit is None or self._limit[0] is not profile or self._limit[1] != horizon:
                 self._limit = (profile, horizon, profile.limit(horizon))
             self.target_s, self.target_v, self.turning = profile.advance(start, self.target_v, dt, self._limit[2],
-                                                                         self.turning)
+                                                                         self.turning, robot.speed_cap)
         lag = start - s
         spare = robot.profile.max_acceleration - robot.profile.reference_acceleration
         return (self.target_s - start) / dt + math.copysign(min(abs(lag) / dt, math.sqrt(2 * spare * abs(lag))), lag)

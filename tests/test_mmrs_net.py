@@ -205,9 +205,10 @@ class SyntheticFeasibilityTest(unittest.TestCase):
 class ScenarioNetTest(unittest.TestCase):
 
     SCENARIOS = ["two_parabolas_2.yaml", "three_robots_close_paths.yaml",
-                 "six_circles.yaml", "three_circles.yaml", "three_agvs.yaml", "twisted_path_2.yaml"]
+                 "six_circles.yaml", "three_circles.yaml", "three_agvs_star.yaml", "twisted_path_1_new.yaml"]
     # Scenarios known to break the rule that paths start and end in private sectors
-    INVALID = {"two_parabolas_uerror_2.yaml": "robot 0 starts"}
+    INVALID = {"two_parabolas_uerror_2.yaml": "robot 0 starts", "two_parabolas_uerror.yaml": "robot 1 ends",
+               "three_agvs.yaml": "robot 1 ends", "twisted_path_2.yaml": "robot 2 starts"}
 
     @classmethod
     def setUpClass(cls):
@@ -307,7 +308,7 @@ class ScenarioNetTest(unittest.TestCase):
 class ScenarioCatalogueTest(unittest.TestCase):
 
     def test_every_other_scenario_starts_and_ends_in_private_sectors(self):
-        for path in sorted(glob.glob(os.path.join(ROOT, "agvs_desc", "*.yaml"))):
+        for path in sorted(glob.glob(os.path.join(ROOT, "agvs_desc", "sketches", "*.yaml"))):
             name = os.path.basename(path)
             if name in ScenarioNetTest.INVALID:
                 continue

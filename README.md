@@ -189,8 +189,11 @@ agvs:
 | `profile` | string | Robot profile, a file name in `robot_profiles/` |
 | `color` | string | Robot color (hex RGBA) |
 | `path_color` | string | Path color (hex) |
+| `path` | list | Optional quadratic Bézier curves `[[x, y], [x, y], [x, y]]` of the path; built from the marked states when missing |
+| `start_offset` | map | Optional start off the path: `lateral` distance to its left (m) and `heading` relative to it (rad, below π/2) |
 
-A robot starts facing its next marked state, so its path leaves the start in that direction.
+Without `path`, the path leaves the start towards the next marked state. The robot starts on its
+path facing along it, unless `start_offset` moves it.
 
 ### Robot Profile (`robot_profiles/turtlebot4.yaml`)
 
@@ -202,8 +205,10 @@ A robot starts facing its next marked state, so its path leaves the start in tha
 | `tracking_tolerance` | δ, the largest lateral deviation of the robot from its path (m) |
 | `reference_tolerance` | Part of δ the tracking reference may deviate from the path; the rest is left to the controller (m) |
 | `reference_ratio` | Share of the limits the reference profile may use, below 1; the rest is left to feedback |
+| `safety_margin` | m, the gap the robot keeps to others even when both reach the edges of their tubes (m, default 0) |
 
-Two robots conflict where their path points are closer than `r_i + δ_i + r_j + δ_j`; the reference
+Two robots conflict where their path points are closer than `r_i + δ_i + m_i + r_j + δ_j + m_j`, so
+robots within their tubes keep at least `m_i + m_j` between their bodies; the reference
 wheel speed, angular speed and wheel acceleration are `reference_ratio` times the actuator limits.
 
 ## Architecture
@@ -227,6 +232,10 @@ wheel speed, angular speed and wheel acceleration are `reference_ratio` times th
 │  │ (grants, banker's check, │◀─│ (detours as net        │   │
 │  │  horizons)               │  │  transactions)         │   │
 │  └──────────────────────────┘  └────────────────────────┘   │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │ TubeMonitor (robots out of their tubes creep back,   │   │
+│  │ the others keep away from them)                      │   │
+│  └──────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────┘
                               │
                               ▼
@@ -319,6 +328,20 @@ step, or at most $\sqrt{2 a_f \Delta}$, with $a_f$ the acceleration the plan lea
 the robot catches up without passing the plan and the horizon. The benchmark reports the largest
 distance of the robots from their reference and their path and how far they passed a horizon.
 
+### Tube Monitor
+
+The collision sectors keep two robots apart only while both stay within δ of their paths. In the
+coordinated methods `TubeMonitor` checks that every step. A robot further than δ from its path is
+out of its tube until it is back within δ − `reference_tolerance` of its reference. Meanwhile its
+plan creeps at a fifth of the reference speed, braking down to it within the reference limits; the
+controller brings it back over the same distance as at full speed. Wherever one of two robots is
+out of its tube, neither moves to a point of its path where it could come closer to the other's
+body than $m_i + m_j$, nor closer than it already is. Its horizon is pulled back before the first
+such point, or to where it can stop. A robot in its tube is taken to stay within δ of its path, one
+out of it within its current distance. If the stray robot cannot get back to its path without
+passing too close to another, both stand still: a rare violation ends in a standstill, not in a
+collision.
+
 ### MMRS Petri Net
 
 The system is modelled by an S³PR-like Petri net:
@@ -362,19 +385,66 @@ The new net is committed only if no resource is held twice, no granted permissio
 the marking is safe, the robot can continue along the detour and its new reference has no stop
 and no radius below 2(δ − `reference_tolerance`); otherwise nothing changes.
 
+## Scenarios
+
+The benchmark scenarios in `scenarios/` are written by `scenarios/build.py` (`make scenarios`), so
+change the generator rather than the files. Each scenario isolates one effect and each series varies
+one parameter; the paths are drawn exactly from straight lines, circular arcs and corners. The
+earlier hand-made scenes are kept in `agvs_desc/sketches/`.
+
+| Family | Robots | Isolates | Series |
+|--------|--------|----------|--------|
+| `motion` | 1 | Speed plan and tracking controller | Straight line; semicircles of radius 0.25–2 m; slaloms; corners of 30–180°, the sharp ones with a stop and a turn in place; starts off the path |
+| `pairs` | 2 | Granting of a single conflict | Crossings at 90–15°; later arrival at a right-angle crossing; a shared stretch driven head-on or in one direction; parallel lines 0.02 m closer and further than the sum of the safety radii |
+| `deadlock` | 2–8 | Cyclic conflicts that greedy granting would lock | Pinwheels of 3, 5 and 8 lines around the centre; crossroads driven straight and turning left; a corridor with a passing bay, met at the bay and away from it |
+| `bypass` | 2–4 | Detours of DYNAMIC | A zone held long enough for a detour to pay; the same with the detour blocked by parked robots and by an oncoming one; a crossing where the wait is shorter than any detour |
+| `warehouse` | 4–12 | Target application | Deliveries from shelf bays to workstation bays and pickups back on a one-way loop of lanes, three random task sets per fleet size |
+| `random` | 2–16 | Statistics | Five layouts of `generate_scenario.py` per series: 2–8 robots in an 8.5 m square, and 4 to 16 robots at the density of 8 in 8.5 m |
+
+The `meta` section of a scenario gives its family, description, parameters and expected results:
+
+```yaml
+meta:
+  family: pairs
+  description: Two straight lines crossing at their middles, ...
+  parameters: {angle: 90}
+  expect:
+    all: {outcome: finished, max_path_error: [null, 0.05]}
+    DEFAULT: {collisions: 0, wait_time: [0.05, null]}
+    DYNAMIC: {collisions: 0, wait_time: [0.05, null]}
+    NO_COLLISION: {collisions: [1, null]}
+```
+
+An expectation names a result of the benchmark and gives its value or a range `[low, high]`, `null`
+leaving a side open; `all` applies to every control method. The expectations of NO_COLLISION show
+that the conflict is real. Building the random family takes most of a minute;
+`uv run python3.13 -m scenarios.build --families motion pairs` builds only some families.
+
 ## Benchmark and Tests
 
 ```bash
 make test                                   # unit tests
-make benchmark                              # all scenarios × all methods, compared with the baseline
-uv run python3.13 benchmark.py --modes DEFAULT DYNAMIC agvs_desc/six_circles.yaml
+make benchmark                              # scenarios/ × all methods, compared with the baseline
+uv run python3.13 benchmark.py --modes DEFAULT DYNAMIC agvs_desc/sketches/six_circles.yaml
 uv run python3.13 benchmark.py --block-release --block-acquisition   # whole merged blocks
 ```
 
 `benchmark.py` runs each scenario without the GUI and reports makespan, flowtime, waiting
-time, collisions, held resources, safety denials, bypass statistics and tracking errors. Results are written
-to `benchmark_results/latest.json`; `--compare FILE` lists the runs that got better or worse.
-Runs are deterministic.
+time, collisions, held resources, safety denials, bypass statistics and tracking errors. It also measures
+
+| Result | Meaning |
+|--------|---------|
+| `makespan_ratio`, `flowtime_ratio` | Makespan and flowtime relative to the robots driving alone, i.e. to the finish times of NO_COLLISION |
+| `min_clearance` | Smallest gap between the bodies of two robots, negative when they overlap (m) |
+| `max_path_error`, `rms_path_error` | Largest and root mean square distance of the robots from their paths (m) |
+| `restarts` | How many times a robot set off again after standing, including turns in place |
+| `tube_exits` | How many times a robot left its tube in a coordinated method |
+| `step_time_us` | Computing time of a step per robot (µs), not deterministic |
+
+and summarises them per family. It lists the runs that miss an expectation of their scenario and then
+exits with status 1. Results are written to `benchmark_results/latest.json`; `--compare FILE` lists the
+runs that got better or worse. Runs are deterministic. `benchmark_results/baseline.json` holds the
+results of the current suite.
 
 The [Lean 4 verification package](verification/lean/README.md) checks the current fixed-net invariants and swept motion permissions from two control events in an explicit synthetic regression scene. The scene uses the current controller and profile API; it is separate from the scaled TurtleBot 4 demonstration.
 
@@ -404,6 +474,7 @@ mmrs-simulator/
 │   ├── MMRSNet.py               # Petri net of the system, feasibility check
 │   ├── NetSupervisor.py         # Grants, banker's check, horizons
 │   ├── RouteBypass.py           # Dynamic detours as net transactions
+│   ├── TubeMonitor.py           # Robots out of their tubes creep back, the others keep away
 │   ├── RandomMarkedStatesGenerator.py
 │   └── petri_nets/              # Generic Petri net (places, transitions, markings)
 ├── qt_widgets/
@@ -420,7 +491,8 @@ mmrs-simulator/
 │   ├── StyleSheetLight.py
 │   └── StyleSheetDark.py
 ├── tests/                       # Unit tests
-├── agvs_desc/                   # Robot configs (scenarios)
+├── scenarios/                   # Benchmark scenarios by family, written by scenarios/build.py
+├── agvs_desc/sketches/          # Earlier hand-made scenarios
 ├── robot_profiles/              # Robot types referenced by the scenarios
 ├── maps/                        # Occupancy maps
 ├── benchmark_results/           # Benchmark baseline

@@ -9,3 +9,4 @@ max_acceleration: 0.9
 tracking_tolerance: 0.05
 reference_tolerance: 0.03
 reference_ratio: 0.75
+safety_margin: 0.02
