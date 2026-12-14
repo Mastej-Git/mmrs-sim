@@ -5,7 +5,7 @@ meta:
     the robot turns in place.
   parameters: {angle: 30}
   expect:
-    all: {outcome: finished, collisions: 0, max_path_error: [null, 0.05]}
+    all: {outcome: finished, collisions: 0, max_path_error: [null, 0.08]}
 agvs:
 - id: agv0
   profile: turtlebot4

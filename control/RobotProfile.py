@@ -24,10 +24,14 @@ class RobotProfile:
     reference_ratio: float
     # Gap the robot keeps to others on top of its tracking tolerance, two robots keep the sum of theirs
     safety_margin: float = 0.0
+    # Largest distance of the robot's pose estimate from its true pose, a part of tracking_tolerance
+    localization_tolerance: float = 0.0
 
     def __post_init__(self):
-        if not 0.0 <= self.reference_tolerance <= self.tracking_tolerance:
-            raise ValueError("reference_tolerance must lie between 0 and tracking_tolerance")
+        if (min(self.reference_tolerance, self.localization_tolerance) < 0.0
+                or self.reference_tolerance + self.localization_tolerance > self.tracking_tolerance):
+            raise ValueError("reference_tolerance and localization_tolerance must not be negative "
+                             "and together must not exceed tracking_tolerance")
         if not 0.0 < self.reference_ratio < 1.0:
             raise ValueError("reference_ratio must lie between 0 and 1, feedback needs the rest of the limits")
         if self.safety_margin < 0.0:
@@ -51,8 +55,8 @@ class RobotProfile:
 
     @property
     def controller_tolerance(self) -> float:
-        """Largest distance of the robot from its reference the motion controller has to keep."""
-        return self.tracking_tolerance - self.reference_tolerance
+        """Largest distance of the robot's pose estimate from its reference the motion controller has to keep."""
+        return self.tracking_tolerance - self.reference_tolerance - self.localization_tolerance
 
 
 @lru_cache

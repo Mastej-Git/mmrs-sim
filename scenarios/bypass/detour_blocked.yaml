@@ -5,7 +5,7 @@ meta:
     pass too close to them.
   parameters: {length: 3.0, parked: [-0.6, 1.1]}
   expect:
-    all: {outcome: finished, max_path_error: [null, 0.05]}
+    all: {outcome: finished, max_path_error: [null, 0.08]}
     DEFAULT: {collisions: 0, wait_time: [0.05, null]}
     DYNAMIC: {collisions: 0, dynamic_reconfigs: 0}
     NO_COLLISION: {collisions: [1, null]}

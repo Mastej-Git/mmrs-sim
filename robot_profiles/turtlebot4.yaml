@@ -6,7 +6,9 @@ wheel_radius: 0.03575
 max_wheel_speed: 0.306
 max_angular_speed: 1.9
 max_acceleration: 0.9
-tracking_tolerance: 0.05
+tracking_tolerance: 0.08
 reference_tolerance: 0.03
 reference_ratio: 0.75
 safety_margin: 0.02
+# Assumed: lidar localization with an error of about 1 cm per coordinate, three standard deviations
+localization_tolerance: 0.03

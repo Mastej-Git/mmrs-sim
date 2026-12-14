@@ -14,7 +14,8 @@ class RobotMotionControl:
     never grows (Samson, 1995) and for small errors d decays with the distance travelled as a critically
     damped oscillator, k2 = 1/L², k3 = 2/L for L = CONVERGENCE_LENGTH. The law depends on the path and
     not on time, so where the wheels or the turn rate cannot follow, the robot slows down along c.
-    At a stop of the reference the robot turns in place to the heading of the plan.
+    At a stop of the reference the robot turns in place to the heading of the plan. The robot knows its
+    pose only from its localization, its speeds from its wheels.
     """
 
     CONVERGENCE_LENGTH = 0.1
@@ -27,14 +28,14 @@ class RobotMotionControl:
         """Steers the robot over dt so that its closest point on the reference moves at the speed
         progress; standing at a stop, turns it to the heading turn short of the one after the stop."""
         robot = self.robot
-        reference, plant, s = robot.reference, robot.plant, robot.state.reference_s
+        reference, plant, pose, s = robot.reference, robot.plant, robot.pose, robot.state.reference_s
         if turn is not None and progress <= 0:
             heading = reference.frame(s)[2] - turn
-            plant.apply(0.0, math.remainder(heading - plant.heading, math.tau) / dt, dt)
+            plant.apply(0.0, math.remainder(heading - pose.heading, math.tau) / dt, dt)
         else:
             x, y, heading, curvature = reference.frame(s)
-            d = math.cos(heading) * (plant.y - y) - math.sin(heading) * (plant.x - x)
-            e = math.remainder(plant.heading - heading, math.tau)
+            d = math.cos(heading) * (pose.y - y) - math.sin(heading) * (pose.x - x)
+            e = math.remainder(pose.heading - heading, math.tau)
             v = progress * (1 - curvature * d) / math.cos(e)
             gain, ahead = 1 / self.CONVERGENCE_LENGTH, reference.frame(s + progress * dt / 2)[3]
             steering = (ahead * math.cos(e) / (1 - curvature * d)

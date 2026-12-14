@@ -5,7 +5,7 @@ meta:
     without coordination they pass within their safety radii.
   parameters: {lane: 0.3}
   expect:
-    all: {outcome: finished, max_path_error: [null, 0.05]}
+    all: {outcome: finished, max_path_error: [null, 0.08]}
     DEFAULT: {collisions: 0, wait_time: [0.05, null]}
     DYNAMIC: {collisions: 0, wait_time: [0.05, null]}
     NO_COLLISION: {collisions: 0}

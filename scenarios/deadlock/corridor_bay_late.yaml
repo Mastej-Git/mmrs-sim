@@ -5,7 +5,7 @@ meta:
     middle, where they can pass; the corridor ends are separate zones, the second robot starts 3.0 m further away.
   parameters: {corridor: 6.86, bay: 1.0, late: 3.0}
   expect:
-    all: {outcome: finished, max_path_error: [null, 0.05]}
+    all: {outcome: finished, max_path_error: [null, 0.08]}
     DEFAULT: {collisions: 0}
     DYNAMIC: {collisions: 0}
     NO_COLLISION: {collisions: [1, null]}

@@ -116,7 +116,7 @@ def _simulate(sup: StageTransitionControl, mode: ControlMethod, max_time: float,
                     finish_step[agv.id] = step
                     last_progress = step
                 continue
-            squared_error += agv.state.path_error ** 2
+            squared_error += agv.state.true_path_error ** 2
             samples += 1
             at_rest = abs(agv.plant.v) <= REST_SPEED
             restarts += moved[agv.id] and resting[agv.id] and not at_rest

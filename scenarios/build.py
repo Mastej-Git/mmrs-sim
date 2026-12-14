@@ -387,7 +387,7 @@ def bypass() -> list[Scenario]:
 
 def convoy() -> list[Scenario]:
     """Robots driving a shared lane one way: convoy cells let each follow the one ahead along it."""
-    radius, branch, length = 0.5, 1.0, 3.0
+    radius, branch, length = 0.6, 1.0, 3.0
 
     def lane(count, gap):
         """Robot i joins the lane from the south i gaps along it and leaves it to the north length further."""
@@ -439,7 +439,7 @@ def random_layouts() -> list[Scenario]:
     grows the density in a fixed square, the other the number of robots at a fixed density."""
     profile = load_profile(PROFILE)
     scenarios = []
-    for count, side in [(2, 8.5), (4, 8.5), (6, 8.5), (8, 8.5), (4, 6.0), (16, 12.0)]:
+    for count, side in [(2, 9.5), (4, 9.5), (6, 9.5), (8, 9.5), (4, 6.75), (16, 13.5)]:
         for index in range(5):
             # The first seed from which every robot can be placed with its ends in private sectors
             for seed in range(1000 * index, 1000 * (index + 1)):

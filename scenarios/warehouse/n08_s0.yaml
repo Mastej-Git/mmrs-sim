@@ -7,7 +7,7 @@ meta:
     and up an aisle into a shelf bay. Each bay is 0.6 m off its lane.'
   parameters: {robots: 8, seed: 0}
   expect:
-    all: {outcome: finished, max_path_error: [null, 0.05]}
+    all: {outcome: finished, max_path_error: [null, 0.08]}
     DEFAULT: {collisions: 0}
     DYNAMIC: {collisions: 0}
     NO_COLLISION: {}

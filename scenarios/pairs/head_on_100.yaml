@@ -4,7 +4,7 @@ meta:
   description: The robots drive a shared straight stretch in opposite directions; one has to wait until the other leaves it.
   parameters: {length: 1.0}
   expect:
-    all: {outcome: finished, max_path_error: [null, 0.05]}
+    all: {outcome: finished, max_path_error: [null, 0.08]}
     DEFAULT: {collisions: 0, wait_time: [0.05, null]}
     DYNAMIC: {collisions: 0, wait_time: [0.05, null]}
     NO_COLLISION: {collisions: [1, null]}

@@ -4,7 +4,7 @@ meta:
   description: Six arcs turning by 60 degrees alternately left and right, the curvature flips at each joint.
   parameters: {radius: 0.6}
   expect:
-    all: {outcome: finished, collisions: 0, max_path_error: [null, 0.05]}
+    all: {outcome: finished, collisions: 0, max_path_error: [null, 0.08]}
 agvs:
 - id: agv0
   profile: turtlebot4

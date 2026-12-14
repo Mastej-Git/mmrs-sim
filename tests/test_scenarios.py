@@ -57,8 +57,8 @@ class SuiteTest(unittest.TestCase):
                                  (path.name, run["mode"], run.get("error")))
 
     def test_benchmark_measures_clearance_and_restarts(self):
-        parallel = run_one(str(build.ROOT / "pairs" / "parallel_050.yaml"), "DEFAULT", 120.0, 60.0, {})
-        self.assertAlmostEqual(parallel["min_clearance"], 0.50 - 2 * 0.17, delta=0.01)
+        parallel = run_one(str(build.ROOT / "pairs" / "parallel_056.yaml"), "DEFAULT", 120.0, 60.0, {})
+        self.assertAlmostEqual(parallel["min_clearance"], 0.56 - 2 * 0.17, delta=0.01)
         self.assertEqual(parallel["restarts"], 0)
         crossing = run_one(str(build.ROOT / "pairs" / "cross_090.yaml"), "DEFAULT", 120.0, 60.0, {})
         self.assertGreater(crossing["min_clearance"], 0.0)

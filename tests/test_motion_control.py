@@ -5,6 +5,7 @@ import numpy as np
 
 from control.AGV import AGV
 from control.DifferentialDrive import DifferentialDrive
+from control.PoseEstimate import LocalizationNoise, PoseEstimate
 from control.RobotMotionControl import RobotMotionControl
 from control.RobotProfile import load_profile
 from tests.test_speed_profile import CURVED, TIGHT, turtlebot
@@ -120,6 +121,60 @@ class TrackingTest(unittest.TestCase):
         self.assertTrue(np.all(np.diff(headings) >= -1e-12))
         self.assertLess(agv.state.max_reference_error, 1e-4)
         self.assertAlmostEqual(agv.plant.heading, math.pi / 2, delta=1e-6)
+
+
+class LocalizationTest(unittest.TestCase):
+
+    NOISE = LocalizationNoise(sigma=0.01, sigma_heading=0.02, correlation_time=0.5)
+
+    def test_without_noise_the_estimate_is_the_true_pose(self):
+        plant = DifferentialDrive(TB4, 1.0, 2.0, 0.3)
+        pose = PoseEstimate(plant, TB4.localization_tolerance)
+        plant.apply(0.2, 0.5, 0.05)
+        pose.update(0.05)
+        self.assertEqual((pose.x, pose.y, pose.heading), (plant.x, plant.y, plant.heading))
+
+    def test_the_position_error_keeps_within_the_tolerance(self):
+        plant = DifferentialDrive(TB4, 0.0, 0.0, 0.0)
+        wide = LocalizationNoise(sigma=0.05, sigma_heading=0.05, correlation_time=0.5)
+        pose, exact = PoseEstimate(plant, 0.03, wide, seed=1), PoseEstimate(plant, 0.0, wide, seed=1)
+        errors = []
+        for _ in range(2000):
+            pose.update(0.05)
+            exact.update(0.05)
+            errors.append(math.hypot(pose.x - plant.x, pose.y - plant.y))
+            self.assertEqual((exact.x, exact.y), (plant.x, plant.y))
+        self.assertLessEqual(max(errors), 0.03 + 1e-15)
+        self.assertGreater(max(errors), 0.029)
+        self.assertNotEqual(exact.heading, plant.heading)
+
+    def test_the_error_has_its_standard_deviation_and_repeats_with_its_seed(self):
+        plant = DifferentialDrive(TB4, 0.0, 0.0, 0.0)
+        pose, again = PoseEstimate(plant, 1.0, self.NOISE, seed=7), PoseEstimate(plant, 1.0, self.NOISE, seed=7)
+        samples = []
+        for _ in range(20000):
+            pose.update(0.05)
+            again.update(0.05)
+            samples.append((pose.dx, pose.dy, pose.dheading))
+        self.assertEqual((pose.dx, pose.dy, pose.dheading), (again.dx, again.dy, again.dheading))
+        std = np.std(samples, axis=0)
+        np.testing.assert_allclose(std, [0.01, 0.01, 0.02], rtol=0.1)
+
+    def test_robot_follows_its_estimate_within_the_tracking_tolerance(self):
+        for path in (CURVED, TIGHT):
+            agv = turtlebot(path)
+            agv.localization_noise = self.NOISE
+            apart, true_s = 0.0, 0.0
+            while agv.state.status != "finished":
+                agv.step(0.05)
+                apart = max(apart, math.hypot(agv.pose.x - agv.plant.x, agv.pose.y - agv.plant.y))
+                true_s = agv.reference.project(agv.plant.x, agv.plant.y, true_s)
+                self.assertLessEqual(true_s, agv.stage_pass.target_s + TB4.localization_tolerance)
+            self.assertEqual(agv.state.status, "finished")
+            self.assertGreater(apart, 0.005)
+            self.assertLessEqual(agv.state.max_path_error, TB4.tracking_tolerance)
+            end = agv.reference.frame(agv.reference.length)
+            self.assertLessEqual(math.hypot(agv.pose.x - end[0], agv.pose.y - end[1]), TB4.controller_tolerance)
 
 
 if __name__ == "__main__":

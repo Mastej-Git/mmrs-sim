@@ -47,14 +47,17 @@ def tangent_jumps(path):
 class RobotProfileToleranceTest(unittest.TestCase):
 
     def test_controller_keeps_the_rest_of_the_tracking_tolerance(self):
-        self.assertAlmostEqual(TB4.controller_tolerance, TB4.tracking_tolerance - TB4.reference_tolerance)
+        self.assertAlmostEqual(TB4.controller_tolerance,
+                               TB4.tracking_tolerance - TB4.reference_tolerance - TB4.localization_tolerance)
         self.assertAlmostEqual(TB4.controller_tolerance, 0.02)
 
-    def test_reference_tolerance_cannot_exceed_the_tracking_tolerance(self):
-        with self.assertRaises(ValueError):
-            RobotProfile(name="bad", radius=0.2, wheel_separation=0.2, wheel_radius=0.02, max_wheel_speed=1.0,
-                         max_angular_speed=1.0, max_acceleration=1.0, tracking_tolerance=0.05,
-                         reference_tolerance=0.06, reference_ratio=0.75)
+    def test_reference_and_localization_tolerances_cannot_exceed_the_tracking_tolerance(self):
+        for reference, localization in [(0.06, 0.0), (0.03, 0.03), (0.03, -0.01)]:
+            with self.assertRaises(ValueError):
+                RobotProfile(name="bad", radius=0.2, wheel_separation=0.2, wheel_radius=0.02, max_wheel_speed=1.0,
+                             max_angular_speed=1.0, max_acceleration=1.0, tracking_tolerance=0.05,
+                             reference_tolerance=reference, reference_ratio=0.75,
+                             localization_tolerance=localization)
 
     def test_safety_radius_keeps_the_safety_margin(self):
         self.assertAlmostEqual(TB4.safety_radius, TB4.radius + TB4.tracking_tolerance + TB4.safety_margin)

@@ -4,7 +4,7 @@ meta:
   description: Semicircle between two straight lines, its curvature limits the speed and jumps at both ends.
   parameters: {radius: 2.0}
   expect:
-    all: {outcome: finished, collisions: 0, max_path_error: [null, 0.05]}
+    all: {outcome: finished, collisions: 0, max_path_error: [null, 0.08]}
 agvs:
 - id: agv0
   profile: turtlebot4

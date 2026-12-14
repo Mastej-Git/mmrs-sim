@@ -2,10 +2,10 @@
 meta:
   family: pairs
   description: Two straight lines crossing at right angles, the second robot starts further from the crossing; without coordination
-    the robots collide up to 0.48 m and pass within their safety radii up to 0.68 m.
+    the robots collide up to 0.48 m and pass within their safety radii up to 0.76 m.
   parameters: {angle: 90, delay: 0.6}
   expect:
-    all: {outcome: finished, max_path_error: [null, 0.05]}
+    all: {outcome: finished, max_path_error: [null, 0.08]}
     DEFAULT: {collisions: 0, wait_time: [0.05, null]}
     DYNAMIC: {collisions: 0, wait_time: [0.05, null]}
     NO_COLLISION: {collisions: 0}

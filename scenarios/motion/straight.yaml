@@ -4,7 +4,7 @@ meta:
   description: Straight line, accelerating to the speed limit and braking to a stop.
   parameters: {length: 4.0}
   expect:
-    all: {outcome: finished, collisions: 0, max_path_error: [null, 0.05]}
+    all: {outcome: finished, collisions: 0, max_path_error: [null, 0.08]}
 agvs:
 - id: agv0
   profile: turtlebot4

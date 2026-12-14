@@ -5,7 +5,7 @@ meta:
     any detour.
   parameters: {angle: 90}
   expect:
-    all: {outcome: finished, max_path_error: [null, 0.05]}
+    all: {outcome: finished, max_path_error: [null, 0.08]}
     DEFAULT: {collisions: 0}
     DYNAMIC: {collisions: 0, dynamic_reconfigs: 0}
     NO_COLLISION: {collisions: 0}

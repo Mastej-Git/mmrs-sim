@@ -210,6 +210,9 @@ class AGV {
     +stage_pass : StagePassControl
     +motion_controller : RobotMotionControl
     +plant : DifferentialDrive
+    +pose : PoseEstimate
+    +localization_noise : LocalizationNoise
+    +localization_seed : int
     --
     +{static} start_heading(marked_states) : tuple
     +init_path_lengths()
@@ -235,6 +238,7 @@ class RobotProfile {
     +reference_tolerance : float
     +reference_ratio : float
     +safety_margin : float
+    +localization_tolerance : float
     --
     +safety_radius : float
     +controller_tolerance : float
@@ -253,6 +257,7 @@ class RobotState {
     +max_path_error : float
     +reference_error : float
     +path_error : float
+    +true_path_error : float
     +current_t : float
     +current_curve_idx : int
     +status : str
@@ -313,6 +318,26 @@ class DifferentialDrive {
     +omega : float
     --
     +apply(v, omega, dt)
+}
+
+class LocalizationNoise {
+    +sigma : float
+    +sigma_heading : float
+    +correlation_time : float
+}
+
+class PoseEstimate {
+    +plant : DifferentialDrive
+    +tolerance : float
+    +noise : LocalizationNoise
+    +dx : float
+    +dy : float
+    +dheading : float
+    +x : float
+    +y : float
+    +heading : float
+    --
+    +update(dt)
 }
 
 class Sector {
@@ -633,6 +658,9 @@ AGV o-- RobotProfile
 AGV *-- StagePassControl
 AGV *-- RobotMotionControl
 AGV *-- DifferentialDrive
+AGV *-- PoseEstimate
+PoseEstimate --> DifferentialDrive : true pose
+PoseEstimate o-- LocalizationNoise
 AGV *-- PathCoordinate
 AGV *-- TubeReference
 PathCoordinate *-- ArcLength
@@ -642,6 +670,7 @@ AGV o-- Sector
 StagePassControl --> AGV
 RobotMotionControl --> AGV
 RobotMotionControl ..> DifferentialDrive : commands
+RobotMotionControl ..> PoseEstimate : pose
 RobotMotionControl ..> TubeReference : frame
 DifferentialDrive o-- RobotProfile : actuator limits
 StagePassControl *-- SpeedProfile
@@ -686,6 +715,7 @@ StageTransitionControl *-- RouteBypass
 StageTransitionControl *-- TubeMonitor
 TubeMonitor --> StageTransitionControl : watches the robots
 TubeMonitor ..> AGV : speed cap, horizon
+TubeMonitor ..> PoseEstimate : bodies
 RouteBypass --> StageTransitionControl : rebuilds layouts
 RouteBypass ..> Reconfiguration : creates
 Reconfiguration *-- MMRSNet

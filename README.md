@@ -203,13 +203,18 @@ path facing along it, unless `start_offset` moves it.
 | `radius` | Body radius (m) |
 | `wheel_separation`, `wheel_radius` | Differential-drive geometry (m) |
 | `max_wheel_speed`, `max_angular_speed`, `max_acceleration` | Actuator limits (m/s, rad/s, m/s²) |
-| `tracking_tolerance` | δ, the largest lateral deviation of the robot from its path (m) |
-| `reference_tolerance` | Part of δ the tracking reference may deviate from the path; the rest is left to the controller (m) |
+| `tracking_tolerance` | δ, the largest deviation of the robot from its path (m) |
+| `reference_tolerance` | Part of δ the tracking reference may deviate from the path (m) |
+| `localization_tolerance` | Part of δ the pose estimate of the robot may deviate from its true pose (m, default 0) |
 | `reference_ratio` | Share of the limits the reference profile may use, below 1; the rest is left to feedback |
 | `safety_margin` | m, the gap the robot keeps to others even when both reach the edges of their tubes (m, default 0) |
 
-Two robots conflict where their path points are closer than `r_i + δ_i + m_i + r_j + δ_j + m_j`, so
-robots within their tubes keep at least `m_i + m_j` between their bodies; the reference
+The rest of δ, δ − `reference_tolerance` − `localization_tolerance`, is the controller tolerance,
+the largest distance of the pose estimate from the reference the controller has to keep. The
+TurtleBot 4 profile has δ = 0.08 = 0.03 + 0.02 + 0.03 m, the localization part assuming an error of
+about 1 cm per coordinate. Two robots conflict where their path points are closer than
+`r_i + δ_i + m_i + r_j + δ_j + m_j`, so robots within their tubes keep at least `m_i + m_j` between
+their bodies; the reference
 wheel speed, angular speed and wheel acceleration are `reference_ratio` times the actuator limits.
 
 ## Architecture
@@ -250,6 +255,7 @@ wheel speed, angular speed and wheel acceleration are `reference_ratio` times th
 ┌─────────────────────────────────────────────────────────────┐
 │                    AGV (Robot Model)                        │
 │        DifferentialDrive (kinematic plant, wheel limits)    │
+│        PoseEstimate (localization error)                    │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -291,10 +297,12 @@ $$\min_x \sum_i \lVert x_{i-1} - 2x_i + x_{i+1} \rVert^2 + w \sum_i \lVert x_i -
 
 by ADMM, with smoothing length $\ell = 0.1$ m, and are joined by a cubic spline. The tube radius
 $r_i$ is `reference_tolerance`, and 1 cm at the marked states, which the robot should pass as
-closely as possible; the start pose and the end are kept. The controller has to stay within
-δ − `reference_tolerance` of the reference, so the robot stays within δ of its path and the
-collision sectors hold. A corner of a hand-drawn path that cannot be rounded inside the tube to
-a radius of at least 2(δ − `reference_tolerance`) becomes a stop, where the robot turns in place.
+closely as possible; the start pose and the end are kept. The controller keeps the pose estimate
+of the robot within the controller tolerance of the reference and the estimate is within
+`localization_tolerance` of the robot, so the robot stays within δ of its path, along it as well as
+across it, and the collision sectors hold. A corner of a hand-drawn path that cannot be rounded
+inside the tube to a radius of at least twice the controller tolerance becomes a stop, where the
+robot turns in place.
 The samples map the arc length of the reference to that of the path, in which the supervisor
 works: the arc length of the robot is the one of its closest reference point, and its position on
 the path is the path point matching it.
@@ -335,18 +343,28 @@ and small errors decay critically damped over the distance $L = 0.1$ m. The law 
 path, not on time: where the wheels cannot follow, the robot slows down along the same curvature.
 $p$ is the speed of the plan, plus what makes up the lag $\Delta$ of the robot behind it within one
 step, or at most $\sqrt{2 a_f \Delta}$, with $a_f$ the acceleration the plan leaves to feedback, so
-the robot catches up without passing the plan and the horizon. The benchmark reports the largest
-distance of the robots from their reference and their path and how far they passed a horizon.
+the robot catches up without passing the plan and the horizon.
+
+The controllers, the supervisor and the tube monitor know the robot only by its pose estimate, its
+true pose plus an error: by default none, or a Gauss–Markov process with standard deviations of the
+position coordinates and the heading and a correlation time (`LocalizationNoise`), its position part
+clipped to `localization_tolerance`. The speeds come from the wheels, without error. The robot has
+finished when its estimate is within the controller tolerance of the end. The benchmark measures
+collisions and clearances by the true poses, the largest distance of the robots from the reference
+and path points they take themselves to be at also by the true poses, and how far they passed a
+horizon by their estimates.
 
 ### Tube Monitor
 
 The collision sectors keep two robots apart only while both stay within δ of their paths. In the
-coordinated methods `TubeMonitor` checks that every step. A robot further than δ from its path is
-out of its tube until it is back within δ − `reference_tolerance` of its reference. Meanwhile its
+coordinated methods `TubeMonitor` checks that every step by the pose estimates. A robot whose
+estimate is further than δ − `localization_tolerance` from its path is out of its tube until its
+estimate is back within that of its path and within the controller tolerance of its reference. Meanwhile its
 plan creeps at a fifth of the reference speed, braking down to it within the reference limits; the
 controller brings it back over the same distance as at full speed. Wherever one of two robots is
 out of its tube, neither moves to a point of its path where it could come closer to the other's
-body than $m_i + m_j$, nor closer than it already is. Its horizon is pulled back before the first
+body than $m_i + m_j$, nor closer than it already is; the other's body is taken within its
+localization tolerance of its estimate. Its horizon is pulled back before the first
 such point, or to where it can stop. A robot in its tube is taken to stay within δ of its path, one
 out of it within its current distance. If the stray robot cannot get back to its path without
 passing too close to another, both stand still: a rare violation ends in a standstill, not in a
@@ -396,7 +414,7 @@ every robot is mapped to a stage of the new net by its position. The tracking re
 smoothed again only from 0.5 m before to 0.5 m after the detour, pinned to the old one outside.
 The new net is committed only if no resource is held twice, no granted permission is revoked,
 the marking is safe, the robot can continue along the detour and its new reference has no stop
-and no radius below 2(δ − `reference_tolerance`); otherwise nothing changes.
+and no radius below twice the controller tolerance; otherwise nothing changes.
 
 ## Scenarios
 
@@ -413,7 +431,7 @@ earlier hand-made scenes are kept in `agvs_desc/sketches/`.
 | `convoy` | 2–4 | Following along a shared lane | 2, 3 and 4 robots joining a 3 m lane at once 1 m apart along it; 3 robots 0.6 and 0.8 m apart |
 | `bypass` | 2–4 | Detours of DYNAMIC | A zone held long enough for a detour to pay; the same with the detour blocked by parked robots and by an oncoming one; a crossing where the wait is shorter than any detour |
 | `warehouse` | 4–12 | Target application | Deliveries from shelf bays to workstation bays and pickups back on a one-way loop of lanes, three random task sets per fleet size |
-| `random` | 2–16 | Statistics | Five layouts of `generate_scenario.py` per series: 2–8 robots in an 8.5 m square, and 4 to 16 robots at the density of 8 in 8.5 m |
+| `random` | 2–16 | Statistics | Five layouts of `generate_scenario.py` per series: 2–8 robots in a 9.5 m square, and 4 to 16 robots at the density of 8 in 9.5 m |
 
 The `meta` section of a scenario gives its family, description, parameters and expected results:
 
@@ -423,7 +441,7 @@ meta:
   description: Two straight lines crossing at their middles, ...
   parameters: {angle: 90}
   expect:
-    all: {outcome: finished, max_path_error: [null, 0.05]}
+    all: {outcome: finished, max_path_error: [null, 0.08]}
     DEFAULT: {collisions: 0, wait_time: [0.05, null]}
     DYNAMIC: {collisions: 0, wait_time: [0.05, null]}
     NO_COLLISION: {collisions: [1, null]}
@@ -478,6 +496,7 @@ mmrs-simulator/
 │   ├── RobotState.py            # State management
 │   ├── RobotMotionControl.py    # Samson path following of the reference
 │   ├── DifferentialDrive.py     # Kinematic differential-drive plant with wheel limits
+│   ├── PoseEstimate.py          # Pose estimate with a bounded Gauss–Markov localization error
 │   ├── StagePassControl.py      # Plan along the reference up to the horizon
 │   ├── SpeedProfile.py          # Time-optimal speed profile along the reference (TOPP-RA)
 │   ├── StageTransitionControl.py # Supervisor: layout, net, simulation step

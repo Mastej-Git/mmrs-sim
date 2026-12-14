@@ -25,10 +25,10 @@ class TubeMonitorTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        # Lanes 0.5 m apart, just further than the sum of the safety radii, driven in opposite directions
+        # Lanes 0.56 m apart, just further than the sum of the safety radii, driven in opposite directions
         cls.folder = tempfile.TemporaryDirectory()
         cls.lanes = str(Path(cls.folder.name) / "lanes.yaml")
-        Path(cls.lanes).write_text(yaml.safe_dump({"agvs": [lane(0, 0.0, 0.25, 5.0), lane(1, 5.0, -0.25, -5.0)]}))
+        Path(cls.lanes).write_text(yaml.safe_dump({"agvs": [lane(0, 0.0, 0.28, 5.0), lane(1, 5.0, -0.28, -5.0)]}))
 
     @classmethod
     def tearDownClass(cls):
@@ -59,9 +59,9 @@ class TubeMonitorTest(unittest.TestCase):
         self.assertGreaterEqual(closest, 2 * (TB4.radius + TB4.safety_margin))
 
     def test_robots_stand_still_rather_than_collide(self):
-        unmonitored, _ = self.drive(0.25, monitored=False)
+        unmonitored, _ = self.drive(0.31, monitored=False)
         self.assertGreater(unmonitored.collision_count, 0)
-        sup, _ = self.drive(0.25, until=25.0)
+        sup, _ = self.drive(0.31, until=25.0)
         self.assertEqual(sup.collision_count, 0)
         self.assertFalse(any(agv.state.status == "finished" for agv in sup.agvs))
         self.assertTrue(all(abs(agv.plant.v) < 1e-3 for agv in sup.agvs))
@@ -78,6 +78,17 @@ class TubeMonitorTest(unittest.TestCase):
         self.assertGreater(fastest, 0.0)
         self.assertLessEqual(fastest, creep + 1e-9)
         self.assertEqual(sup.tube_monitor.out, set())
+
+    def test_a_robot_is_out_of_its_tube_once_its_estimate_leaves_room_for_the_localization_error(self):
+        sup = build_supervisor(str(build.ROOT / "motion" / "straight.yaml"), ControlMethod.DEFAULT)
+        robot = sup.agvs[0]
+        robot.plant.y += 0.03
+        for error, out in [(0.0, set()), (TB4.tracking_tolerance - TB4.localization_tolerance - 0.031, set()),
+                           (0.021, {robot.id})]:
+            robot.pose.dy = error
+            robot.locate()
+            sup.tube_monitor.update()
+            self.assertEqual(sup.tube_monitor.out, out, error)
 
     def test_robots_are_not_watched_without_coordination(self):
         sup = build_supervisor(str(build.ROOT / "motion" / "offset_lateral_m010.yaml"), ControlMethod.NO_COLLISION)

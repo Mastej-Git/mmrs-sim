@@ -4,6 +4,7 @@ import matplotlib.patches as patches
 from control import Bezier
 from control.DifferentialDrive import DifferentialDrive
 from control.MMRSNet import POSITION_EPS
+from control.PoseEstimate import LocalizationNoise, PoseEstimate
 from control.RobotProfile import RobotProfile
 from control.RobotState import RobotState
 from control.StagePassControl import StagePassControl
@@ -43,7 +44,11 @@ class AGV:
         self.coord = PathCoordinate([])
         self._reference = None
         self._plant = None
+        self._pose = None
         self._position = None
+        # Error of the robot's localization, none unless set, and the seed of its random draws
+        self.localization_noise: LocalizationNoise | None = None
+        self.localization_seed = 0
         # Furthest s the net supervisor permits; unlimited when the robots are not coordinated
         self.horizon_s: float = math.inf
         # Speed along the reference the tube monitor lets the robot plan
@@ -91,6 +96,14 @@ class AGV:
                                             y + lateral * math.cos(heading), heading + turn)
         return self._plant
 
+    @property
+    def pose(self) -> PoseEstimate:
+        """Pose of the robot as its localization reports it, the only one its controllers know."""
+        if self._pose is None or self._pose.plant is not self.plant:
+            self._pose = PoseEstimate(self.plant, self.profile.localization_tolerance, self.localization_noise,
+                                      (self.localization_seed, self.id))
+        return self._pose
+
     def reroute(self, path: list, coord: PathCoordinate, reference: TubeReference) -> None:
         """Follow a path that is the current one up to the robot and beyond, from where the robot is."""
         old, stage_pass = self.reference, self.stage_pass
@@ -113,31 +126,33 @@ class AGV:
         self.state.current_curve_idx = curve_idx
 
     def locate(self) -> None:
-        """Find the robot on its reference, the arc length of its closest point, and on its path, the
-        path coordinate matching that point; record how far it is from both. The robot has finished
-        when the plan has reached the end and the robot is within the controller tolerance of it."""
-        reference, state, plant, stage_pass = self.reference, self.state, self.plant, self.stage_pass
-        s = reference.project(plant.x, plant.y, state.reference_s)
+        """Find the robot by its pose estimate on its reference, the arc length of the closest point, and
+        on its path, the path coordinate matching that point; record how far the estimate is from both,
+        and how far the robot itself is. The robot has finished when the plan has reached the end and
+        the estimate is within the controller tolerance of it."""
+        reference, state, stage_pass = self.reference, self.state, self.stage_pass
+        plant, pose = self.plant, self.pose
+        s = reference.project(pose.x, pose.y, state.reference_s)
         if stage_pass.turning > 0 and s >= stage_pass.target_s - POSITION_EPS:
             # At the corner where two pieces of the reference meet, turning to the next one
             s = stage_pass.target_s
         state.reference_s = s
         self._position = np.array([plant.x, plant.y])
         x, y, _, _ = reference.frame(s)
-        error = math.hypot(plant.x - x, plant.y - y)
         end = reference.frame(reference.length)
         if (stage_pass.target_s >= reference.length
-                and math.hypot(plant.x - end[0], plant.y - end[1]) <= self.profile.controller_tolerance):
+                and math.hypot(pose.x - end[0], pose.y - end[1]) <= self.profile.controller_tolerance):
             self.update_position(1.0, len(self.path) - 1)
             state.status = "finished"
         else:
             curve_idx, t = self.coord.locate(float(reference.path_s(s)))
             self.update_position(t, curve_idx)
         path_x, path_y = Bezier.point(self.path[state.current_curve_idx], state.current_t)
-        state.path_error = math.hypot(plant.x - path_x, plant.y - path_y)
-        state.reference_error = error
-        state.max_reference_error = max(state.max_reference_error, error)
-        state.max_path_error = max(state.max_path_error, state.path_error)
+        state.path_error = math.hypot(pose.x - path_x, pose.y - path_y)
+        state.reference_error = math.hypot(pose.x - x, pose.y - y)
+        state.true_path_error = math.hypot(plant.x - path_x, plant.y - path_y)
+        state.max_reference_error = max(state.max_reference_error, math.hypot(plant.x - x, plant.y - y))
+        state.max_path_error = max(state.max_path_error, state.true_path_error)
 
     def get_render_pos(self) -> np.ndarray:
         if not self.path:
@@ -151,6 +166,7 @@ class AGV:
             return
         progress = self.stage_pass.advance(dt)
         self.motion_controller.follow(progress, self.stage_pass.remaining_turn(), dt)
+        self.pose.update(dt)
         self.locate()
 
     def reset(self):

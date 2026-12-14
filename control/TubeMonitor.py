@@ -5,8 +5,10 @@ import numpy as np
 
 class TubeMonitor:
     """Watches that every robot keeps within its tracking tolerance of its path, the tube the collision
-    sectors allow for. A robot that leaves its tube creeps on, so that its controller can bring it
-    back, until it is within its controller tolerance of its reference again.
+    sectors allow for. It knows the robots only by their pose estimates, so a robot is in its tube while
+    its estimate is within the tracking tolerance less the localization tolerance of its path. A robot
+    that leaves its tube creeps on, so that its controller can bring it back, until it is within its
+    controller tolerance of its reference again.
 
     Meanwhile the sectors no longer keep it apart from the others, so wherever one of two robots is out
     of its tube, neither moves to where it could come closer to the other's body than both their
@@ -32,28 +34,31 @@ class TubeMonitor:
         agvs = [agv for agv in self.sup.agvs if agv.path]
         for agv in agvs:
             state, profile = agv.state, agv.profile
+            inside = profile.tracking_tolerance - profile.localization_tolerance
             if state.status == "finished":
                 self.out.discard(agv.id)
             elif agv.id in self.out:
-                if (state.path_error <= profile.tracking_tolerance
-                        and state.reference_error <= profile.controller_tolerance):
+                if state.path_error <= inside and state.reference_error <= profile.controller_tolerance:
                     self.out.discard(agv.id)
-            elif state.path_error > profile.tracking_tolerance:
+            elif state.path_error > inside:
                 self.out.add(agv.id)
                 self.exits += 1
             agv.speed_cap = self.CREEP_RATIO * profile.reference_speed if agv.id in self.out else math.inf
         if not self.out:
             return
-        bodies = {agv.id: np.array([agv.plant.x, agv.plant.y]) for agv in agvs}
+        bodies = {agv.id: np.array([agv.pose.x, agv.pose.y]) for agv in agvs}
         for agv in agvs:
             if agv.state.status == "finished":
                 continue
             stray = agv.id in self.out
-            spread = max(agv.state.path_error, agv.profile.tracking_tolerance) if stray else agv.profile.tracking_tolerance
+            profile = agv.profile
+            spread = profile.tracking_tolerance
+            if stray:
+                spread = max(agv.state.path_error + profile.localization_tolerance, spread)
             for other in agvs:
                 if other is not agv and (stray or other.id in self.out):
-                    reach = (agv.radius + spread + agv.profile.safety_margin
-                             + other.radius + other.profile.safety_margin)
+                    reach = (agv.radius + spread + profile.safety_margin + other.radius
+                             + other.profile.safety_margin + other.profile.localization_tolerance)
                     self._keep_away(agv, bodies[other.id], reach)
 
     @staticmethod
