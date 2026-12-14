@@ -385,6 +385,27 @@ def bypass() -> list[Scenario]:
     return scenarios
 
 
+def convoy() -> list[Scenario]:
+    """Robots driving a shared lane one way: convoy cells let each follow the one ahead along it."""
+    radius, branch, length = 0.5, 1.0, 3.0
+
+    def lane(count, gap):
+        """Robot i joins the lane from the south i gaps along it and leaves it to the north length further."""
+        return [Robot(Route(i * gap - radius, -radius - branch, 90).straight(branch).arc(radius, -90).straight(length)
+                      .arc(radius, 90).straight(branch)) for i in range(count)]
+
+    def scenario(name, count, gap, coordinated):
+        return Scenario(
+            "convoy", name,
+            f"{count} robots join a {length:g} m lane from the south at once, {gap:g} m apart along it, drive it "
+            f"east and leave it to the north; with the lane entered whole each robot would wait until the one "
+            f"ahead has left it.", {"robots": count, "gap": gap}, lane(count, gap), expectations(SAFE, coordinated))
+
+    scenarios = [scenario(f"lane_n{count}", count, 1.0, FREE) for count in (2, 3, 4)]
+    scenarios += [scenario(f"lane_gap{gap * 100:03.0f}", 3, gap, expected) for gap, expected in [(0.6, WAITING), (0.8, FREE)]]
+    return scenarios
+
+
 def warehouse() -> list[Scenario]:
     """Deliveries and pickups between storage aisles and workstations on a one-way loop."""
     aisles, height, rows, bay, turn = (2.0, 4.0, 6.0), 7.0, (1.2, 2.1, 3.0, 3.9, 4.8, 5.7), 0.6, 0.4
@@ -438,8 +459,8 @@ def random_layouts() -> list[Scenario]:
     return scenarios
 
 
-FAMILIES = {"motion": motion, "pairs": pairs, "deadlock": deadlock, "bypass": bypass, "warehouse": warehouse,
-            "random": random_layouts}
+FAMILIES = {"motion": motion, "pairs": pairs, "deadlock": deadlock, "convoy": convoy, "bypass": bypass,
+            "warehouse": warehouse, "random": random_layouts}
 
 
 def build(out: Path = ROOT, families: list[str] | None = None, checked: bool = True) -> list[Path]:

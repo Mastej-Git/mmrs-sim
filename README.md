@@ -58,6 +58,7 @@ A robot's path is built automatically from its marked points as a chain of quadr
 | **Collision Detection** | Collision sectors of every pair of robot paths, used as shared resources |
 | **Petri Net Model** | MMRS net with one place per resource and a stage lattice per robot |
 | **Deadlock Avoidance** | First come, first served grants filtered by a banker's check on the net marking |
+| **Convoys** | Stretches two robots drive the same way are cut into cells, so one follows the other along them |
 | **Feasibility Check** | Each scenario is classified as feasible, infeasible or invalid before the run |
 | **Dynamic Bypass** | Detours around blocked zones, committed only when the new net state is safe |
 | **Performance Metrics** | Individual and system completion time measurement |
@@ -270,6 +271,15 @@ and its projections on the two paths are the **collision sectors**. Sectors clos
 on one path are merged; the remaining stretches are private. Robots have to start and end
 in private stretches.
 
+A cluster the two robots drive the same way, their headings in it differing by less than 80° on
+average, runs along $s_1 = s_2$ in the arc lengths of the curves. It is cut across into **convoy
+cells** 0.24 m long along $(s_1 + s_2)/2$, each a resource of its own (ids ending in `_c<n>`), and
+every conflict of the cluster lies in one of them. Both robots pass the cells in the same order,
+so a robot follows another one along a shared stretch a few cells behind, about the sum of their
+safety radii, a cell and its braking distance (0.77 m for two TurtleBot 4), instead of waiting until
+the other has left the stretch. Head-on stretches and crossings at right angles stay whole;
+`StageTransitionControl.convoy = False` keeps every cluster whole.
+
 ### Tracking Reference
 
 The planned path has curvature jumps between its curves, so the robot tracks a smooth reference
@@ -349,10 +359,12 @@ The system is modelled by an S³PR-like Petri net:
 - one place per resource, marked while the resource is free;
 - per robot, a lattice of **stage places** $a_i r_j$: the robot has done $i$ acquisitions and
   $j$ releases and holds the corresponding resources;
-- **acquisition** transitions (controllable) take the tokens of a group of touching
-  sectors, requested a braking distance before its entry;
+- **acquisition** transitions (controllable) take the tokens of a group of sectors,
+  requested a braking distance before its entry; a sector joins the group that still holds a
+  resource other than a convoy cell where the sector starts, so convoy cells are entered one by one;
 - **release** transitions (uncontrollable) return a resource when the robot passes the
-  end of the last original sector using it (gradual release).
+  end of the last original sector using it (gradual release); a release at the entry of a later
+  group follows its acquisition, as a robot standing at the entry is still in the sector ending there.
 
 The P-invariants — every resource plus the stages holding it carry one token, every robot
 has one stage token — encode mutual exclusion and are checked in the debug panel.
@@ -363,8 +375,8 @@ In every cycle the supervisor fires the releases the robots have passed, queues 
 requests of robots that reached their request points and grants them first come, first
 served when the acquisition is enabled and the marking after firing is **safe**: by a
 banker's check there is an order in which the robots can drive to their ends one at a time.
-A waiting robot holds nothing, and each robot may move up to its **horizon** — the entry of
-its next ungranted group — where its speed profile lets it stop.
+A waiting robot holds nothing but convoy cells, and each robot may move up to its **horizon** — the
+entry of its next ungranted group — where its speed profile lets it stop.
 
 Before the run the net is classified as **feasible** (a safe order exists), **infeasible**
 (no robot can finish) or **invalid** (a path starts or ends inside a collision sector).
@@ -378,7 +390,8 @@ the point where the robot can stop from its current speed, so it can brake to a 
 reference changes. It skips no marked state: it leaves after the last one before the zone and
 rejoins the path by the next one, and a zone containing a marked state is not bypassed. It is
 tried while the ramp onto the offset is at most 1.5 offsets long, again whenever the net marking
-changes, and only if the robot would otherwise wait longer than the detour takes in addition. The sectors of the robots it concerns and the net are rebuilt, and
+changes, and only if the robot would otherwise wait longer than the detour takes in addition. The zone
+is the group and the convoy cells overlapping it in turn. The sectors of the robots it concerns and the net are rebuilt, and
 every robot is mapped to a stage of the new net by its position. The tracking reference is
 smoothed again only from 0.5 m before to 0.5 m after the detour, pinned to the old one outside.
 The new net is committed only if no resource is held twice, no granted permission is revoked,
@@ -397,6 +410,7 @@ earlier hand-made scenes are kept in `agvs_desc/sketches/`.
 | `motion` | 1 | Speed plan and tracking controller | Straight line; semicircles of radius 0.25–2 m; slaloms; corners of 30–180°, the sharp ones with a stop and a turn in place; starts off the path |
 | `pairs` | 2 | Granting of a single conflict | Crossings at 90–15°; later arrival at a right-angle crossing; a shared stretch driven head-on or in one direction; parallel lines 0.02 m closer and further than the sum of the safety radii |
 | `deadlock` | 2–8 | Cyclic conflicts that greedy granting would lock | Pinwheels of 3, 5 and 8 lines around the centre; crossroads driven straight and turning left; a corridor with a passing bay, met at the bay and away from it |
+| `convoy` | 2–4 | Following along a shared lane | 2, 3 and 4 robots joining a 3 m lane at once 1 m apart along it; 3 robots 0.6 and 0.8 m apart |
 | `bypass` | 2–4 | Detours of DYNAMIC | A zone held long enough for a detour to pay; the same with the detour blocked by parked robots and by an oncoming one; a crossing where the wait is shorter than any detour |
 | `warehouse` | 4–12 | Target application | Deliveries from shelf bays to workstation bays and pickups back on a one-way loop of lanes, three random task sets per fleet size |
 | `random` | 2–16 | Statistics | Five layouts of `generate_scenario.py` per series: 2–8 robots in an 8.5 m square, and 4 to 16 robots at the density of 8 in 8.5 m |
@@ -427,6 +441,7 @@ make test                                   # unit tests
 make benchmark                              # scenarios/ × all methods, compared with the baseline
 uv run python3.13 benchmark.py --modes DEFAULT DYNAMIC agvs_desc/sketches/six_circles.yaml
 uv run python3.13 benchmark.py --block-release --block-acquisition   # whole merged blocks
+uv run python3.13 benchmark.py --no-convoy                           # shared stretches entered whole
 ```
 
 `benchmark.py` runs each scenario without the GUI and reports makespan, flowtime, waiting
@@ -470,7 +485,7 @@ mmrs-simulator/
 │   ├── PathGenerator.py         # Bézier paths
 │   ├── PathCoordinate.py        # Arc-length coordinate along a path
 │   ├── TubeReference.py         # Smooth reference within a tube around the path
-│   ├── CollisionSectorDetector.py
+│   ├── CollisionSectorDetector.py # Conflict clusters of curve pairs, convoy cells
 │   ├── MMRSNet.py               # Petri net of the system, feasibility check
 │   ├── NetSupervisor.py         # Grants, banker's check, horizons
 │   ├── RouteBypass.py           # Dynamic detours as net transactions

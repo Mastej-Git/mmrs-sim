@@ -2,6 +2,7 @@ import math
 from collections import Counter, deque
 from dataclasses import dataclass
 
+from control.CollisionSectorDetector import is_convoy_cell
 from control.petri_nets.Marking import Marking
 from control.petri_nets.PetriNet import PetriNet, StateSpaceLimitError
 
@@ -111,9 +112,11 @@ class RobotRoute:
 
     def occupancy_stage(self, s: float) -> Stage | None:
         """Stage of a robot at s that holds only the blocks it is inside: every block entered
-        before s acquired, every release at or before s passed. None if no stage matches."""
+        before s acquired, every release at or before s passed unless it is at or behind the
+        entry of the next block. None if no stage matches."""
         acquired = sum(e.ref_s + POSITION_EPS < s for e in self.acquisitions)
-        released = sum(e.s - POSITION_EPS <= s for e in self.releases)
+        entry = self.acquisitions[acquired].ref_s if acquired < len(self.acquisitions) else math.inf
+        released = sum(e.s - POSITION_EPS <= s and e.s < entry - POSITION_EPS for e in self.releases)
         return self.stage_with(acquired, released)
 
 
@@ -133,11 +136,14 @@ def braking_distance(agv) -> float:
     return agv.state.max_v ** 2 / (2 * agv.state.max_a)
 
 
-def path_blocks(agv, groups: bool = True) -> list[Block]:
-    """Collision zones of the path in the global coordinate s, touching ones joined into blocks.
+def path_blocks(agv, groups: bool = True, gradual_release: bool = True) -> list[Block]:
+    """Collision zones of the path in the global coordinate s, joined into blocks.
 
     The zones are the merged collision sectors or, with groups, the original sectors inside
-    them, so original sectors separated by a gap are entered as separate blocks.
+    them, so original sectors separated by a gap are entered as separate blocks. A zone joins
+    every block that still holds a resource where the zone starts, except a block holding only
+    convoy cells there. So convoy cells, with groups, are entered one after another, and a
+    robot waiting for a block holds nothing but convoy cells.
     """
     pieces = []
     for curve_idx, sectors in agv.path_sectors.items():
@@ -153,14 +159,26 @@ def path_blocks(agv, groups: bool = True) -> list[Block]:
                                frozenset(sector.resource_ids), parts))
     pieces.sort(key=lambda piece: (piece[0], piece[1]))
 
-    blocks = []
+    def held_until(block: Block) -> float:
+        exits = block.exits(gradual_release)
+        return max((s for res_id, s in exits.items() if not (groups and is_convoy_cell(res_id))), default=-math.inf)
+
+    blocks, open_blocks = [], []
     for s_l, s_u, resources, parts in pieces:
-        if blocks and s_l <= blocks[-1].s_u + POSITION_EPS:
-            last = blocks[-1]
-            blocks[-1] = Block(last.s_l, max(last.s_u, s_u), last.resources | resources, last.parts + parts)
-        else:
-            blocks.append(Block(s_l, s_u, resources, parts))
-    return blocks
+        joined, still_open = [Block(s_l, s_u, resources, parts)], []
+        for block, held in open_blocks:
+            if held >= s_l - POSITION_EPS:
+                joined.append(block)
+            elif block.s_l < s_l - POSITION_EPS:
+                blocks.append(block)
+            else:
+                still_open.append((block, held))
+        block = Block(min(b.s_l for b in joined), max(b.s_u for b in joined),
+                      frozenset().union(*(b.resources for b in joined)),
+                      tuple(sorted((part for b in joined for part in b.parts), key=lambda part: part[:2])))
+        open_blocks = still_open + [(block, held_until(block))]
+    blocks += [block for block, _ in open_blocks]
+    return sorted(blocks, key=lambda block: (block.s_l, block.s_u))
 
 
 def route_events(blocks: list[Block], lookahead: float, total: float,
@@ -233,7 +251,7 @@ class MMRSNet:
         held_at_start = set()
         for agv in agvs:
             lookahead = braking_distance(agv) if acquire_lookahead is None else acquire_lookahead
-            blocks = path_blocks(agv, group_acquisition)
+            blocks = path_blocks(agv, group_acquisition, gradual_release)
             initial, acquisitions, releases = route_events(blocks, lookahead, agv.coord.total, gradual_release)
             plans.append((agv.id, blocks, initial, acquisitions, releases))
             held_at_start |= initial
@@ -246,10 +264,12 @@ class MMRSNet:
 
     @staticmethod
     def _add_route(net, robot_id, blocks, initial, acquisitions, releases) -> RobotRoute:
-        # A release passed before a request precedes the acquisition, a release behind the
-        # entry of a block follows it; in between the robot can meet them in either order
-        released_before = [sum(rel.s <= acq.s for rel in releases) for acq in acquisitions]
-        acquired_before = [sum(acq.ref_s < rel.s for acq in acquisitions) for rel in releases]
+        # A release passed before a request precedes the acquisition, a release at or behind the
+        # entry of a block follows it, as a robot standing at the entry is still in the zone ending
+        # there; in between the robot can meet them in either order
+        released_before = [sum(rel.s <= acq.s and rel.s < acq.ref_s - POSITION_EPS for rel in releases)
+                           for acq in acquisitions]
+        acquired_before = [sum(acq.ref_s <= rel.s + POSITION_EPS for acq in acquisitions) for rel in releases]
         counts = [(a, b) for a in range(len(acquisitions) + 1) for b in range(len(releases) + 1)
                   if (a == 0 or b >= released_before[a - 1]) and (b == 0 or a >= acquired_before[b - 1])]
         places = {(a, b): f"agv{robot_id}_a{a}r{b}" for a, b in counts}

@@ -5,7 +5,7 @@ import os
 import unittest
 from types import SimpleNamespace
 
-from control.CollisionSectorDetector import CollisionSectorDetector, Sector
+from control.CollisionSectorDetector import CollisionSectorDetector, Sector, is_convoy_cell
 from control.MMRSNet import ACQUIRE, RELEASE, MMRSNet, path_blocks
 from control.PathCoordinate import PathCoordinate
 from control.petri_nets.Marking import Marking
@@ -155,6 +155,34 @@ class RouteConstructionTest(unittest.TestCase):
         self.assertEqual(kinds(mmrs, 0), [RELEASE, ACQUIRE])
         self.assertEqual(mmrs.final_marking, Marking({"agv0_a1r1": 1, "start": 1}))
 
+    def test_convoy_cells_are_entered_one_after_another(self):
+        cells = [CollisionSectorDetector().get_resource_key(0, "0", 1, "0", 0, j) for j in range(3)]
+        agv = robot(0, [(0, 2 + 0.5 * j, 3 + 0.5 * j, [cell]) for j, cell in enumerate(cells)])
+        self.assertEqual([set(b.resources) for b in path_blocks(agv)], [{cell} for cell in cells])
+        mmrs = MMRSNet.from_agvs([agv], acquire_lookahead=0.0)
+        c0, c1, c2 = cells
+        self.assertEqual(stage_resources(mmrs, 0), [set(), {c0}, {c0, c1}, {c0, c1, c2}, {c1, c2}, {c2}, set()])
+        self.assertEqual(path_blocks(agv, groups=False)[0].resources, set(cells))
+
+    def test_a_zone_joins_a_block_holding_more_than_convoy_cells_where_it_starts(self):
+        c0, c1 = (CollisionSectorDetector().get_resource_key(0, "0", 1, "0", 0, j) for j in range(2))
+        # c0 starts inside x and joins it; c1 starts once x is released and is entered on its own
+        agv = robot(0, [(0, 2, 4, ["x"]), (0, 3, 5, [c0]), (0, 4.5, 6, [c1])])
+        self.assertEqual([set(b.resources) for b in path_blocks(agv)], [{"x", c0}, {c1}])
+        # Released at the block exit, x is held over the entry of c1
+        self.assertEqual([set(b.resources) for b in path_blocks(agv, gradual_release=False)], [{"x", c0, c1}])
+        # A zone starting inside a convoy cell is entered on its own
+        agv = robot(0, [(0, 2, 4, [c0]), (0, 3, 5, ["x"])])
+        self.assertEqual([set(b.resources) for b in path_blocks(agv)], [{c0}, {"x"}])
+
+    def test_a_zone_ending_at_the_entry_of_the_next_block_is_released_once_that_is_acquired(self):
+        c0, c1 = (CollisionSectorDetector().get_resource_key(0, "0", 1, "0", 0, j) for j in range(2))
+        agv = robot(0, [(0, 2, 3, [c0]), (0, 3, 4, [c1])])
+        mmrs = MMRSNet.from_agvs([agv], acquire_lookahead=0.0)
+        self.assertEqual(kinds(mmrs, 0), [ACQUIRE, ACQUIRE, RELEASE, RELEASE])
+        self.assertEqual(stage_resources(mmrs, 0), [set(), {c0}, {c0, c1}, {c1}, set()])
+        self.assertEqual(mmrs.routes[0].occupancy_stage(3.0).resources, {c0})
+
     def test_stage_at_position(self):
         mmrs = crossing(lookahead=0.0)
         self.assertEqual(mmrs.stage_at(0, 1.0).index, 0)
@@ -270,14 +298,30 @@ class ScenarioNetTest(unittest.TestCase):
                                     self.assertTrue(resources <= stage.resources,
                                                     f"{name} agv{agv.id} {gradual=} {groups=} {merged=} {stage.place}")
 
-    def test_a_robot_never_waits_while_holding_a_resource(self):
-        """No hold and wait: before its next acquisition a robot has released everything."""
+    def test_a_robot_waiting_at_an_entry_holds_the_sectors_ending_there(self):
+        """A robot standing at the entry of a block is still in the sectors ending there, e.g. a
+        convoy cell ending at a curve joint where the next block starts."""
+        for name, mmrs in self.nets():
+            for agv in self.supervisors[name].agvs:
+                route = mmrs.routes[agv.id]
+                for stage in route.stages:
+                    stage = route.release_closure(stage)[1]
+                    entry = route.horizon(stage)
+                    for s_l, s_u, resources in sector_spans(agv, False):
+                        if s_l + 1e-9 < entry <= s_u + 1e-9:
+                            self.assertTrue(resources <= stage.resources, f"{name} {stage.place} at {entry:.3f}")
+
+    def test_a_robot_waits_holding_nothing_but_convoy_cells(self):
+        """No hold and wait outside convoy cells: before its next acquisition a robot has released
+        everything else, and everything when it enters whole merged blocks."""
         for name in self.SCENARIOS:
             for groups in (True, False):
                 mmrs = MMRSNet.from_agvs(self.supervisors[name].agvs, group_acquisition=groups)
                 for route in mmrs.routes.values():
                     for stage in route.stages:
-                        self.assertEqual(route.release_closure(stage)[1].resources, set(), f"{name} {stage.place}")
+                        held = route.release_closure(stage)[1].resources
+                        self.assertEqual({r for r in held if not (groups and is_convoy_cell(r))}, set(),
+                                         f"{name} {groups=} {stage.place}")
 
     def test_feasibility_witness_reaches_the_final_marking(self):
         for name, mmrs in self.nets():

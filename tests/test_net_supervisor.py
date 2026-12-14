@@ -1,16 +1,19 @@
 import contextlib
 import io
 import math
+import os
 import unittest
 import warnings
 from types import SimpleNamespace
 from unittest import mock
 
+from benchmark import build_supervisor
+from control.CollisionSectorDetector import is_convoy_cell
 from control.MMRSNet import ACQUIRE, MMRSNet
 from control.NetSupervisor import NetSupervisor
 from control.StageTransitionControl import ControlMethod
 from tests.test_mmrs_net import crossing, reuse, robot, sector_spans
-from tests.test_sector_layout import make_agv, prepared_supervisor
+from tests.test_sector_layout import ROOT, make_agv, prepared_supervisor
 
 
 class FakeRobot:
@@ -287,14 +290,16 @@ class SimulationSafetyTest(unittest.TestCase):
 
     SCENARIOS = ["two_parabolas_2.yaml", "three_circles.yaml", "thesis_experiment_2.yaml", "twisted_path_1_new.yaml"]
 
-    def check_run(self, name, gradual_release=True, group_acquisition=True, max_steps=6000):
+    def check_run(self, name, gradual_release=True, group_acquisition=True, max_steps=6000, sup=None):
         """Robots never pass the horizon, hold every sector they are in (whole merged ones when
         blocks are entered and released at once), never share a resource, never wait while
-        holding one, stay safe and finish."""
-        with contextlib.redirect_stdout(io.StringIO()):
-            sup = prepared_supervisor(name)
-            sup.gradual_release, sup.group_acquisition = gradual_release, group_acquisition
-            sup.build_mmrs_net()
+        holding one other than a convoy cell, stay safe and finish. A prepared supervisor is run
+        as it is."""
+        if sup is None:
+            with contextlib.redirect_stdout(io.StringIO()):
+                sup = prepared_supervisor(name)
+                sup.gradual_release, sup.group_acquisition = gradual_release, group_acquisition
+                sup.build_mmrs_net()
         sup.set_control_method(ControlMethod.DEFAULT)
         merged = not gradual_release and not group_acquisition
         zones = {agv.id: sector_spans(agv, merged) for agv in sup.agvs}
@@ -307,7 +312,7 @@ class SimulationSafetyTest(unittest.TestCase):
                 s = agv.get_s()
                 self.assertLessEqual(s, agv.horizon_s + 1e-9, name)
                 if agv.state.status == "iddling":
-                    self.assertEqual(agv.state.PH, set(), name)
+                    self.assertEqual({r for r in agv.state.PH if not is_convoy_cell(r)}, set(), name)
                 for res_id in agv.state.PH:
                     self.assertNotIn(res_id, owners, name)
                     owners[res_id] = agv.id
@@ -324,6 +329,19 @@ class SimulationSafetyTest(unittest.TestCase):
     def test_default_configuration_is_safe(self):
         for name in self.SCENARIOS:
             self.check_run(name)
+
+    def test_robots_follow_one_another_through_a_convoy_lane(self):
+        """Entering the lane whole each robot waits until the one ahead has left it, with convoy
+        cells the robots drive it together."""
+        makespans = {}
+        for convoy in (True, False):
+            with contextlib.redirect_stdout(io.StringIO()), warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)
+                sup = build_supervisor(os.path.join(ROOT, "scenarios", "convoy", "lane_n3.yaml"),
+                                       ControlMethod.DEFAULT, convoy=convoy)
+            self.check_run(f"lane_n3 {convoy=}", sup=sup)
+            makespans[convoy] = max(sup.finish_times.values())
+        self.assertLess(makespans[True], makespans[False] - 20.0)
 
     def test_whole_blocks_are_safe(self):
         for name in self.SCENARIOS[:3]:

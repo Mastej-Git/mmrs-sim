@@ -165,6 +165,8 @@ class StageTransitionControl {
     +net_supervisor : NetSupervisor
     +gradual_release : bool
     +group_acquisition : bool
+    +convoy : bool
+    +convoy_cell : float
     +curve_labels : dict<robot_id, list<str>>
     +bypass : RouteBypass
     +tube_monitor : TubeMonitor
@@ -367,9 +369,12 @@ class ArcLength {
 }
 
 class CollisionSectorDetector {
+    +CONVOY_ANGLE : float
     +process_curve_pair_multi(...) : tuple
+    +curve_pair_zones(verts1, verts2, min_dist, cell) : list
     +curve_pair_boxes(verts1, verts2, min_dist) : list
-    +get_resource_key(agv1, c1, agv2, c2, cluster) : str
+    +convoy_cells(verts1, verts2, box, min_dist, cell) : list
+    +get_resource_key(agv1, c1, agv2, c2, cluster, cell) : str
     +merge_sectors(sectors, gap_tolerance, gap_length) : list
     -_cluster_boxes(...) : list
     -_merge_overlapping_boxes(boxes) : list
@@ -545,6 +550,7 @@ class RouteBypass {
     +update() : bool
     +{static} lead(agv) : float
     +try_bypass(robot_id) : bool
+    +{static} zone_end(blocks, entry_s) : float
     +expected_delay(robot_id, resources, entry_s) : float
     +evaluate(agv, s_l, s_u, offset, side, max_extra_time) : (str, Reconfiguration)
     +map_stages(mmrs, robots, positions, bypassing) : (str, dict)

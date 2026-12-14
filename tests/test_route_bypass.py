@@ -25,8 +25,9 @@ def straight_coord(path=STRAIGHT):
     return PathCoordinate(path)
 
 
-def corridor(mode, path=None, marked_states=((-2.0, 0.0),)):
-    """Robot 1 drives along robot 0's path, 0.5 m beside it, and gets there first."""
+def corridor(mode, path=None, marked_states=((-2.0, 0.0),), convoy=False):
+    """Robot 1 drives along robot 0's path, 0.5 m beside it, and gets there first; without convoy
+    cells robot 0 waits until robot 1 has left the whole stretch."""
     a = AGV(0, list(marked_states), (1, 0), test_profile(0.25), "r", "r")
     a.path = path or [[(-2.0, 0.0), (1.0, 0.0), (4.0, 0.0)], [(4.0, 0.0), (9.0, 0.0), (14.0, 0.0)],
                       [(14.0, 0.0), (17.0, 0.0), (20.0, 0.0)]]
@@ -35,6 +36,7 @@ def corridor(mode, path=None, marked_states=((-2.0, 0.0),)):
               [(12.0, 0.5), (14.0, 0.5), (14.0, 4.0)]]
     sup = StageTransitionControl()
     sup.set_control_method(mode)
+    sup.convoy = convoy
     sup.load_agvs({"a": a, "b": b})
     for agv in sup.agvs:
         agv.init_path_lengths()

@@ -439,6 +439,8 @@ def main() -> None:
                         help="keep the resources of a merged block until its exit instead of releasing them gradually")
     parser.add_argument("--block-acquisition", action="store_true",
                         help="enter whole merged blocks instead of groups of touching original sectors")
+    parser.add_argument("--no-convoy", action="store_true",
+                        help="enter the clusters robots drive the same way whole instead of cell by cell")
     parser.add_argument("--jobs", type=int, default=os.cpu_count())
     parser.add_argument("--out", default=os.path.join(ROOT, "benchmark_results", "latest.json"))
     parser.add_argument("--compare", metavar="JSON", help="earlier results file to compare against")
@@ -448,7 +450,8 @@ def main() -> None:
     tasks = [(s, m) for s in scenarios for m in args.modes]
     tasks.sort(key=lambda task: os.path.getsize(task[0]), reverse=True)
 
-    options = {"gradual_release": not args.block_release, "group_acquisition": not args.block_acquisition}
+    options = {"gradual_release": not args.block_release, "group_acquisition": not args.block_acquisition,
+               "convoy": not args.no_convoy}
     git_info = _git_info()
     runs = []
     started = time.perf_counter()

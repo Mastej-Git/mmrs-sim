@@ -3,18 +3,23 @@ import unittest
 import numpy as np
 
 from control import Bezier
-from control.CollisionSectorDetector import CollisionSectorDetector, Sector
+from control.CollisionSectorDetector import CollisionSectorDetector, Sector, is_convoy_cell
 
 MIN_DIST = 0.88
 
 
 def uncovered_conflicts(verts1, verts2, sectors1, sectors2, min_dist=MIN_DIST, n=300):
     """Dense-grid points closer than min_dist that no paired sector box contains."""
+    boxes = [(a.t_l[0], a.t_u[0], b.t_l[0], b.t_u[0]) for a, b in zip(sectors1, sectors2)]
+    return uncovered_by_boxes(verts1, verts2, boxes, min_dist, n)
+
+
+def uncovered_by_boxes(verts1, verts2, boxes, min_dist=MIN_DIST, n=300):
+    """Dense-grid points closer than min_dist that no (tl, tu, vl, vu) box contains."""
     grid = np.linspace(0, 1, n)
     pts1 = Bezier.point(verts1, grid)
     pts2 = Bezier.point(verts2, grid)
     dist = np.linalg.norm(pts1[:, None, :] - pts2[None, :, :], axis=2)
-    boxes = [(a.t_l[0], a.t_u[0], b.t_l[0], b.t_u[0]) for a, b in zip(sectors1, sectors2)]
     return sum(
         not any(tl <= grid[i] <= tu and vl <= grid[j] <= vu for tl, tu, vl, vu in boxes)
         for i, j in zip(*np.nonzero(dist < min_dist))
@@ -71,6 +76,56 @@ class ProcessCurvePairTest(unittest.TestCase):
             self.assertEqual(len(sectors1), len(sectors2))
             self.assertEqual(uncovered_conflicts(verts1, verts2, sectors1, sectors2), 0,
                              f"uncovered conflict for {verts1} x {verts2}")
+
+
+class ConvoyCellsTest(unittest.TestCase):
+
+    CELL = 0.24
+    SAFETY = 0.48
+    LANE = [(0.0, 0.0), (1.5, 0.0), (3.0, 0.0)]
+
+    def zones(self, verts1, verts2, cell=CELL):
+        return CollisionSectorDetector().curve_pair_zones(verts1, verts2, self.SAFETY, cell)
+
+    def assert_cells(self, verts1, verts2, length):
+        """The conflicts of curves the robots drive the same way are cut into cells `length` m long
+        along them, passed in the same order on both curves and covering every conflict."""
+        zones = self.zones(verts1, verts2)
+        self.assertTrue(all(cell is not None for _, cell, _ in zones))
+        boxes = [box for _, _, box in zones]
+        self.assertGreaterEqual(len(boxes), int(length / self.CELL))
+        for index in (0, 1, 2, 3):
+            starts = [box[index] for box in boxes]
+            self.assertEqual(starts, sorted(starts))
+        self.assertEqual(uncovered_by_boxes(verts1, verts2, boxes, self.SAFETY), 0)
+        return boxes
+
+    def test_a_lane_driven_the_same_way_is_cut_into_cells(self):
+        boxes = self.assert_cells(self.LANE, self.LANE, 3.0)
+        # A cell spans its length and the conflict around it on each path, the band of the safety distance
+        for tl, tu, vl, vu in boxes[1:-1]:
+            self.assertLess((tu - tl) * 3.0, self.CELL + self.SAFETY + 0.1)
+
+    def test_a_shared_arc_and_lanes_side_by_side_are_cut_into_cells(self):
+        arc = [(0.0, 0.0), (2.0, 0.0), (2.0, 2.0)]
+        self.assert_cells(arc, arc, 3.0)
+        beside = [(0.0, 0.46), (1.5, 0.46), (3.0, 0.46)]
+        self.assert_cells(self.LANE, beside, 3.0)
+
+    def test_head_on_and_right_angle_conflicts_stay_whole(self):
+        crossing = [(1.5, -1.5), (1.5, 0.0), (1.5, 1.5)]
+        for other in (self.LANE[::-1], crossing):
+            self.assertEqual([cell for _, cell, _ in self.zones(self.LANE, other)], [None])
+
+    def test_without_a_cell_length_every_cluster_is_one_zone(self):
+        detector = CollisionSectorDetector()
+        self.assertEqual(self.zones(self.LANE, self.LANE, None),
+                         [(0, None, box) for box in detector.curve_pair_boxes(self.LANE, self.LANE, self.SAFETY)])
+
+    def test_cells_are_told_by_their_resource_ids(self):
+        detector = CollisionSectorDetector()
+        self.assertTrue(is_convoy_cell(detector.get_resource_key(0, "1", 1, "b2", 0, 3)))
+        self.assertFalse(is_convoy_cell(detector.get_resource_key(0, "1", 1, "b2", 0)))
 
 
 class MergeSectorsTest(unittest.TestCase):

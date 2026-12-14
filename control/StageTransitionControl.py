@@ -52,7 +52,7 @@ class StageTransitionControl:
         self.net_supervisor: NetSupervisor | None = None
         # Curve labels used in resource ids, kept by a curve when the path around it changes
         self.curve_labels: dict[int, list[str]] = {}
-        # Conflict boxes per robot pair (in robot order) and curve label pair
+        # Conflict zones per robot pair (in robot order) and curve label pair
         self._conflicts: dict[tuple[int, int], dict[tuple[str, str], list[tuple]]] = {}
         self.bypass = RouteBypass(self)
         self.tube_monitor = TubeMonitor(self)
@@ -64,6 +64,10 @@ class StageTransitionControl:
         # Enter each group of touching original sectors on its own, not the whole merged
         # block that also spans short gaps and curve joints; read when the net is built
         self.group_acquisition: bool = True
+        # Cut the clusters two robots drive the same way into cells entered one after another,
+        # so that a robot follows another one through a shared stretch; read when the sectors are detected
+        self.convoy: bool = True
+        self.convoy_cell: float = 0.24
 
     def set_control_method(self, method: ControlMethod) -> None:
         self.control_method = method
@@ -130,18 +134,19 @@ class StageTransitionControl:
             for i in range(len(agv1.path)):
                 for j in range(len(agv2.path)):
                     label1, label2 = self.curve_labels[agv1.id][i], self.curve_labels[agv2.id][j]
-                    boxes = self._curve_conflicts(agv1, label1, agv1.path[i], agv2, label2, agv2.path[j])
-                    for k, (tl, tu, vl, vu) in enumerate(boxes):
-                        rid = self.col_det_alg.get_resource_key(agv1.id, label1, agv2.id, label2, k)
+                    zones = self._curve_conflicts(agv1, label1, agv1.path[i], agv2, label2, agv2.path[j])
+                    for k, cell, (tl, tu, vl, vu) in zones:
+                        rid = self.col_det_alg.get_resource_key(agv1.id, label1, agv2.id, label2, k, cell)
                         agv1.add_sector_to_curve(i, Sector((tl, i), (tu, i), [rid]))
                         agv2.add_sector_to_curve(j, Sector((vl, j), (vu, j), [rid]))
 
     def _curve_conflicts(self, agv1, label1, verts1, agv2, label2, verts2) -> list[tuple]:
-        """Conflict boxes of two labelled curves, agv1 before agv2 in the robot list; computed once."""
+        """Conflict zones (cluster, cell, box) of two labelled curves, agv1 before agv2 in the robot
+        list; computed once."""
         pair = self._conflicts.setdefault((agv1.id, agv2.id), {})
         if (label1, label2) not in pair:
-            pair[(label1, label2)] = self.col_det_alg.curve_pair_boxes(verts1, verts2,
-                                                                       agv1.safety_radius + agv2.safety_radius)
+            pair[(label1, label2)] = self.col_det_alg.curve_pair_zones(
+                verts1, verts2, agv1.safety_radius + agv2.safety_radius, self.convoy_cell if self.convoy else None)
         return pair[(label1, label2)]
 
     def raw_sectors(self, agv, labels: dict[int, list[str]], paths: dict[int, list] | None = None) -> tuple[dict, set]:
@@ -164,12 +169,12 @@ class StageTransitionControl:
             for i, label in enumerate(mine):
                 for j, other_label in enumerate(theirs):
                     if first:
-                        boxes = self._curve_conflicts(agv, label, own_path[i], other, other_label, other_path[j])
+                        zones = self._curve_conflicts(agv, label, own_path[i], other, other_label, other_path[j])
                     else:
-                        boxes = self._curve_conflicts(other, other_label, other_path[j], agv, label, own_path[i])
-                    for k, box in enumerate(boxes):
+                        zones = self._curve_conflicts(other, other_label, other_path[j], agv, label, own_path[i])
+                    for k, cell, box in zones:
                         lo, hi = box[:2] if first else box[2:]
-                        rid = self.col_det_alg.get_resource_key(agv.id, label, other.id, other_label, k)
+                        rid = self.col_det_alg.get_resource_key(agv.id, label, other.id, other_label, k, cell)
                         sectors.setdefault(i, []).append(Sector((lo, i), (hi, i), [rid]))
                         partners.add(other.id)
         return sectors, partners

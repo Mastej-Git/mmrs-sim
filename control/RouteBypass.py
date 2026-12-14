@@ -195,8 +195,7 @@ class RouteBypass:
         if key in self._attempted:
             return False
         self._attempted.add(key)
-        zone_end = max((block.s_u for block in route.blocks if abs(block.s_l - event.ref_s) <= POSITION_EPS),
-                       default=None)
+        zone_end = self.zone_end(route.blocks, event.ref_s)
         if zone_end is None or supervisor.grantable(robot_id):
             return False
         delay = self.expected_delay(robot_id, event.resources, event.ref_s)
@@ -213,6 +212,19 @@ class RouteBypass:
                     self.commit(reconfiguration)
                     return True
         return False
+
+    @staticmethod
+    def zone_end(blocks, entry_s: float) -> float | None:
+        """End of the zone entered at entry_s, the blocks starting there and the blocks overlapping them in
+        turn; only convoy cells overlap."""
+        end = None
+        for block in blocks:
+            if end is None:
+                if abs(block.s_l - entry_s) <= POSITION_EPS:
+                    end = block.s_u
+            elif block.s_l <= end + POSITION_EPS:
+                end = max(end, block.s_u)
+        return end
 
     def expected_delay(self, robot_id: int, resources: set, entry_s: float) -> float:
         """Lower bound of how long the robot would wait at the entry of a zone: the time the
